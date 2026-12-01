@@ -204,9 +204,7 @@
     // Update Header
     const venue = state.lastSnapshot?.execution_venue || "TRADEXPRESS_LIVE";
     const hdrTitle = document.getElementById("tx-ticket-header-title");
-    if (hdrTitle) hdrTitle.textContent = `New Order - ${txSym} (${venue === "TRADEXPRESS_LIVE" ? "DSE · LIVE" : "DSE · SHADOW"})`;
-    const acctChip = document.getElementById("tx-acct-chip");
-    if (acctChip) acctChip.textContent = venue === "TRADEXPRESS_LIVE" ? "H9210 (Live Stage 2)" : "H9210 (Shadow)";
+    if (hdrTitle) hdrTitle.textContent = `New Order - ${txSym}`;
 
     // Update Symbol Info Strip
     const catEl = document.getElementById("tx-ticket-cat");
@@ -244,14 +242,19 @@
     const high = (company && company.curve && company.curve.high) || ltp;
     if (lowhighEl) lowhighEl.textContent = `${Number(low).toFixed(2)} / ${Number(high).toFixed(2)}`;
 
-    // Available Saleable Qty (matured T+2 shares from kernel OR live H9210 broker_holdings mirror)
+    // Available Matured / Total Qty (from kernel OR live H9210 broker_holdings mirror)
     const bhList = state.lastSnapshot?.broker_holdings || window.state?.snapshot?.broker_holdings || [];
     const bhMatch = Array.isArray(bhList) ? bhList.find((bh) => bh.symbol === sym) : null;
     let matureQty = (company && (company.mature_shares ?? company.mature_qty)) || 0;
-    if (!matureQty && bhMatch) {
-      matureQty = Number(bhMatch.available_dse_qty ?? bhMatch.total_qty ?? 0);
+    let totalQty = (company && (company.holding_qty ?? company.total_shares ?? company.shares_held)) || 0;
+    if (bhMatch) {
+      if (!matureQty) matureQty = Number(bhMatch.available_dse_qty ?? bhMatch.total_qty ?? bhMatch.qty ?? 0);
+      if (!totalQty) totalQty = Number(bhMatch.total_qty ?? bhMatch.qty ?? matureQty);
     }
+    if (totalQty < matureQty) totalQty = matureQty;
     if (availQtyEl) availQtyEl.textContent = String(matureQty);
+    const totalQtyEl = document.getElementById("tx-ticket-total-qty");
+    if (totalQtyEl) totalQtyEl.textContent = String(totalQty);
 
     // Gain/Loss pill
     if (gainlossEl) {
@@ -280,8 +283,8 @@
     if (buyBtn) buyBtn.classList.toggle("active", side === "BUY");
     if (sellBtn) sellBtn.classList.toggle("active", side === "SELL");
 
-    const ticketStrip = document.querySelector(".tx-ticket-strip");
-    if (ticketStrip) ticketStrip.classList.toggle("is-sell-mode", side === "SELL");
+    const ticketHdr = document.getElementById("tx-ticket-header") || document.querySelector("#tx-order-ticket .tx-panel-header");
+    if (ticketHdr) ticketHdr.classList.toggle("is-sell-mode", side === "SELL");
 
     // Adjust price to best bid/offer for selected symbol
     selectSymbolForTicket(state.selectedSymbol);
@@ -329,16 +332,23 @@
       return;
     }
 
-    // Single L1 BBO (No fake generated quantities)
+    // Clean 5-Row Depth Ladder (Level 1 live BBO + 4 empty levels; zero noisy filler text)
     const b = Number(baseBid) || 0;
     const o = Number(baseOffer) || 0;
     const bQty = (company && company.bid_qty) ? Number(company.bid_qty).toLocaleString() : "—";
     const oQty = (company && company.offer_qty) ? Number(company.offer_qty).toLocaleString() : "—";
-    const sym = (company && company.symbol) || state.selectedSymbol || "symbol";
 
     if (b > 0 || o > 0) {
       const bStr = b > 0 ? b.toFixed(2) : "—";
       const oStr = o > 0 ? o.toFixed(2) : "—";
+      const blankRow = `
+        <tr>
+          <td class="align-right tx-depth-qty">—</td>
+          <td class="align-right tx-depth-bid">—</td>
+          <td class="align-right tx-depth-offer">—</td>
+          <td class="align-right tx-depth-qty">—</td>
+        </tr>
+      `;
       tableBody.innerHTML = `
         <tr>
           <td class="align-right tx-depth-qty">${bQty}</td>
@@ -346,11 +356,7 @@
           <td class="align-right tx-depth-offer" data-price="${o > 0 ? o.toFixed(2) : ''}" title="Click to fill price">${oStr}</td>
           <td class="align-right tx-depth-qty">${oQty}</td>
         </tr>
-        <tr>
-          <td colspan="4" class="align-center muted small" style="padding: 6px 4px; font-size: 10px;">
-            Live L1 BBO · Select ${sym} in TradeXpress for 5-level depth
-          </td>
-        </tr>
+        ${blankRow}${blankRow}${blankRow}${blankRow}
       `;
       _attachDepthClickToFill(tableBody);
       return;
@@ -360,7 +366,7 @@
     tableBody.innerHTML = `
       <tr>
         <td colspan="4" class="align-center muted small" style="padding: 12px 4px; font-size: 10.5px;">
-          Market depth waiting for session open / quotes…
+          Market depth waiting for quotes…
         </td>
       </tr>
     `;
@@ -700,10 +706,10 @@
         if (!Number.isNaN(dt.getTime())) {
           const dd = String(dt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka", day: "2-digit" }));
           const mm = String(dt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka", month: "2-digit" }));
-          const tm = dt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+          const tm = dt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", hour12: false });
           lastLoginEl.textContent = `${dd}-${mm} ${tm}`;
         }
-      } catch (_) {}
+      } catch (_) { }
     }
 
     if (spyBtn) {
@@ -1065,10 +1071,8 @@
     const venue = snapshot.execution_venue || "TRADEXPRESS_LIVE";
     const hdrTitle = document.getElementById("tx-ticket-header-title");
     if (hdrTitle && state.selectedSymbol) {
-      hdrTitle.textContent = `New Order - ${toTradeXpressSymbol(state.selectedSymbol)} (${venue === "TRADEXPRESS_LIVE" ? "DSE · LIVE" : "DSE · SHADOW"})`;
+      hdrTitle.textContent = `New Order - ${toTradeXpressSymbol(state.selectedSymbol)}`;
     }
-    const acctChip = document.getElementById("tx-acct-chip");
-    if (acctChip) acctChip.textContent = venue === "TRADEXPRESS_LIVE" ? "H9210 (Live Stage 2)" : "H9210 (Shadow)";
 
     const bp = snapshot.buying_power_bdt !== undefined ? snapshot.buying_power_bdt : ((snapshot.metrics && snapshot.metrics.available_cash) || 0);
     setText("tx-hdr-buying-power", formatMoney(bp));
@@ -1163,10 +1167,10 @@
           if (!Number.isNaN(dt.getTime())) {
             const dd = dt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka", day: "2-digit" });
             const mm = dt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka", month: "2-digit" });
-            const tm = dt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+            const tm = dt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", hour12: false });
             lastLoginEl.textContent = `${dd}-${mm} ${tm}`;
           }
-        } catch (_) {}
+        } catch (_) { }
       }
     }
 
@@ -2202,9 +2206,9 @@
     if (bannerFsBtn) {
       bannerFsBtn.addEventListener("click", () => {
         if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen?.().catch(() => {});
+          document.documentElement.requestFullscreen?.().catch(() => { });
         } else {
-          document.exitFullscreen?.().catch(() => {});
+          document.exitFullscreen?.().catch(() => { });
         }
       });
     }

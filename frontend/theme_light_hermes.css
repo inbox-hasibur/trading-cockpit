@@ -4491,8 +4491,8 @@ body.is-resizing-hermes .app-shell {
 [data-theme="light"] .tx-dse-index-box {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 10px;
+  gap: 5px;
+  padding: 4px 6px;
   background: #ffffff;
   border-right: 1px solid #e2e8f0;
 }
@@ -4672,8 +4672,8 @@ body.is-resizing-hermes .app-shell {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 5px;
-  padding: 3px 6px;
+  gap: 8px;
+  padding: 3px 8px;
   min-height: 32px;
   background: #ffffff;
 }
@@ -4681,8 +4681,12 @@ body.is-resizing-hermes .app-shell {
 [data-theme="light"] .tx-breadth-group {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   flex-wrap: nowrap;
+}
+
+[data-theme="light"] .tx-breadth-bars-group {
+  margin-left: auto;
 }
 
 [data-theme="light"] .tx-bstat-col {
@@ -5331,14 +5335,16 @@ body.is-resizing-hermes .app-shell {
   justify-content: center !important;
 }
 
-[data-theme="light"] .chat-message.assistant .message-body {
+[data-theme="light"] .chat-message.assistant .message-body,
+[data-theme="light"] #hermes-welcome-message .message-body {
   background: #f5f7fb !important;
   border: 1px solid #eef2f7 !important;
   border-radius: 10px !important;
-  padding: 14px 16px !important;
+  padding: 12px 14px !important;
   margin-top: 6px !important;
   color: #1e293b !important;
   box-shadow: none !important;
+  white-space: normal !important;
 }
 
 [data-theme="light"] .chat-message.assistant .message-body strong {
@@ -5347,22 +5353,24 @@ body.is-resizing-hermes .app-shell {
   color: #0f172a !important;
   font-size: 12px !important;
   font-weight: 700 !important;
+  margin: 0 !important;
 }
 
 [data-theme="light"] .chat-message.assistant .message-body p {
-  margin: 8px 0 0 !important;
+  margin: 6px 0 0 !important;
   font-size: 11.5px !important;
-  line-height: 1.55 !important;
+  line-height: 1.5 !important;
   color: #1e293b !important;
 }
 
 [data-theme="light"] .chat-safety-note {
   border-left: none !important;
   padding-left: 0 !important;
-  margin-top: 14px !important;
+  margin-top: 9px !important;
   font-size: 10.5px !important;
   color: #475569 !important;
-  line-height: 1.45 !important;
+  line-height: 1.4 !important;
+}
 }
 
 [data-theme="light"] .chat-bottom {
@@ -5941,44 +5949,43 @@ body.is-resizing-hermes .app-shell {
   font-weight: 700 !important;
 }
 
-/* DirectFN Second-Bar Right System Strip (Last Login, Status Dots, Ver, Utility Icons) */
+/* DirectFN Second-Bar Right System Strip (White/Transparent Matching Bar Size) */
 [data-theme="light"] .tx-banner-sys-bar {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-left: auto;
-  padding: 2px 6px;
-  border-radius: 5px;
-  background: #1c6b58;
-  color: #ffffff;
-  font-size: 9.5px;
+  gap: 5px;
+  padding: 0;
+  background: transparent;
+  color: #0f172a;
+  font-size: 10.5px;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 [data-theme="light"] .tx-sys-login-meta {
   display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
 }
 
 [data-theme="light"] .tx-sys-lbl {
-  color: #d1fae5;
-  font-size: 9px;
-  font-weight: 500;
+  color: #64748b;
+  font-size: 8.5px;
+  font-weight: 600;
 }
 
 [data-theme="light"] .tx-sys-val,
 [data-theme="light"] .tx-sys-ver {
-  color: #ffffff;
-  font-size: 9.5px;
+  color: #0f172a;
+  font-size: 10px;
   font-weight: 700;
 }
 
 [data-theme="light"] .tx-sys-vdiv {
   width: 1px;
-  height: 11px;
-  background: rgba(255, 255, 255, 0.28);
+  height: 16px;
+  background: #cbd5e1;
 }
 
 [data-theme="light"] .tx-sys-dots {
@@ -5988,16 +5995,16 @@ body.is-resizing-hermes .app-shell {
 }
 
 [data-theme="light"] .tx-live-dot {
-  width: 6px;
-  height: 6px;
+  width: 6.5px;
+  height: 6.5px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
+  background: #cbd5e1;
   display: inline-block;
 }
 
 [data-theme="light"] .tx-live-dot.is-online {
-  background: #34d399;
-  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.3);
+  background: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
 }
 
 [data-theme="light"] .tx-sys-actions {
@@ -6008,26 +6015,28 @@ body.is-resizing-hermes .app-shell {
 
 [data-theme="light"] .tx-sys-icon-btn {
   background: transparent;
-  border: none;
-  color: #ffffff;
-  padding: 1px;
+  border: 1px solid transparent;
+  color: #334155;
+  padding: 2px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  border-radius: 3px;
-  transition: background 0.14s ease;
+  border-radius: 4px;
+  transition: background 0.14s ease, border-color 0.14s ease;
 }
 
 [data-theme="light"] .tx-sys-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0b4a3c;
 }
 
 [data-theme="light"] .tx-sys-icon-btn svg {
   fill: none !important;
-  stroke: #ffffff !important;
-  width: 11px !important;
-  height: 11px !important;
+  stroke: #1e293b !important;
+  width: 14px !important;
+  height: 14px !important;
 }
 
 [data-theme="light"] .tx-top-header .topbar-automation-control {
@@ -6167,49 +6176,126 @@ body.is-resizing-hermes .app-shell {
   flex-shrink: 0;
 }
 
-/* TradeXpress Bottom Section Overhaul (Soft Mint Ticket + Crisp Monitor Table) */
-[data-theme="light"] .tx-ticket-strip {
-  background: #dff2eb !important;
-  border-bottom: 1px solid #c2e3d7 !important;
-  padding: 4px 10px !important;
-  gap: 8px;
+/* Order Ticket Emerald Header: Buy/Sell Pill Toggle + Title (Left), BP + Controls (Right) */
+[data-theme="light"] #tx-order-ticket .tx-panel-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  padding: 4px 8px !important;
+  flex-wrap: nowrap !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
 }
 
-[data-theme="light"] .tx-ticket-strip.is-sell-mode {
-  background: #fce7e7 !important;
-  border-bottom: 1px solid #fecaca !important;
+[data-theme="light"] .tx-ticket-hdr-left {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
 }
 
-[data-theme="light"] .tx-ticket-strip.is-sell-mode+.tx-ticket-sym-bar+.tx-ticket-body .tx-ticket-form {
+[data-theme="light"] .tx-ticket-hdr-left .tx-panel-title {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 11px !important;
+}
+
+[data-theme="light"] .tx-ticket-hdr-right {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+[data-theme="light"] .tx-side-toggle.tx-side-toggle-hdr {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 999px !important;
+  padding: 2px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+}
+
+[data-theme="light"] .tx-side-toggle.tx-side-toggle-hdr .tx-side-btn {
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  border: none !important;
+  border-radius: 999px !important;
+  padding: 2px 11px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  cursor: pointer;
+}
+
+[data-theme="light"] .tx-side-toggle.tx-side-toggle-hdr .tx-side-btn.tx-side-buy.active {
+  background: #ffffff !important;
+  color: #0b4a3c !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15) !important;
+}
+
+[data-theme="light"] .tx-side-toggle.tx-side-toggle-hdr .tx-side-btn.tx-side-sell.active {
+  background: #ffffff !important;
+  color: #dc2626 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15) !important;
+}
+
+[data-theme="light"] .tx-hdr-bp-meta {
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+
+[data-theme="light"] .tx-hdr-bp-meta strong {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="light"] #tx-order-ticket .tx-panel-header .tx-gainloss-pill {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #6ee7b7 !important;
+  border-radius: 999px !important;
+  padding: 1px 7px !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+}
+
+[data-theme="light"] #tx-order-ticket .tx-panel-header.is-sell-mode + .tx-ticket-sym-bar + .tx-ticket-body .tx-ticket-form {
   background: #fef2f2 !important;
   border-right-color: #fecaca !important;
-}
-
-[data-theme="light"] .tx-strip-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 10.5px !important;
-  color: #334155 !important;
-}
-
-[data-theme="light"] .tx-strip-meta strong {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 4px;
-  padding: 1px 6px;
-  color: #0f172a;
-  font-weight: 700;
 }
 
 [data-theme="light"] .tx-ticket-sym-bar {
   background: #ffffff !important;
   border-bottom: 1px solid #e2e8f0 !important;
-  padding: 4px 10px !important;
-  gap: 8px !important;
-  flex-wrap: nowrap !important;
-  overflow-x: auto;
-  scrollbar-width: none;
+  padding: 4px 8px !important;
+  gap: 4px 8px !important;
+  flex-wrap: wrap !important;
+  overflow: visible !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .tx-ticket-sym-bar * {
+  font-weight: 700 !important;
+}
+
+[data-theme="light"] .tx-acct-chip {
+  background: #ecfdf5 !important;
+  border: 1px solid #a7f3d0 !important;
+  color: #0b4a3c !important;
+  border-radius: 4px !important;
+  padding: 1px 7px !important;
+  font-weight: 800 !important;
 }
 
 [data-theme="light"] .tx-ticket-sym-bar::-webkit-scrollbar {
@@ -6361,6 +6447,11 @@ body.is-resizing-hermes .app-shell {
   font-size: 11.5px !important;
   font-weight: 700 !important;
   cursor: pointer;
+}
+
+[data-theme="light"] .new-conv-btn,
+[data-theme="light"] .new-conv-btn .plus-icon {
+  color: #ffffff !important;
 }
 
 [data-theme="light"] .new-conv-btn:hover {

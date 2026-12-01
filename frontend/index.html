@@ -7,12 +7,12 @@
   <meta name="description" content="Humming Bird: TradeXpress 2.0 Terminal & real-time market telemetry cockpit for DSE workflows.">
   <title>Humming Bird · TradeXpress Cockpit V1</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/assets/styles.css?v=8k">
-  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8k">
-  <script src="/assets/charts.js?v=8k" defer></script>
-  <script src="/assets/hermes_ui.js?v=8k" defer></script>
-  <script src="/assets/app.js?v=8k" defer></script>
-  <script src="/assets/tradexpress_ui.js?v=8k" defer></script>
+  <link rel="stylesheet" href="/assets/styles.css?v=8l">
+  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8l">
+  <script src="/assets/charts.js?v=8l" defer></script>
+  <script src="/assets/hermes_ui.js?v=8l" defer></script>
+  <script src="/assets/app.js?v=8l" defer></script>
+  <script src="/assets/tradexpress_ui.js?v=8l" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to trade terminal</a>
@@ -180,24 +180,25 @@
               <div class="tx-bstat-col"><strong class="tx-breadth-up tabular-nums" id="tx-breadth-up">0</strong><small>Up</small></div>
               <div class="tx-bstat-col"><strong class="tx-breadth-down tabular-nums" id="tx-breadth-down">0</strong><small>Down</small></div>
               <div class="tx-bstat-col"><strong class="tx-breadth-flat tabular-nums" id="tx-breadth-unchanged">0</strong><small>Unchanged</small></div>
-            </div>
-            <div class="tx-banner-sys-bar" id="tx-banner-sys-bar">
-              <div class="tx-sys-login-meta" title="Last passive sync / session timestamp">
-                <span class="tx-sys-lbl">Last Login</span>
-                <strong class="tx-sys-val tabular-nums" id="tx-banner-last-login">—</strong>
-              </div>
-              <div class="tx-sys-vdiv" aria-hidden="true"></div>
-              <div class="tx-sys-dots" title="Live Status: Cockpit Engine &amp; Passive Mirror">
-                <span class="tx-live-dot is-online" id="tx-dot-bridge-srv"></span>
-                <span class="tx-live-dot" id="tx-dot-bridge-spy"></span>
-              </div>
-              <div class="tx-sys-vdiv" aria-hidden="true"></div>
-              <span class="tx-sys-ver" id="tx-banner-ver">Ver. 1.000.05</span>
-              <div class="tx-sys-vdiv" aria-hidden="true"></div>
-              <div class="tx-sys-actions">
-                <button type="button" class="tx-sys-icon-btn" id="tx-banner-settings-btn" title="Open Settings" aria-label="Open Settings"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
-                <button type="button" class="tx-sys-icon-btn" id="tx-banner-fullscreen-btn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
-                <button type="button" class="tx-sys-icon-btn" id="tx-banner-kill-btn" title="Kill Switch / Safe Halt" aria-label="Kill Switch"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></button>
+              <div class="tx-breadth-vdiv" aria-hidden="true"></div>
+              <div class="tx-banner-sys-bar" id="tx-banner-sys-bar">
+                <div class="tx-sys-login-meta" title="Last passive sync / session timestamp">
+                  <span class="tx-sys-lbl">Last Login</span>
+                  <strong class="tx-sys-val tabular-nums" id="tx-banner-last-login">—</strong>
+                </div>
+                <div class="tx-sys-vdiv" aria-hidden="true"></div>
+                <div class="tx-sys-dots" title="Live Status: Cockpit Engine &amp; Passive Mirror">
+                  <span class="tx-live-dot is-online" id="tx-dot-bridge-srv"></span>
+                  <span class="tx-live-dot" id="tx-dot-bridge-spy"></span>
+                </div>
+                <div class="tx-sys-vdiv" aria-hidden="true"></div>
+                <span class="tx-sys-ver" id="tx-banner-ver">Ver. 1.000.05</span>
+                <div class="tx-sys-vdiv" aria-hidden="true"></div>
+                <div class="tx-sys-actions">
+                  <button type="button" class="tx-sys-icon-btn" id="tx-banner-settings-btn" title="Open Settings" aria-label="Open Settings"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
+                  <button type="button" class="tx-sys-icon-btn" id="tx-banner-fullscreen-btn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
+                  <button type="button" class="tx-sys-icon-btn" id="tx-banner-kill-btn" title="Kill Switch / Safe Halt" aria-label="Kill Switch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></button>
+                </div>
               </div>
             </div>
           </div>
@@ -458,35 +459,32 @@
         <div class="tx-bottom-split" id="tx-bottom-split">
           <!-- BOTTOM-LEFT PANE (~46% height, 50% width): New Order Ticket -->
           <section class="tx-pane tx-pane-bottom-left" id="tx-order-ticket">
-            <div class="tx-panel-header">
-              <h2 class="tx-panel-title" id="tx-ticket-header-title">New Order - BANKASIA`PB (DSE · LIVE)</h2>
-              <div class="tx-pane-controls">
-                <button type="button" class="tx-pane-ctrl-btn" id="tx-ticket-min-btn" title="Minimize Order Ticket">&#8722;</button>
-                <button type="button" class="tx-pane-ctrl-btn" id="tx-ticket-max-btn" title="Expand Order Ticket to full width">&#9744;</button>
+            <div class="tx-panel-header" id="tx-ticket-header">
+              <div class="tx-ticket-hdr-left">
+                <div class="tx-side-toggle tx-side-toggle-hdr" id="tx-order-side-toggle">
+                  <button type="button" class="tx-side-btn tx-side-buy active" id="tx-side-buy-btn" data-side="BUY">Buy</button>
+                  <button type="button" class="tx-side-btn tx-side-sell" id="tx-side-sell-btn" data-side="SELL">Sell</button>
+                </div>
+                <h2 class="tx-panel-title" id="tx-ticket-header-title">New Order - BANKASIA`PB</h2>
+              </div>
+              <div class="tx-ticket-hdr-right">
+                <span class="tx-hdr-bp-meta">Buying Power: <strong id="tx-ticket-bp">৳0.00</strong></span>
+                <span class="tx-gainloss-pill positive" id="tx-ticket-gainloss" hidden>+0.00 (0.00%)</span>
+                <div class="tx-pane-controls">
+                  <button type="button" class="tx-pane-ctrl-btn" id="tx-ticket-min-btn" title="Minimize Order Ticket">&#8722;</button>
+                  <button type="button" class="tx-pane-ctrl-btn" id="tx-ticket-max-btn" title="Expand Order Ticket to full width">&#9744;</button>
+                </div>
               </div>
             </div>
 
-            <!-- Side Toggle & Telemetry Strip -->
-            <div class="tx-ticket-strip">
-              <div class="tx-side-toggle" id="tx-order-side-toggle">
-                <button type="button" class="tx-side-btn tx-side-buy active" id="tx-side-buy-btn" data-side="BUY">Buy</button>
-                <button type="button" class="tx-side-btn tx-side-sell" id="tx-side-sell-btn" data-side="SELL">Sell</button>
-              </div>
-              <div class="tx-strip-meta">
-                <span>Buying Power: <strong id="tx-ticket-bp">৳0.00</strong></span>
-                <span>Avail Qty: <strong id="tx-ticket-avail-qty">0</strong></span>
-                <span class="tx-gainloss-pill positive" id="tx-ticket-gainloss">+0.00 (0.00%)</span>
-              </div>
-            </div>
-
-            <!-- Symbol Info Bar -->
+            <!-- Symbol Info Bar (All Bold + Matured/Total Holding Qty) -->
             <div class="tx-ticket-sym-bar" id="tx-ticket-symbol-info">
               <div class="tx-sym-chip">[<span id="tx-ticket-cat">A</span>] <strong id="tx-ticket-sym">BANKASIA`PB</strong></div>
-              <div class="tx-acct-chip" id="tx-acct-chip">H9210 (Live Stage 2)</div>
-              <div class="tx-price-chip">LTP: <strong id="tx-ticket-ltp">—</strong> (<span id="tx-ticket-chgpct" class="positive">—</span>)</div>
-              <div class="tx-circuit-chip">Limits: <span id="tx-ticket-minmax">— / —</span></div>
-              <div class="tx-depth-chip">Bid/Offer: <span id="tx-ticket-bidoffer"><span class="positive">—</span> / <span class="negative">—</span></span></div>
-              <div class="tx-hl-chip">L/H: <span id="tx-ticket-lowhigh">— / —</span></div>
+              <div class="tx-acct-chip" id="tx-acct-chip" title="Matured (saleable) / Total held shares for selected symbol">Qty: <strong id="tx-ticket-avail-qty">0</strong>/<strong id="tx-ticket-total-qty">0</strong></div>
+              <div class="tx-price-chip">LTP: <strong id="tx-ticket-ltp">—</strong> (<strong id="tx-ticket-chgpct" class="positive">—</strong>)</div>
+              <div class="tx-circuit-chip">Limits: <strong id="tx-ticket-minmax">— / —</strong></div>
+              <div class="tx-depth-chip">Bid/Offer: <strong id="tx-ticket-bidoffer"><span class="positive">—</span> / <span class="negative">—</span></strong></div>
+              <div class="tx-hl-chip">L/H: <strong id="tx-ticket-lowhigh">— / —</strong></div>
             </div>
 
             <!-- Two-Column Body: Left Form, Right 5-Level Depth -->
@@ -560,7 +558,6 @@
                     <tr><td colspan="4" class="loading-cell">Loading depth…</td></tr>
                   </tbody>
                 </table>
-                <div class="tx-depth-foot muted small">Click any Bid or Offer price to auto-fill price</div>
               </div>
             </div>
 
@@ -1641,7 +1638,7 @@
       <div class="hermes-pane" id="pane-hermes-conversations" role="tabpanel" hidden>
         <div class="pane-action-bar">
           <button type="button" class="new-conv-btn" id="new-conversation-btn">
-            <span class="plus-icon">＋</span> New Conversation
+            <span class="plus-icon">+</span> New Conversation
           </button>
           <span class="pane-sub-note">Strategy / topic separator for humans. Hermes retains shared cross-conversation skill memory.</span>
         </div>

@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B, 8C, 8D, 8E, 8F, 8G, 8H, 8I, 8J)
+## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B, 8C, 8D, 8E, 8F, 8G, 8H, 8I, 8J, 8K)
 
 ### Added
+- **Sprint 8K: White Second-Bar System Strip, Order Ticket Header Pill & Clean 5-Row Depth:**
+  - `frontend/index.html`, `frontend/theme_light_hermes.css`: Right-aligned breadth stats (`Symbols Traded / Up / Down / Unchanged`) alongside the white/transparent `#tx-banner-sys-bar` (`Last Login`, status dots, `Ver. 1.000.05`, Settings/Fullscreen/Kill buttons) in `#tx-dse-breadth-strip` while preserving clean left spacing on `Volume / Turnover / Trades / YTD %`.
+  - `frontend/index.html`, `frontend/tradexpress_ui.js`, `frontend/theme_light_hermes.css`: Moved `[Buy | Sell]` rounded white active pill toggle, concise `New Order - SYMBOL` title, and bold white `Buying Power` up into `#tx-order-ticket .tx-panel-header`, replaced redundant `H9210 (Live Stage 2)` with bold selected-symbol `Qty: matured/total` (`#tx-ticket-avail-qty` / `#tx-ticket-total-qty`), and replaced verbose depth placeholder/footer text with a clean 5-row Market Depth ladder (`renderMarketDepthTable`).
+  - `frontend/index.html`, `frontend/theme_light_hermes.css`: Normalized `#hermes-welcome-message .message-body` whitespace (`white-space: normal`) to fix vertical spacing and set Topics `+` icon (`#new-conversation-btn .plus-icon`) crisp `#ffffff`.
+  - `tests/test_v1_layout_playwright.py`: Verified transparent second-bar system strip alignment, rounded white Buy/Sell pill in `#tx-ticket-header`, `#tx-ticket-total-qty` display, zero horizontal overflow (`scrollLeft == 0`), and clean 5-row depth table.
+
 - **Sprint 8J: Combined Time/Date Widget, 50% White Pill Borders, Second-Bar Utility Strip & Live Holdings Pie Chart:**
   - `frontend/index.html`, `frontend/app.js`, `frontend/theme_light_hermes.css`: Merged `DSE TIMER` and `CALENDAR` into a single compact stacked Figma widget (`#tx-hdr-clock-widget`: white weekday pill `#tx-hdr-cal-day` + 12-hour `hh:mm AM/PM` time + bright mint `DD MMM, YYYY` date `#tx-hdr-cal-date`), and shortened `#market-countdown-text` to compact `XXh XXm`.
   - `frontend/theme_light_hermes.css`: Updated all 5 Market Watch category pills (`#category-tabs button`) to use a 50% transparent white stroke (`rgba(255, 255, 255, 0.50)`) and raised Buy submit button selector specificity (`#tx-order-submit-btn.button.primary.tx-submit-buy`) so `#tx-order-submit-btn` strictly renders in theme emerald `#0b4a3c`.

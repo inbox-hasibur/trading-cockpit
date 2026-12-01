@@ -1,6 +1,6 @@
 # 🗺️ Humming Bird Trading Cockpit V1 — Frontend Architecture & Contract Map
 
-> **Auto-Generated on:** `2026-12-01 17:46:47 UTC` via `scripts/generate_frontend_map.py`  
+> **Auto-Generated on:** `2026-12-01 18:37:31 UTC` via `scripts/generate_frontend_map.py`  
 > **Zero-Regression Mandate:** 0 `MISSING_LIGHT_OVERRIDE` CSS issues, 0 Field Contract mismatches.
 
 ---
@@ -59,7 +59,7 @@ Audit of `.tx-*`, `#tx-*`, and critical ticket/search elements in `styles.css` v
 | `.tx-search-wrap` | `#090e17` | `inherit` | ✅ PARITY_OK |
 | `.tx-mw-table thead th` | `#0f172a` | `#f8fafc` | ✅ PARITY_OK |
 | `.tx-panel-header` | `#0a0f18` | `linear-gradient(90deg, #0f5c4a 0%, #16745f 100%)` | ✅ PARITY_OK |
-| `.tx-ticket-strip` | `#0d1522` | `#dff2eb` | ✅ PARITY_OK |
+| `.tx-ticket-strip` | `#0d1522` | `inherit` | ✅ PARITY_OK |
 | `.tx-side-toggle` | `#090e17` | `#ffffff` | ✅ PARITY_OK |
 | `.tx-side-btn.tx-side-buy.active` | `#10b981` | `#0b4a3c` | ✅ PARITY_OK |
 | `.tx-field select` | `#090e17` | `#ffffff` | ✅ PARITY_OK |
@@ -87,7 +87,7 @@ Audit of `.tx-*`, `#tx-*`, and critical ticket/search elements in `styles.css` v
 
 Verification of data contracts between `backend/portfolio.py` and frontend JS (`app.js`, `tradexpress_ui.js`):
 
-> **Status:** `5` Field Contract Mismatches.
+> **Status:** `7` Field Contract Mismatches.
 
 
 | Scope | Field / Property Name | Emitted by Backend | Contract Status |
@@ -143,11 +143,13 @@ Verification of data contracts between `backend/portfolio.py` and frontend JS (`
 | Company View (`company.*` / `c.*`) | `session_high` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `session_low` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `settlement_type` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `shares_held` | No | ❌ FIELD_MISMATCH |
 | Company View (`company.*` / `c.*`) | `sparkline_points` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `symbol` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `symbol_category` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `taq` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `tbq` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `total_shares` | No | ❌ FIELD_MISMATCH |
 | Company View (`company.*` / `c.*`) | `trades` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `tradexpress_symbol` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `turnover` | Yes | ✅ CONTRACT_VERIFIED |

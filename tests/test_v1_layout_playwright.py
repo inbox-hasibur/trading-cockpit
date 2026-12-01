@@ -312,7 +312,6 @@ def test_tradexpress_v1_layout_and_interactions(cockpit_server):
             "#tx-order-price",
             "#tx-depth-table thead",
             "#tx-depth-table thead th",
-            ".tx-depth-foot",
         ]
         for sel in light_selectors:
             brightness = page.evaluate(f"""() => {{
@@ -699,8 +698,10 @@ def test_tradexpress_sprint5i_operator_workflows(cockpit_server):
         mw_tab_border = page.evaluate("""() => getComputedStyle(document.querySelector('#category-tabs button')).borderColor""")
         assert "255, 255, 255" in mw_tab_border, f"Expected 50% white border on Market Watch option pills, got {mw_tab_border}"
 
-        # Second-bar utility strip (Last Login, status dots, version, action icons) must stay unclipped
+        # Second-bar utility strip (Last Login, status dots, version, action icons) must be transparent/white-themed & unclipped
         assert page.locator("#tx-banner-sys-bar").is_visible(), "Second-bar system strip missing after Unchanged!"
+        sys_bar_bg = page.evaluate("""() => getComputedStyle(document.getElementById('tx-banner-sys-bar')).backgroundColor""")
+        assert sys_bar_bg in ("rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"), f"Expected white/transparent second-bar system strip, got {sys_bar_bg}"
         cbox = page.locator(".tx-dse-center-box").bounding_box()
         kbox = page.locator("#tx-banner-kill-btn").bounding_box()
         assert cbox and kbox and (kbox["x"] + kbox["width"] <= cbox["x"] + cbox["width"] + 2), (
@@ -716,9 +717,16 @@ def test_tradexpress_sprint5i_operator_workflows(cockpit_server):
         assert page.locator("#tx-sync-history-btn svg").count() >= 1, "Sync Curve button missing trendline SVG!"
         assert "Curve" in page.locator("#tx-sync-curve-label").inner_text(), "Expected 'Curve' label inside sync button!"
 
-        # Buy toggle AND Buy submit button both use theme green #0b4a3c (rgb(11, 74, 60))
+        # Buy/Sell toggle uses white rounded active pill in header + Buy submit uses theme green #0b4a3c; Qty shows matured/total
         buy_bg = page.evaluate("""() => getComputedStyle(document.getElementById('tx-side-buy-btn')).backgroundColor""")
-        assert buy_bg == "rgb(11, 74, 60)", f"Buy toggle should use theme green rgb(11, 74, 60), got {buy_bg}"
+        buy_fg = page.evaluate("""() => getComputedStyle(document.getElementById('tx-side-buy-btn')).color""")
+        assert buy_bg == "rgb(255, 255, 255)" and buy_fg == "rgb(11, 74, 60)", (
+            f"Buy toggle in header should match right-side white rounded active pill, got bg={buy_bg}, color={buy_fg}"
+        )
+        assert page.locator("#tx-ticket-total-qty").is_visible(), "Total held qty should display alongside matured qty!"
+        ticket_scroll_left = page.evaluate("""() => ({ sl: document.getElementById('tx-order-ticket').scrollLeft, hdrSw: document.getElementById('tx-ticket-header').scrollWidth, hdrCw: document.getElementById('tx-ticket-header').clientWidth })""")
+        assert ticket_scroll_left["sl"] == 0, f"Order Ticket must not scroll horizontally: {ticket_scroll_left}"
+        assert ticket_scroll_left["hdrSw"] <= ticket_scroll_left["hdrCw"] + 2, f"Order Ticket header overflowed: {ticket_scroll_left}"
         buy_submit_bg = page.evaluate("""() => getComputedStyle(document.getElementById('tx-order-submit-btn')).backgroundColor""")
         assert buy_submit_bg == "rgb(11, 74, 60)", f"Buy submit button should use theme green rgb(11, 74, 60), got {buy_submit_bg}"
 
