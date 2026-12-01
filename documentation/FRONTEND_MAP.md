@@ -1,6 +1,6 @@
 # 🗺️ Humming Bird Trading Cockpit V1 — Frontend Architecture & Contract Map
 
-> **Auto-Generated on:** `2026-12-01 10:07:18 UTC` via `scripts/generate_frontend_map.py`  
+> **Auto-Generated on:** `2026-12-01 10:45:06 UTC` via `scripts/generate_frontend_map.py`  
 > **Zero-Regression Mandate:** 0 `MISSING_LIGHT_OVERRIDE` CSS issues, 0 Field Contract mismatches.
 
 ---
@@ -47,28 +47,28 @@ Audit of `.tx-*`, `#tx-*`, and critical ticket/search elements in `styles.css` v
 
 | Selector | Dark Background in `styles.css` | Light Override in `theme_light_hermes.css` | Audit Status |
 | :--- | :--- | :--- | :--- |
-| `.tx-topbar` | `#0d1522` | `linear-gradient(90deg, #0f5b4a 0%, #146c59 55%, #177862 100%)` | ✅ PARITY_OK |
-| `.tx-acc-badge` | `#1e293b` | `rgba(11, 74, 60, 0.72)` | ✅ PARITY_OK |
-| `.tx-main-nav` | `#0a0f18` | `#0f5b4a` | ✅ PARITY_OK |
-| `.tx-spy-pill-btn` | `#1e293b` | `rgba(255, 255, 255, 0.14)` | ✅ PARITY_OK |
+| `.tx-topbar` | `#0d1522` | `linear-gradient(90deg, #0b4a3c 0%, #0f5e4c 55%, #136d59 100%)` | ✅ PARITY_OK |
+| `.tx-acc-badge` | `#1e293b` | `#ffffff` | ✅ PARITY_OK |
+| `.tx-main-nav` | `#0a0f18` | `#0f5c4a` | ✅ PARITY_OK |
+| `.tx-spy-pill-btn` | `#1e293b` | `#ffffff` | ✅ PARITY_OK |
 | `.tx-pane` | `#0d1522` | `#ffffff` | ✅ PARITY_OK |
-| `.tx-mw-header` | `#0a0f18` | `linear-gradient(90deg, #146c59 0%, #197c66 100%)` | ✅ PARITY_OK |
-| `.tx-search-wrap` | `#090e17` | `#ffffff` | ✅ PARITY_OK |
+| `.tx-mw-header` | `#0a0f18` | `linear-gradient(90deg, #0f5c4a 0%, #16745f 100%)` | ✅ PARITY_OK |
+| `.tx-search-wrap` | `#090e17` | `inherit` | ✅ PARITY_OK |
 | `.tx-mw-table thead th` | `#0f172a` | `#f4f6f9` | ✅ PARITY_OK |
-| `.tx-panel-header` | `#0a0f18` | `linear-gradient(90deg, #146c59 0%, #197c66 100%)` | ✅ PARITY_OK |
-| `.tx-ticket-strip` | `#0d1522` | `#f8fafc` | ✅ PARITY_OK |
-| `.tx-side-toggle` | `#090e17` | `#f1f5f9` | ✅ PARITY_OK |
+| `.tx-panel-header` | `#0a0f18` | `linear-gradient(90deg, #0f5c4a 0%, #16745f 100%)` | ✅ PARITY_OK |
+| `.tx-ticket-strip` | `#0d1522` | `inherit` | ✅ PARITY_OK |
+| `.tx-side-toggle` | `#090e17` | `#ffffff` | ✅ PARITY_OK |
 | `.tx-side-btn.tx-side-buy.active` | `#10b981` | `#10b981` | ✅ PARITY_OK |
 | `.tx-field select` | `#090e17` | `#ffffff` | ✅ PARITY_OK |
 | `.tx-field input` | `#090e17` | `inherit` | ✅ PARITY_OK |
 | `.tx-step-btn` | `#1e293b` | `#ffffff` | ✅ PARITY_OK |
-| `.tx-btn-xs` | `#1e293b` | `#f1f5f9` | ✅ PARITY_OK |
-| `.tx-depth-pane` | `#090e17` | `#ffffff` | ✅ PARITY_OK |
+| `.tx-btn-xs` | `#1e293b` | `inherit` | ✅ PARITY_OK |
+| `.tx-depth-pane` | `#090e17` | `inherit` | ✅ PARITY_OK |
 | `.tx-depth-head` | `#0f172a` | `#f1f5f9` | ✅ PARITY_OK |
 | `.tx-depth-table th` | `#0d1522` | `#f1f5f9` | ✅ PARITY_OK |
 | `.tx-depth-foot` | `#090e17` | `#f8fafc` | ✅ PARITY_OK |
 | `.tx-ticket-footer` | `#0a0f18` | `#f8fafc` | ✅ PARITY_OK |
-| `.tx-mon-header` | `#0a0f18` | `linear-gradient(90deg, #146c59 0%, #197c66 100%)` | ✅ PARITY_OK |
+| `.tx-mon-header` | `#0a0f18` | `linear-gradient(90deg, #0f5c4a 0%, #16745f 100%)` | ✅ PARITY_OK |
 | `#tx-confirm-order-modal` | `#0f172a` | `#ffffff` | ✅ PARITY_OK |
 | `#tx-confirm-order-modal::backdrop` | `rgba(0, 0, 0, 0.7)` | `inherit` | ✅ PARITY_OK |
 | `.tx-confirm-banner.buy` | `#10b981` | `#dcfce7` | ✅ PARITY_OK |
@@ -158,6 +158,7 @@ Verification of data contracts between `backend/portfolio.py` and frontend JS (`
 | Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `dse_index` | Yes | ✅ CONTRACT_VERIFIED |
 | Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `execution_venue` | Yes | ✅ CONTRACT_VERIFIED |
 | Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `last_market_sync` | Yes | ✅ CONTRACT_VERIFIED |
+| Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `market_clock` | Yes | ✅ CONTRACT_VERIFIED |
 | Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `market_map` | Yes | ✅ CONTRACT_VERIFIED |
 | Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `metrics` | Yes | ✅ CONTRACT_VERIFIED |
 | Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `periods` | Yes | ✅ CONTRACT_VERIFIED |

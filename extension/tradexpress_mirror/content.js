@@ -356,6 +356,8 @@
   function extractMarketIndex() {
     let dsex = null, dsexChg = null, dsexPct = null;
     let up = null, down = null, unch = null;
+    let totalVol = null, totalTurnover = null, totalTrades = null;
+    let symbolsTraded = null, ytdPct = null, cashMapPct = null, netCashPct = null;
 
     // Direct selectors
     const dsexEl = document.querySelector('.dsex-value, [data-id="dsex-value"], .index-dsex, [data-symbol="DSEX"]');
@@ -369,32 +371,50 @@
     const unchEl = document.querySelector('.unchanged-count, [data-id="unch-count"], .market-unch');
     if (unchEl) unch = parseInt(cleanNum(safeText(unchEl))) || null;
 
-    // Header text scan fallback
-    const headerText = (document.querySelector('header, .app-header, #app-header, .top-bar, .market-summary') || document.body || {}).innerText || '';
+    // Passive top-band text scan fallback (reads already-rendered DSE ribbon text only)
+    const bannerCandidates = Array.from(
+      document.querySelectorAll('header, .app-header, #app-header, .top-bar, .market-summary, .market-ticker, [class*="ticker"], [class*="summary"]')
+    ).map((el) => safeText(el)).filter(Boolean);
+    const headerText = (bannerCandidates.join('\n') || (document.body ? document.body.innerText.slice(0, 3500) : ''));
 
     if (dsex === null) {
-      const dsexMatch = headerText.match(/DSEX[:\s\t]+([0-9,]+(?:\.[0-9]{1,2})?)/i);
+      const dsexMatch = headerText.match(/DSEX[^\d\r\n]*([0-9,]+\.[0-9]{1,2})/i);
       if (dsexMatch) dsex = parseFloat(dsexMatch[1].replace(/,/g, ''));
     }
-    const chgMatch = headerText.match(/DSEX[^\n\r]*?([+-]?[0-9,]+(?:\.[0-9]{1,2})?)\s*\(\s*([+-]?[0-9.]+)%\s*\)/i);
+    const chgMatch = headerText.match(/DSEX[^\n\r]*?([+-]?[0-9,]+(?:\.[0-9]{1,2})?)\s*\(?\s*([+-]?[0-9.]+)%/i);
     if (chgMatch) {
       dsexChg = parseFloat(chgMatch[1].replace(/,/g, ''));
       dsexPct = parseFloat(chgMatch[2]);
     }
+    const volMatch = headerText.match(/([0-9,]{4,})\s*\n?\s*Volume\b/i) || headerText.match(/\bVolume[:\s\t]*([0-9,]{4,})/i);
+    if (volMatch) totalVol = parseInt(volMatch[1].replace(/,/g, ''), 10) || null;
+    const turnMatch = headerText.match(/([0-9,]{4,})\s*\n?\s*Turnover\b/i) || headerText.match(/\bTurnover[:\s\t]*([0-9,]{4,})/i);
+    if (turnMatch) totalTurnover = parseInt(turnMatch[1].replace(/,/g, ''), 10) || null;
+    const tradesMatch = headerText.match(/([0-9,]{2,})\s*\n?\s*Trades\b/i) || headerText.match(/\bTrades[:\s\t]*([0-9,]{2,})/i);
+    if (tradesMatch) totalTrades = parseInt(tradesMatch[1].replace(/,/g, ''), 10) || null;
+    const ytdMatch = headerText.match(/([+-]?[0-9.]+%)\s*\n?\s*YTD\s*%/i);
+    if (ytdMatch) ytdPct = ytdMatch[1];
+    const symTradedMatch = headerText.match(/(\d+)\s*\n?\s*Symbols?\s*Traded/i);
+    if (symTradedMatch) symbolsTraded = parseInt(symTradedMatch[1], 10) || null;
+    const cashMapMatch = headerText.match(/([0-9.]+)%\s*\n?\s*Cash\s*Map%/i);
+    if (cashMapMatch) cashMapPct = parseFloat(cashMapMatch[1]);
+    const netCashMatch = headerText.match(/([0-9.]+)%\s*\n?\s*Net\s*Cash%/i);
+    if (netCashMatch) netCashPct = parseFloat(netCashMatch[1]);
+
     if (up === null) {
-      const m = headerText.match(/\b(?:Up|Advances|▲)[:\s\t]*(\d+)\b/i);
-      if (m) up = parseInt(m[1]);
+      const m = headerText.match(/(\d+)\s*\n?\s*\bUp\b/i) || headerText.match(/\b(?:Up|Advances|▲)[:\s\t]*(\d+)\b/i);
+      if (m) up = parseInt(m[1], 10);
     }
     if (down === null) {
-      const m = headerText.match(/\b(?:Down|Declines|▼)[:\s\t]*(\d+)\b/i);
-      if (m) down = parseInt(m[1]);
+      const m = headerText.match(/(\d+)\s*\n?\s*\bDown\b/i) || headerText.match(/\b(?:Down|Declines|▼)[:\s\t]*(\d+)\b/i);
+      if (m) down = parseInt(m[1], 10);
     }
     if (unch === null) {
-      const m = headerText.match(/\b(?:Unch(?:anged)?|=|Un-changed)[:\s\t]*(\d+)\b/i);
-      if (m) unch = parseInt(m[1]);
+      const m = headerText.match(/(\d+)\s*\n?\s*\bUnchanged\b/i) || headerText.match(/\b(?:Unch(?:anged)?|=|Un-changed)[:\s\t]*(\d+)\b/i);
+      if (m) unch = parseInt(m[1], 10);
     }
 
-    if (dsex === null && up === null && down === null && unch === null) return null;
+    if (dsex === null && up === null && down === null && unch === null && totalVol === null && totalTurnover === null) return null;
     return {
       dsex_value: dsex,
       dsex_chg: dsexChg,
@@ -402,6 +422,16 @@
       up_count: up,
       down_count: down,
       unchanged_count: unch,
+      advancers: up,
+      decliners: down,
+      unchanged: unch,
+      total_volume: totalVol,
+      total_turnover: totalTurnover,
+      total_trades: totalTrades,
+      symbols_traded: symbolsTraded,
+      ytd_pct: ytdPct,
+      cash_map_pct: cashMapPct,
+      net_cash_pct: netCashPct,
     };
   }
 

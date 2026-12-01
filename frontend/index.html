@@ -7,12 +7,12 @@
   <meta name="description" content="Humming Bird: TradeXpress 2.0 Terminal & real-time market telemetry cockpit for DSE workflows.">
   <title>Humming Bird · TradeXpress Cockpit V1</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/assets/styles.css?v=8a">
-  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8a">
-  <script src="/assets/charts.js?v=8a" defer></script>
-  <script src="/assets/hermes_ui.js?v=8a" defer></script>
-  <script src="/assets/app.js?v=8a" defer></script>
-  <script src="/assets/tradexpress_ui.js?v=8a" defer></script>
+  <link rel="stylesheet" href="/assets/styles.css?v=8b">
+  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8b">
+  <script src="/assets/charts.js?v=8b" defer></script>
+  <script src="/assets/hermes_ui.js?v=8b" defer></script>
+  <script src="/assets/app.js?v=8b" defer></script>
+  <script src="/assets/tradexpress_ui.js?v=8b" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to trade terminal</a>
@@ -92,22 +92,63 @@
         </div>
       </header>
 
-      <!-- DirectFN DSE Market Breadth Summary Strip (populated passively when live telemetry present) -->
-      <div class="tx-dse-breadth-strip" id="tx-dse-breadth-strip" hidden>
-        <div class="tx-breadth-group">
-          <span class="tx-breadth-label">Volume:</span> <strong id="tx-breadth-vol">—</strong>
-          <span class="tx-breadth-sep">·</span>
-          <span class="tx-breadth-label">Turnover:</span> <strong id="tx-breadth-turnover">—</strong>
-          <span class="tx-breadth-sep">·</span>
-          <span class="tx-breadth-label">Trades:</span> <strong id="tx-breadth-trades">—</strong>
+      <!-- DirectFN DSE Market Summary Band (DSEX Index, Live Ticker Strip, Breadth & Liquidity) -->
+      <section class="tx-dse-breadth-strip" id="tx-dse-breadth-strip" aria-label="DSE Market Overview">
+        <div class="tx-dse-index-box">
+          <div class="tx-dse-meta-col">
+            <strong class="tx-dse-exch">DSE</strong>
+            <span class="tx-dse-session" id="tx-banner-session">Status</span>
+            <span class="tx-dse-date tabular-nums" id="tx-banner-date">—</span>
+          </div>
+          <div class="tx-dsex-stat-col">
+            <div class="tx-dsex-top-row">
+              <span class="tx-dsex-name">DSEX</span>
+              <strong class="tx-dsex-num tabular-nums" id="tx-banner-dsex">—</strong>
+            </div>
+            <div class="tx-dsex-sub-row">
+              <span class="tx-dsex-delta positive tabular-nums" id="tx-banner-dsex-chg">+0.00 (0.00%)</span>
+            </div>
+          </div>
+          <div class="tx-dsex-spark-wrap" id="tx-banner-dsex-spark" aria-hidden="true">
+            <svg viewBox="0 0 64 24" width="64" height="24"><polyline fill="none" stroke="#059669" stroke-width="1.6" points="2,18 16,15 30,16 44,10 62,6"/></svg>
+          </div>
         </div>
-        <div class="tx-breadth-group">
-          <span class="tx-breadth-label">Symbols:</span> <strong id="tx-breadth-total">—</strong>
-          <span class="positive" id="tx-breadth-up">▲0</span>
-          <span class="negative" id="tx-breadth-down">▼0</span>
-          <span class="muted" id="tx-breadth-unchanged">=0</span>
+
+        <div class="tx-dse-center-box">
+          <div class="tx-banner-ticker-strip" id="tx-banner-ticker-strip" aria-label="Active Symbols Tape">
+            <span class="tx-ticker-placeholder muted">Waiting for live TradeXpress quote frames…</span>
+          </div>
+          <div class="tx-breadth-metrics-row">
+            <div class="tx-breadth-group">
+              <span class="tx-bstat"><strong id="tx-breadth-vol" class="tabular-nums">—</strong><small>Volume</small></span>
+              <span class="tx-bstat"><strong id="tx-breadth-turnover" class="tabular-nums">—</strong><small>Turnover</small></span>
+              <span class="tx-bstat"><strong id="tx-breadth-trades" class="tabular-nums">—</strong><small>Trades</small></span>
+            </div>
+            <div class="tx-breadth-group tx-breadth-bars-group">
+              <span class="tx-bstat"><strong id="tx-breadth-total" class="tabular-nums">—</strong><small>Symbols</small></span>
+              <div class="tx-breadth-bar-track" title="Market Breadth: Up / Down / Unchanged">
+                <span class="tx-bbar-up" id="tx-breadth-bar-up" style="width:34%"></span>
+                <span class="tx-bbar-down" id="tx-breadth-bar-down" style="width:33%"></span>
+                <span class="tx-bbar-flat" id="tx-breadth-bar-flat" style="width:33%"></span>
+              </div>
+              <span class="tx-breadth-up tabular-nums" id="tx-breadth-up">▲0</span>
+              <span class="tx-breadth-down tabular-nums" id="tx-breadth-down">▼0</span>
+              <span class="tx-breadth-flat tabular-nums" id="tx-breadth-unchanged">=0</span>
+            </div>
+          </div>
         </div>
-      </div>
+
+        <div class="tx-dse-gauges-box">
+          <div class="tx-gauge-chip">
+            <span class="tx-gauge-val tabular-nums" id="tx-banner-cashmap">—</span>
+            <small>Cash Map%</small>
+          </div>
+          <div class="tx-gauge-chip">
+            <span class="tx-gauge-val tabular-nums" id="tx-banner-netcash">—</span>
+            <small>Net Cash%</small>
+          </div>
+        </div>
+      </section>
 
       <nav class="tx-main-nav" id="tx-main-nav" role="tablist" aria-label="TradeXpress Navigation">
         <button type="button" class="tx-nav-tab active" id="tx-nav-trade" data-tx-view="trade">Trade</button>
@@ -279,12 +320,27 @@
           </div>
         </section>
 
+        <!-- VERTICAL RESIZER & BOTTOM DOCK CONTROLS -->
+        <div class="tx-v-splitter" id="tx-vertical-splitter" role="separator" aria-orientation="horizontal" title="Drag up or down to resize Market Watch vs Order Ticket &amp; Monitor">
+          <div class="tx-splitter-summary" id="tx-bottom-dock-summary">Bottom Dock</div>
+          <div class="tx-splitter-grip" aria-hidden="true"><span></span></div>
+          <div class="tx-splitter-actions">
+            <button type="button" class="tx-dock-btn tx-dock-restore-pill" id="tx-restore-hidden-pane-btn" hidden>+ Buy/Sell</button>
+            <button type="button" class="tx-dock-btn" id="tx-bottom-expand-btn" title="Expand bottom section up / reset split">&#8597; Expand</button>
+            <button type="button" class="tx-dock-btn" id="tx-bottom-min-btn" title="Minimize bottom Buy/Sell &amp; Monitor panes">&#9662; Minimize</button>
+          </div>
+        </div>
+
         <!-- BOTTOM SPLIT: Order Ticket (Left) & Monitor Panel (Right) -->
-        <div class="tx-bottom-split">
+        <div class="tx-bottom-split" id="tx-bottom-split">
           <!-- BOTTOM-LEFT PANE (~46% height, 50% width): New Order Ticket -->
           <section class="tx-pane tx-pane-bottom-left" id="tx-order-ticket">
             <div class="tx-panel-header">
               <h2 class="tx-panel-title" id="tx-ticket-header-title">New Order - BANKASIA`PB (DSE · LIVE)</h2>
+              <div class="tx-pane-controls">
+                <button type="button" class="tx-pane-ctrl-btn" id="tx-ticket-min-btn" title="Minimize Order Ticket">&#8722;</button>
+                <button type="button" class="tx-pane-ctrl-btn" id="tx-ticket-max-btn" title="Expand Order Ticket to full width">&#9744;</button>
+              </div>
             </div>
 
             <!-- Side Toggle & Telemetry Strip -->
@@ -399,6 +455,8 @@
             </div>
           </section>
 
+          <div class="tx-h-splitter" id="tx-horizontal-splitter" role="separator" aria-orientation="vertical" title="Drag left or right to resize Order Ticket and Monitor width"></div>
+
           <!-- BOTTOM-RIGHT PANE (~46% height, 50% width): Order & Portfolio Monitor -->
           <section class="tx-pane tx-pane-bottom-right" id="tx-monitor-panel">
             <div class="tx-mon-header">
@@ -407,6 +465,10 @@
                 <button type="button" class="tx-mon-tab" id="tx-tab-portfolio" data-mon-pane="portfolio">Portfolio</button>
                 <button type="button" class="tx-mon-tab" id="tx-tab-account-summary" data-mon-pane="account-summary">Account Summary</button>
                 <button type="button" class="tx-mon-tab" id="tx-tab-order-search" data-mon-pane="order-search">Order Search</button>
+              </div>
+              <div class="tx-pane-controls">
+                <button type="button" class="tx-pane-ctrl-btn" id="tx-monitor-min-btn" title="Minimize Order &amp; Portfolio Monitor">&#8722;</button>
+                <button type="button" class="tx-pane-ctrl-btn" id="tx-monitor-max-btn" title="Expand Monitor to full width">&#9744;</button>
               </div>
             </div>
 

@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A)
+## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B)
 
 ### Added
+- **Sprint 8B: DSE Market Banner Strip, Resizable & Minimizable Bottom Dock, and Crisp Opaque/Rounded UI Polish:**
+  - `extension/tradexpress_mirror/content.js`, `frontend/index.html`, `frontend/tradexpress_ui.js`: Upgraded passive top-band DSE DOM extraction (`Volume`, `Turnover`, `Trades`, `Symbols Traded`, `Cash Map%`, `Net Cash%`, `advancers`/`decliners`/`unchanged`) and turned `#tx-dse-breadth-strip` into an always-visible DirectFN DSE Market Summary Band with DSEX index card + live SVG sparkline, interactive ticker tape, market breadth bar, and Cash Map% / Net Cash% micro cards.
+  - `frontend/index.html`, `frontend/tradexpress_ui.js`, `frontend/theme_light_hermes.css`: Added vertical (`#tx-vertical-splitter`) and horizontal (`#tx-horizontal-splitter`) drag splitters with `localStorage` persistence, Dock `Minimize`/`Expand`/`+ Buy/Sell`/`+ Monitor` restore controls, and per-pane minimize/maximize buttons on `#tx-order-ticket` and `#tx-monitor-panel`.
+  - `frontend/theme_light_hermes.css`, `tests/test_v1_layout_playwright.py`: Eliminated semi-transparent topbar/navbar pill washes in favor of solid opaque cards (`#083e32` telemetry cards, `#ffffff` right-side utility controls, `#0b4a3c` header category pills, `#f36f21` active tabs), added subtle `6px–8px` (~0.5%) architectural roundness and zero-clipping depth table / monitor header rules; verified DOM audit (`13 passed`), `0` field mismatches, and full `pytest -q` (`297 passed, 1 skipped`).
+
 - **Sprint 8A: DirectFN / TradeXpress Pro Hybrid UI Redesign:**
   - `frontend/index.html`, `frontend/theme_light_hermes.css`: Applied Deep Emerald-Teal header gradient (`#0f5b4a` -> `#177862`), `#f36f21` Warm Orange active tabs/highlights (`Decision` button, `#category-tabs`, `.tx-mon-tab`), moved `#tx-passive-spy-btn` cleanly into `#tx-top-header`, separated `.tx-mw-header` and `.tx-mw-toolbar`, added compact DSE Market Breadth strip (`#tx-dse-breadth-strip`), and matched `.chat-header` to DirectFN Emerald.
   - `frontend/tradexpress_ui.js`: Added live `#tx-dse-breadth-strip` population from `snapshot.dse_index` telemetry and `.tx-ticket-strip.is-sell-mode` mint/rose toggle in `setOrderSide()`.

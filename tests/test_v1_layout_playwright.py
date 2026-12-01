@@ -548,9 +548,35 @@ def test_tradexpress_sprint5i_operator_workflows(cockpit_server):
         time.sleep(0.4)
         assert page.locator("#view-settings").is_visible(), "Clicking Passive Spy pill button should open Settings!"
 
-        # 9. Verify Sprint 6A Analyze & Decide + Sync 30d Curves + Decisions View in Dark & Light
+        # 9. Verify DirectFN DSE Market Banner & Resizable/Minimizable Bottom Dock Controls
         page.click("#tx-nav-trade")
         time.sleep(0.3)
+        assert page.locator("#tx-dse-breadth-strip").is_visible(), "DirectFN DSE Market Banner should be visible below topbar!"
+        assert page.locator("#tx-banner-dsex").is_visible(), "DSEX stat inside DSE Market Banner should be visible!"
+        assert page.locator("#tx-bottom-min-btn").is_visible(), "Bottom Dock Minimize button should be visible!"
+
+        mw_box_before = page.locator("#tx-market-watch").bounding_box()
+        page.click("#tx-bottom-min-btn")
+        time.sleep(0.25)
+        assert not page.locator("#tx-bottom-split").is_visible(), "Clicking Minimize should collapse bottom split!"
+        mw_box_after = page.locator("#tx-market-watch").bounding_box()
+        assert mw_box_after and mw_box_before and mw_box_after["height"] > mw_box_before["height"], (
+            f"Market Watch should expand vertically when bottom split minimized: before={mw_box_before}, after={mw_box_after}"
+        )
+        page.click("#tx-bottom-min-btn")
+        time.sleep(0.25)
+        assert page.locator("#tx-bottom-split").is_visible(), "Clicking Restore should bring back bottom split!"
+
+        page.click("#tx-ticket-min-btn")
+        time.sleep(0.25)
+        assert not page.locator("#tx-order-ticket").is_visible(), "Minimizing Order Ticket should hide left pane!"
+        assert page.locator("#tx-monitor-panel").is_visible(), "Monitor Panel should remain visible when Order Ticket minimized!"
+        assert page.locator("#tx-restore-hidden-pane-btn").is_visible(), "Restore pill should appear when a bottom pane is minimized!"
+        page.click("#tx-restore-hidden-pane-btn")
+        time.sleep(0.25)
+        assert page.locator("#tx-order-ticket").is_visible(), "Restore pill should bring Order Ticket back!"
+
+        # 10. Verify Sprint 6A Analyze & Decide + Sync 30d Curves + Decisions View in Dark & Light
         assert page.locator("#tx-analyze-decide-btn").is_visible(), "Analyze & Decide button should be visible in topbar!"
         assert page.locator("#tx-sync-history-btn").is_visible(), "Sync 30d Curves button should be visible in Market Watch!"
 
