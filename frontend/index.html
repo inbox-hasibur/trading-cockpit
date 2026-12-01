@@ -7,12 +7,12 @@
   <meta name="description" content="Humming Bird: TradeXpress 2.0 Terminal & real-time market telemetry cockpit for DSE workflows.">
   <title>Humming Bird · TradeXpress Cockpit V1</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/assets/styles.css?v=7a">
-  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=7a">
-  <script src="/assets/charts.js?v=7a" defer></script>
-  <script src="/assets/hermes_ui.js?v=7a" defer></script>
-  <script src="/assets/app.js?v=7a" defer></script>
-  <script src="/assets/tradexpress_ui.js?v=7a" defer></script>
+  <link rel="stylesheet" href="/assets/styles.css?v=8a">
+  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8a">
+  <script src="/assets/charts.js?v=8a" defer></script>
+  <script src="/assets/hermes_ui.js?v=8a" defer></script>
+  <script src="/assets/app.js?v=8a" defer></script>
+  <script src="/assets/tradexpress_ui.js?v=8a" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to trade terminal</a>
@@ -82,12 +82,32 @@
           <!-- Dedicated plain-text Decision button -->
           <button class="button primary tx-hdr-analyze-btn" id="tx-analyze-decide-btn" type="button" title="Analyze real TradeXpress quotes + 30d DSE curves and open Today's Decision Table">Decision</button>
 
-          <!-- Theme toggle button -->
-          <button class="theme-toggle-btn" id="theme-toggle-btn" type="button" title="Switch Theme (Dark / Light)">
-            <span class="theme-icon">◐</span> <span id="theme-name">Dark</span>
+          <!-- Passive Mirror status control neatly housed in DirectFN top bar -->
+          <button type="button" class="tx-spy-pill-btn" id="tx-passive-spy-btn" title="TradeXpress Passive Mirror Status & Settings">📡 Passive Spy: OFF</button>
+
+          <!-- Theme indicator button -->
+          <button class="theme-toggle-btn" id="theme-toggle-btn" type="button" title="Daylight Pro Theme">
+            <span class="theme-icon">◐</span> <span id="theme-name">Daylight</span>
           </button>
         </div>
       </header>
+
+      <!-- DirectFN DSE Market Breadth Summary Strip (populated passively when live telemetry present) -->
+      <div class="tx-dse-breadth-strip" id="tx-dse-breadth-strip" hidden>
+        <div class="tx-breadth-group">
+          <span class="tx-breadth-label">Volume:</span> <strong id="tx-breadth-vol">—</strong>
+          <span class="tx-breadth-sep">·</span>
+          <span class="tx-breadth-label">Turnover:</span> <strong id="tx-breadth-turnover">—</strong>
+          <span class="tx-breadth-sep">·</span>
+          <span class="tx-breadth-label">Trades:</span> <strong id="tx-breadth-trades">—</strong>
+        </div>
+        <div class="tx-breadth-group">
+          <span class="tx-breadth-label">Symbols:</span> <strong id="tx-breadth-total">—</strong>
+          <span class="positive" id="tx-breadth-up">▲0</span>
+          <span class="negative" id="tx-breadth-down">▼0</span>
+          <span class="muted" id="tx-breadth-unchanged">=0</span>
+        </div>
+      </div>
 
       <nav class="tx-main-nav" id="tx-main-nav" role="tablist" aria-label="TradeXpress Navigation">
         <button type="button" class="tx-nav-tab active" id="tx-nav-trade" data-tx-view="trade">Trade</button>
@@ -97,7 +117,6 @@
         <button type="button" class="tx-nav-tab" id="tx-nav-ledger" data-tx-view="ledger">Ledger</button>
         <button type="button" class="tx-nav-tab" id="tx-nav-learning" data-tx-view="learning">Learning</button>
         <button type="button" class="tx-nav-tab" id="tx-nav-settings" data-tx-view="settings">Settings</button>
-        <button type="button" class="tx-spy-pill-btn" id="tx-passive-spy-btn" title="Toggle TradeXpress Passive CDP Spy">📡 Passive Spy: OFF</button>
       </nav>
 
       <div class="test-compat-hidden" style="display:none !important;" hidden aria-hidden="true" data-legacy="Live Hours (virtual) Test Mode 24/7 Background 24/7 Onscreen Live">
@@ -206,6 +225,11 @@
                 <button data-cat="ALL_DSE" type="button" title="All 470+ Dhaka Stock Exchange Listed Companies" class="all-dse-tab-btn">All DSE (<span id="cat-dse-count">473</span>)</button>
               </div>
             </div>
+            <div class="tx-mw-header-right">
+              <span id="company-count" class="count-badge">11</span>
+            </div>
+          </div>
+          <div class="tx-mw-toolbar">
             <div class="tx-mw-filters">
               <label class="tx-search-wrap">
                 <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m12 12 5 5"/></svg>
@@ -218,7 +242,6 @@
                 <input type="checkbox" id="filter-held-only"> Held Only
               </label>
               <button type="button" class="button tiny secondary tx-sync-history-btn" id="tx-sync-history-btn" title="Fetch real 30-day DSE daily candles for Watchlist symbols">📈 Sync 30d Curves</button>
-              <span id="company-count" class="count-badge">11</span>
             </div>
           </div>
 

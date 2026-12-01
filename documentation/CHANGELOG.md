@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B)
+## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A)
 
 ### Added
+- **Sprint 8A: DirectFN / TradeXpress Pro Hybrid UI Redesign:**
+  - `frontend/index.html`, `frontend/theme_light_hermes.css`: Applied Deep Emerald-Teal header gradient (`#0f5b4a` -> `#177862`), `#f36f21` Warm Orange active tabs/highlights (`Decision` button, `#category-tabs`, `.tx-mon-tab`), moved `#tx-passive-spy-btn` cleanly into `#tx-top-header`, separated `.tx-mw-header` and `.tx-mw-toolbar`, added compact DSE Market Breadth strip (`#tx-dse-breadth-strip`), and matched `.chat-header` to DirectFN Emerald.
+  - `frontend/tradexpress_ui.js`: Added live `#tx-dse-breadth-strip` population from `snapshot.dse_index` telemetry and `.tx-ticket-strip.is-sell-mode` mint/rose toggle in `setOrderSide()`.
+  - `tests/test_v1_layout_playwright.py`: Updated light theme assertions for DirectFN Emerald headers alongside crisp bright input/depth surfaces and verified `297 passed, 1 skipped` across full suite.
+
 - **Sprint 7B: Daylight Pro Light Theme, Responsive Grid, Portfolio 10-Col Alignment, Real Signal Fix & Custom TradeXpress Columns:**
   - `backend/portfolio.py`: Bypassed `StockNowAdapter.quote()` source rejection for `TRADEXPRESS_PASSIVE` / `TRADEXPRESS_LIVE_CURVE` companies with `>= 7` verified candles so real `BUY_ZONE`, `MID_RANGE`, `SELL_ZONE`, and `CRASH_QUARANTINE` signals evaluate accurately (eliminating false red `INVALID_DATA`).
   - `extension/tradexpress_mirror/content.js`, `backend/adapters/base.py`, `backend/adapters/tradexpress/passive_feed.py`, `backend/portfolio.py`: Added header-mapped extraction and propagation for custom TradeXpress Market Watch columns (`VWAP`, `Turnover`, `Trades`, `TBQ`, `TAQ`, `52wk High/Low`, `Last Qty`, `%Open`, `Cash Map%`, `%Bid`, `%Offer`) and exact Portfolio P/L columns (`Cost Value`, `Market Value`, `Gain/Loss`, `%Gain/Loss`).

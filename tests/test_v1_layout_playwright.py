@@ -246,12 +246,21 @@ def test_tradexpress_v1_layout_and_interactions(cockpit_server):
         # Visual gates in Light Theme
         assert_strict_visual_gates("light")
 
-        # Sprint 5H Light Theme Computed Background Brightness assertions (RGB brightness > 180)
+        # DirectFN Emerald headers (.tx-top-header, .tx-panel-header) + bright workspace surfaces
+        for sel in (".tx-top-header", ".tx-panel-header"):
+            rgb = page.evaluate(f"""() => {{
+                const el = document.querySelector('{sel}');
+                if (!el) return null;
+                const bg = window.getComputedStyle(el).backgroundColor;
+                const bgImg = window.getComputedStyle(el).backgroundImage;
+                return {{ bg, bgImg }};
+            }}""")
+            assert rgb is not None
+            assert "10, 15, 24" not in (rgb.get("bg") or ""), f"{sel} remained dark #0a0f18: {rgb}"
+
         light_selectors = [
-            ".tx-top-header",
             ".tx-search-wrap",
             "#company-search",
-            ".tx-panel-header",
             "#tx-order-qty",
             "#tx-order-price",
             "#tx-depth-table thead",

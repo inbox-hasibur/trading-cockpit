@@ -260,6 +260,9 @@
     if (buyBtn) buyBtn.classList.toggle("active", side === "BUY");
     if (sellBtn) sellBtn.classList.toggle("active", side === "SELL");
 
+    const ticketStrip = document.querySelector(".tx-ticket-strip");
+    if (ticketStrip) ticketStrip.classList.toggle("is-sell-mode", side === "SELL");
+
     // Adjust price to best bid/offer for selected symbol
     selectSymbolForTicket(state.selectedSymbol);
   }
@@ -817,7 +820,7 @@
       glEl.className = `tx-tele-val tabular-nums ${unPnl >= 0 ? "positive" : "negative"}`;
     }
 
-    // Topbar DSEX index
+    // Topbar DSEX index & DirectFN Market Breadth strip
     const dseIdx = snapshot.dse_index;
     const dsexItem = document.getElementById("tx-hdr-dsex-item");
     const dsexVal = document.getElementById("tx-hdr-dsex-val");
@@ -826,6 +829,20 @@
       const chgStr = dseIdx.dsex_chg !== undefined ? ` (${Number(dseIdx.dsex_chg) >= 0 ? "+" : ""}${Number(dseIdx.dsex_chg).toFixed(2)})` : "";
       dsexVal.textContent = `${Number(dseIdx.dsex_value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${chgStr}`;
       dsexVal.className = `tx-tele-val tabular-nums ${Number(dseIdx.dsex_chg || 0) >= 0 ? "positive" : "negative"}`;
+    }
+    const breadthStrip = document.getElementById("tx-dse-breadth-strip");
+    if (breadthStrip && dseIdx && (dseIdx.total_volume || dseIdx.total_turnover || dseIdx.advancers)) {
+      breadthStrip.hidden = false;
+      setText("tx-breadth-vol", dseIdx.total_volume ? Number(dseIdx.total_volume).toLocaleString() : "—");
+      setText("tx-breadth-turnover", dseIdx.total_turnover ? Number(dseIdx.total_turnover).toLocaleString() : "—");
+      setText("tx-breadth-trades", dseIdx.total_trades ? Number(dseIdx.total_trades).toLocaleString() : "—");
+      const adv = Number(dseIdx.advancers || 0);
+      const dec = Number(dseIdx.decliners || 0);
+      const unch = Number(dseIdx.unchanged || 0);
+      setText("tx-breadth-total", String(dseIdx.symbols_traded || (adv + dec + unch) || "—"));
+      setText("tx-breadth-up", `▲${adv}`);
+      setText("tx-breadth-down", `▼${dec}`);
+      setText("tx-breadth-unchanged", `=${unch}`);
     }
 
     // Account Summary values (Single Real H9210 Live Mirror; never fake)
