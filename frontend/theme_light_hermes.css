@@ -4358,50 +4358,68 @@ body.is-resizing-hermes .app-shell {
   border-radius: 4px !important;
 }
 
-/* DirectFN DSE Market Summary Band (DSEX Index, Live Ticker Strip, Breadth & Liquidity) */
+/* DirectFN TradeXpress DSE Market Summary Band (Exchange, DSEX, RTL Marquee, Histogram & Rings) */
+@keyframes tx-ticker-rtl {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
 [data-theme="light"] .tx-dse-breadth-strip {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px 12px;
-  padding: 5px 12px;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
   background: #ffffff;
   border-bottom: 1px solid #cbd5e1;
   font-size: 11px;
   color: #0f172a;
   flex-shrink: 0;
+  min-height: 54px;
 }
 
 [data-theme="light"] .tx-dse-breadth-strip[hidden] {
   display: none !important;
 }
 
-[data-theme="light"] .tx-dse-index-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 3px 10px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-}
-
 [data-theme="light"] .tx-dse-meta-col {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 1px;
+  padding: 4px 10px;
+  border-right: 1px solid #e2e8f0;
+  min-width: 68px;
   line-height: 1.15;
+}
+
+[data-theme="light"] .tx-dse-exch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 [data-theme="light"] .tx-dse-exch {
   font-size: 11px;
-  font-weight: 800;
-  color: #0b4a3c;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+[data-theme="light"] .tx-dse-caret {
+  font-size: 9px;
+  color: #64748b;
+  line-height: 1;
 }
 
 [data-theme="light"] .tx-dse-session {
-  font-size: 9.5px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 600;
   color: #64748b;
 }
 
@@ -4414,205 +4432,393 @@ body.is-resizing-hermes .app-shell {
 }
 
 [data-theme="light"] .tx-dse-date {
-  font-size: 9.5px;
+  font-size: 9px;
   color: #64748b;
 }
 
-[data-theme="light"] .tx-dsex-stat-col {
+[data-theme="light"] .tx-dse-index-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  background: #ffffff;
+  border-right: 1px solid #e2e8f0;
+}
+
+[data-theme="light"] .tx-dsex-chart-col {
   display: flex;
   flex-direction: column;
   gap: 1px;
+  width: 72px;
 }
 
-[data-theme="light"] .tx-dsex-top-row {
+[data-theme="light"] .tx-dsex-head-row {
   display: flex;
-  align-items: baseline;
-  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
 }
 
 [data-theme="light"] .tx-dsex-name {
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
-  color: #64748b;
-}
-
-[data-theme="light"] .tx-dsex-num {
-  font-size: 13.5px;
-  font-weight: 800;
   color: #0f172a;
-}
-
-[data-theme="light"] .tx-dsex-delta {
-  font-size: 10px;
-  font-weight: 700;
 }
 
 [data-theme="light"] .tx-dsex-spark-wrap {
   display: flex;
   align-items: center;
-  padding-left: 2px;
+}
+
+[data-theme="light"] .tx-dsex-times-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 8px;
+  color: #64748b;
+  line-height: 1;
+}
+
+[data-theme="light"] .tx-dsex-stat-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+}
+
+[data-theme="light"] .tx-dsex-val-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+[data-theme="light"] .tx-dsex-arrow {
+  font-size: 9px;
+  line-height: 1;
+}
+
+[data-theme="light"] .tx-dsex-arrow.up {
+  color: #059669;
+}
+
+[data-theme="light"] .tx-dsex-arrow.down {
+  color: #dc2626;
+}
+
+[data-theme="light"] .tx-dsex-num {
+  font-size: 12px;
+  font-weight: 800;
+  color: #059669;
+}
+
+[data-theme="light"] .tx-dsex-chg-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+[data-theme="light"] .tx-dsex-chg-pill.up {
+  background: #0d9488;
+}
+
+[data-theme="light"] .tx-dsex-chg-pill.down {
+  background: #dc2626;
+}
+
+[data-theme="light"] .tx-dsex-pct {
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+[data-theme="light"] .tx-dsex-pct.up {
+  color: #059669;
+}
+
+[data-theme="light"] .tx-dsex-pct.down {
+  color: #dc2626;
 }
 
 [data-theme="light"] .tx-dse-center-box {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  justify-content: space-between;
   min-width: 0;
+  overflow: hidden;
 }
 
 [data-theme="light"] .tx-banner-ticker-strip {
+  background: #eef2f6;
+  border-bottom: 1px solid #e2e8f0;
+  height: 22px;
   display: flex;
   align-items: center;
-  gap: 5px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-bottom: 1px;
+  overflow: hidden;
+  position: relative;
+  white-space: nowrap;
 }
 
-[data-theme="light"] .tx-banner-ticker-strip::-webkit-scrollbar {
-  display: none;
+[data-theme="light"] .tx-ticker-marquee-track {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: tx-ticker-rtl 42s linear infinite;
 }
 
-[data-theme="light"] .tx-ticker-chip {
+[data-theme="light"] .tx-banner-ticker-strip:hover .tx-ticker-marquee-track {
+  animation-play-state: paused;
+}
+
+[data-theme="light"] .tx-ticker-item {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 2px 7px;
-  border-radius: 5px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  color: #0f172a;
+  background: transparent;
+  border: none;
+  padding: 2px 10px;
   font-size: 10.5px;
-  white-space: nowrap;
   cursor: pointer;
+  white-space: nowrap;
   flex-shrink: 0;
+  transition: background 0.12s ease;
 }
 
-[data-theme="light"] .tx-ticker-chip:hover {
-  border-color: #0f766e;
-  background: #f0fdfa;
+[data-theme="light"] .tx-ticker-item:hover {
+  background: rgba(13, 148, 136, 0.1);
 }
 
-[data-theme="light"] .tx-ticker-chip.up {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #065f46;
+[data-theme="light"] .tx-ticker-item strong {
+  color: #0f172a;
+  font-weight: 700;
 }
 
-[data-theme="light"] .tx-ticker-chip.down {
-  background: #fef2f2;
-  border-color: #fecaca;
-  color: #991b1b;
+[data-theme="light"] .tx-ticker-item.up span {
+  color: #059669;
+  font-weight: 700;
+}
+
+[data-theme="light"] .tx-ticker-item.down span {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+[data-theme="light"] .tx-ticker-item.flat span {
+  color: #2563eb;
+  font-weight: 700;
 }
 
 [data-theme="light"] .tx-ticker-placeholder {
   font-size: 10.5px;
+  padding: 0 10px;
 }
 
 [data-theme="light"] .tx-breadth-metrics-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 10px;
+  padding: 3px 12px;
+  min-height: 32px;
+  background: #ffffff;
 }
 
 [data-theme="light"] .tx-breadth-group {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 14px;
+  flex-wrap: nowrap;
 }
 
-[data-theme="light"] .tx-bstat {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
+[data-theme="light"] .tx-bstat-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
 }
 
-[data-theme="light"] .tx-bstat strong {
-  font-size: 11px;
+[data-theme="light"] .tx-bstat-col strong {
+  font-size: 10.5px;
   font-weight: 800;
   color: #0f172a;
+  white-space: nowrap;
 }
 
-[data-theme="light"] .tx-bstat small {
-  font-size: 9.5px;
-  font-weight: 600;
+[data-theme="light"] .tx-bstat-col.tx-bstat-ytd strong {
+  color: #059669;
+}
+
+[data-theme="light"] .tx-bstat-col small {
+  font-size: 9px;
+  font-weight: 500;
   color: #64748b;
+  white-space: nowrap;
 }
 
-[data-theme="light"] .tx-breadth-bar-track {
+[data-theme="light"] .tx-breadth-vdiv {
+  width: 1px;
+  height: 24px;
+  background: #cbd5e1;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .tx-breadth-vbars {
   display: inline-flex;
-  width: 66px;
-  height: 5px;
-  border-radius: 4px;
-  overflow: hidden;
-  background: #e2e8f0;
+  align-items: flex-end;
+  gap: 2px;
+  height: 22px;
+  padding: 0 2px;
 }
 
-[data-theme="light"] .tx-bbar-up {
+[data-theme="light"] .tx-vbar {
+  width: 4px;
+  border-radius: 1px 1px 0 0;
+  display: block;
+  transition: height 0.25s ease;
+}
+
+[data-theme="light"] .tx-vbar-up {
   background: #059669;
-  height: 100%;
 }
 
-[data-theme="light"] .tx-bbar-down {
+[data-theme="light"] .tx-vbar-down {
   background: #dc2626;
-  height: 100%;
 }
 
-[data-theme="light"] .tx-bbar-flat {
-  background: #94a3b8;
-  height: 100%;
+[data-theme="light"] .tx-vbar-flat {
+  background: #2563eb;
 }
 
 [data-theme="light"] .tx-breadth-up {
-  color: #059669;
+  color: #059669 !important;
   font-weight: 700;
-  font-size: 10.5px;
 }
 
 [data-theme="light"] .tx-breadth-down {
-  color: #dc2626;
+  color: #dc2626 !important;
   font-weight: 700;
-  font-size: 10.5px;
 }
 
 [data-theme="light"] .tx-breadth-flat {
-  color: #475569;
+  color: #2563eb !important;
   font-weight: 700;
-  font-size: 10.5px;
 }
 
 [data-theme="light"] .tx-dse-gauges-box {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
+  padding: 3px 10px;
+  border-left: 1px solid #e2e8f0;
+  background: #ffffff;
 }
 
-[data-theme="light"] .tx-gauge-chip {
+[data-theme="light"] .tx-ring-gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+[data-theme="light"] .tx-ring-gauge small {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: #475569;
+  white-space: nowrap;
+}
+
+[data-theme="light"] .tx-ring-wrap {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-theme="light"] .tx-ring-svg {
+  transform: rotate(-90deg);
+  display: block;
+}
+
+[data-theme="light"] .tx-ring-track {
+  fill: none;
+  stroke: #e2e8f0;
+  stroke-width: 2.6;
+}
+
+[data-theme="light"] .tx-ring-fill {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s ease;
+}
+
+[data-theme="light"] .tx-ring-fill.is-cashmap {
+  stroke: #22c55e;
+}
+
+[data-theme="light"] .tx-ring-fill.is-netcash {
+  stroke: #10b981;
+}
+
+[data-theme="light"] .tx-ring-val {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+[data-theme="light"] .tx-dse-brand-stamp {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 62px;
-  padding: 4px 8px;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  line-height: 1.15;
+  padding-left: 8px;
+  border-left: 1px solid #cbd5e1;
+  line-height: 1.05;
 }
 
-[data-theme="light"] .tx-gauge-val {
-  font-size: 11px;
+[data-theme="light"] .tx-stamp-sub {
+  font-size: 7.5px;
+  font-weight: 700;
+  color: #059669;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+[data-theme="light"] .tx-stamp-word {
+  font-size: 12px;
   font-weight: 800;
-  color: #0b4a3c;
+  color: #334155;
+  letter-spacing: -0.02em;
 }
 
-[data-theme="light"] .tx-gauge-chip small {
-  font-size: 9px;
-  color: #64748b;
-  font-weight: 600;
+[data-theme="light"] .tx-stamp-x {
+  color: #059669;
+  font-weight: 900;
+}
+
+@media (max-width: 1280px) {
+  [data-theme="light"] .tx-dse-brand-stamp {
+    display: none;
+  }
+
+  [data-theme="light"] .tx-breadth-metrics-row {
+    gap: 6px;
+    padding: 3px 8px;
+  }
+
+  [data-theme="light"] .tx-breadth-group {
+    gap: 8px;
+  }
 }
 
 /* Resizable Splitters & Minimizable Bottom Dock */

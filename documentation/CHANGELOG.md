@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B, 8C, 8D, 8E, 8F)
+## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B, 8C, 8D, 8E, 8F, 8G)
 
 ### Added
+- **Sprint 8G: DirectFN TradeXpress DSE White Banner, Animated RTL Ticker Marquee & Circular Ring Gauges:**
+  - `frontend/index.html`, `frontend/theme_light_hermes.css`: Rebuilt `#tx-dse-breadth-strip` to match the TradeXpress DirectFN header band: `DSE ▾ / Close / Date`, `DSEX ▾` area-filled SVG curve (`10:00 11:24 12:48`) + emerald/crimson pill delta (`#tx-banner-dsex-chg`), full-width pale-slate ticker strip, stacked `Volume` / `Turnover` / `Trades` / `YTD %` + vertical divider + `Symbols Traded` + 3-bar vertical histogram (`#tx-breadth-vbars`), SVG ring gauges (`Cash Map%`, `Net Cash%`), and Passive Mirror TradeXpress emblem.
+  - `frontend/tradexpress_ui.js`, `frontend/theme_light_hermes.css`: Implemented continuous right-to-left scrolling marquee (`@keyframes tx-ticker-rtl`, seamless duplicated track `#tx-ticker-marquee-track`, pause-on-hover, signature caching to avoid jitter) showing clickable symbols with `▲/▼` deltas (`c.change`), plus SVG `strokeDashoffset` progress rings and proportional vertical histogram bar heights.
+  - `tests/test_v1_layout_playwright.py`: Verified RTL marquee animation (`tx-ticker-rtl`), vertical 3-bar histogram, circular SVG ring gauges, `0 missing light overrides, 0 field mismatches`, and full `pytest -q` (`297 passed, 1 skipped`).
+
 - **Sprint 8F: Figma Hermes Trading Agent Sidebar, Shortcut Popovers & Unified Composer:**
   - `frontend/index.html`, `frontend/theme_light_hermes.css`: Replaced stacked right-sidebar header/sub-bar with single emerald `#0b4a3c` bar (`✦ Hermes Trading Agent` + `→|` collapse button aligned at `42px` with topbar), white bordered count tabs with `#f36f21` orange active indicator, and `#f5f7fb` rounded welcome card (`#chat-safety-note` cleanly integrated without left border).
   - `frontend/index.html`, `frontend/hermes_ui.js`, `frontend/theme_light_hermes.css`: Added `[▲ Preview Daily Status]` quick-action popover (`#hermes-shortcuts-popover`) and `[+ Add Shortcuts]` persistent `localStorage` custom shortcut builder (`#hermes-add-shortcut-popover`), plus unified Figma composer (`#chat-form` with circle `+`, Google/provider glyph model pill `#hermes-model-trigger`, voice dictation `#hermes-voice-btn`, and circular send arrow `#chat-send`).

@@ -815,7 +815,7 @@
     const isOpen = mktClock.within_configured_hours === true || (document.getElementById("market-status-text")?.textContent || "").includes("OPEN");
     const sessEl = document.getElementById("tx-banner-session");
     if (sessEl) {
-      sessEl.textContent = isOpen ? "OPEN" : "CLOSE";
+      sessEl.textContent = isOpen ? "Open" : "Close";
       sessEl.className = `tx-dse-session ${isOpen ? "is-open" : "is-closed"}`;
     }
     try {
@@ -830,10 +830,12 @@
       setText("tx-banner-date", "—");
     }
 
-    // DSEX Value, Delta & Mini Sparkline
+    // DSEX Value, Arrow, Solid Pill Delta & Area Sparkline
     const dsexNum = Number(dseIdx.dsex_value || 0);
     const dsexChg = dseIdx.dsex_chg !== undefined && dseIdx.dsex_chg !== null ? Number(dseIdx.dsex_chg) : null;
     const dsexPct = dseIdx.dsex_pct_chg !== undefined && dseIdx.dsex_pct_chg !== null ? Number(dseIdx.dsex_pct_chg) : null;
+    const isIdxDown = dsexChg !== null && dsexChg < 0;
+    const dirCls = isIdxDown ? "down" : "up";
     if (dsexNum > 0) {
       setText("tx-banner-dsex", dsexNum.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
       if (state.dsexHistory.length === 0 || state.dsexHistory[state.dsexHistory.length - 1] !== dsexNum) {
@@ -841,15 +843,24 @@
         if (state.dsexHistory.length > 32) state.dsexHistory.shift();
       }
     }
+    const arrowEl = document.getElementById("tx-banner-dsex-arrow");
+    if (arrowEl) {
+      arrowEl.textContent = isIdxDown ? "▼" : "▲";
+      arrowEl.className = `tx-dsex-arrow ${dirCls}`;
+    }
     const chgEl = document.getElementById("tx-banner-dsex-chg");
     if (chgEl) {
-      if (dsexChg !== null) {
-        const pctStr = dsexPct !== null ? ` (${dsexPct >= 0 ? "+" : ""}${dsexPct.toFixed(2)}%)` : "";
-        chgEl.textContent = `${dsexChg >= 0 ? "+" : ""}${dsexChg.toFixed(2)}${pctStr}`;
-        chgEl.className = `tx-dsex-delta tabular-nums ${dsexChg >= 0 ? "positive" : "negative"}`;
+      chgEl.textContent = dsexChg !== null ? Math.abs(dsexChg).toFixed(2) : "0.00";
+      chgEl.className = `tx-dsex-chg-pill tabular-nums ${dirCls}`;
+    }
+    const pctEl = document.getElementById("tx-banner-dsex-pct");
+    if (pctEl) {
+      if (dsexPct !== null) {
+        pctEl.textContent = `${dsexPct >= 0 ? "+" : ""}${dsexPct.toFixed(2)}%`;
+        pctEl.className = `tx-dsex-pct tabular-nums ${dirCls}`;
       } else {
-        chgEl.textContent = dsexNum > 0 ? "Live Index" : "Awaiting Mirror";
-        chgEl.className = "tx-dsex-delta muted tabular-nums";
+        pctEl.textContent = dsexNum > 0 ? "Live" : "Awaiting";
+        pctEl.className = `tx-dsex-pct tabular-nums ${dsexNum > 0 ? "up" : "muted"}`;
       }
     }
     const sparkWrap = document.getElementById("tx-banner-dsex-spark");
@@ -859,18 +870,29 @@
       const maxV = Math.max(...pts);
       const span = maxV - minV || 1;
       const coords = pts.map((v, i) => {
-        const x = (i / Math.max(1, pts.length - 1)) * 60 + 2;
-        const y = 20 - ((v - minV) / span) * 14;
+        const x = (i / Math.max(1, pts.length - 1)) * 64 + 2;
+        const y = 19 - ((v - minV) / span) * 14;
         return `${x.toFixed(1)},${y.toFixed(1)}`;
-      }).join(" ");
-      const stroke = (dsexChg === null || dsexChg >= 0) ? "#059669" : "#dc2626";
-      sparkWrap.innerHTML = `<svg viewBox="0 0 64 24" width="64" height="24"><polyline fill="none" stroke="${stroke}" stroke-width="1.6" points="${coords}"/></svg>`;
+      });
+      const stroke = isIdxDown ? "#dc2626" : "#059669";
+      const areaFill = isIdxDown ? "rgba(220,38,38,0.12)" : "rgba(5,150,105,0.12)";
+      const polyPts = coords.join(" ");
+      const lastX = (66).toFixed(1);
+      const firstX = (2).toFixed(1);
+      const areaPath = `M${firstX},21 L${coords.join(" L")} L${lastX},21 Z`;
+      sparkWrap.innerHTML = `<svg viewBox="0 0 68 22" width="68" height="22"><path d="${areaPath}" fill="${areaFill}"/><polyline fill="none" stroke="${stroke}" stroke-width="1.5" points="${polyPts}"/></svg>`;
     }
 
-    // Live Ticker Strip from passively mirrored companies (top movers / favorites with valid LTP)
-    const tickerEl = document.getElementById("tx-banner-ticker-strip");
+    // Animated Right-to-Left Marquee Ticker from passively mirrored companies
+    const trackEl = document.getElementById("tx-ticker-marquee-track");
     const getCompanyPct = (c) => Number(c.day_change_pct ?? c.change_pct ?? c.pct_change ?? c.curve?.day_change_pct ?? 0);
-    if (tickerEl && companies.length > 0) {
+    const getCompanyChg = (c) => {
+      if (c.change !== undefined && c.change !== null) return Number(c.change);
+      const ltp = Number(c.last_price ?? c.price ?? 0);
+      const pct = getCompanyPct(c);
+      return ltp > 0 && pct !== 0 ? (ltp * pct) / (100 + pct) : 0;
+    };
+    if (trackEl && companies.length > 0) {
       const candidates = companies
         .filter((c) => Number(c.last_price ?? c.price ?? 0) > 0)
         .sort((a, b) => {
@@ -879,30 +901,45 @@
           if (favA !== favB) return favB - favA;
           return Math.abs(getCompanyPct(b)) - Math.abs(getCompanyPct(a));
         })
-        .slice(0, 12);
+        .slice(0, 24);
 
       if (candidates.length > 0) {
-        tickerEl.textContent = "";
-        candidates.forEach((c) => {
-          const pct = getCompanyPct(c);
-          const ltp = Number(c.last_price ?? c.price ?? 0);
-          const chip = document.createElement("button");
-          chip.type = "button";
-          chip.className = `tx-ticker-chip ${pct > 0 ? "up" : pct < 0 ? "down" : "flat"}`;
-          chip.title = `Select ${c.symbol} (${ltp.toFixed(2)}) in Order Ticket`;
-          const symSpan = document.createElement("strong");
-          symSpan.textContent = c.symbol;
-          const valSpan = document.createElement("span");
-          valSpan.textContent = ` ${pct > 0 ? "▲" : pct < 0 ? "▼" : "•"} ${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`;
-          chip.appendChild(symSpan);
-          chip.appendChild(valSpan);
-          chip.addEventListener("click", () => selectSymbolForTicket(c.symbol));
-          tickerEl.appendChild(chip);
-        });
+        const sig = candidates.map((c) => `${c.symbol}:${getCompanyChg(c).toFixed(2)}`).join("|");
+        if (state.lastTickerSignature !== sig) {
+          state.lastTickerSignature = sig;
+          const buildPass = (clone) => {
+            const frag = document.createDocumentFragment();
+            candidates.forEach((c) => {
+              const chg = getCompanyChg(c);
+              const pct = getCompanyPct(c);
+              const ltp = Number(c.last_price ?? c.price ?? 0);
+              const txSym = toTradeXpressSymbol(c.symbol);
+              const item = document.createElement("button");
+              item.type = "button";
+              const tone = chg > 0.001 ? "up" : chg < -0.001 ? "down" : "flat";
+              item.className = `tx-ticker-item ${tone}`;
+              item.title = `${txSym} · LTP ${ltp.toFixed(2)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%) — Click to select`;
+              if (clone) {
+                item.tabIndex = -1;
+                item.setAttribute("aria-hidden", "true");
+              }
+              const symSpan = document.createElement("strong");
+              symSpan.textContent = txSym;
+              const valSpan = document.createElement("span");
+              const tri = tone === "up" ? "▲" : "▼";
+              valSpan.textContent = ` ${tri} ${chg.toFixed(2)}`;
+              item.append(symSpan, valSpan);
+              item.addEventListener("click", () => selectSymbolForTicket(c.symbol));
+              frag.appendChild(item);
+            });
+            return frag;
+          };
+          trackEl.replaceChildren(buildPass(false), buildPass(true));
+        }
       }
     }
 
-    // Market Breadth + Liquidity (TradeXpress index banner first, live snapshot aggregate fallback)
+    // Market Breadth + Liquidity Totals + Vertical Histogram
     let adv = Number(dseIdx.advancers ?? dseIdx.up_count ?? 0);
     let dec = Number(dseIdx.decliners ?? dseIdx.down_count ?? 0);
     let unch = Number(dseIdx.unchanged ?? dseIdx.unchanged_count ?? 0);
@@ -922,32 +959,34 @@
       totalTurn = companies.reduce((acc, c) => acc + (Number(c.turnover || 0) || 0), 0);
     }
     const totalTrades = Number(dseIdx.total_trades ?? dseIdx.trades ?? 0);
+    const ytdRaw = dseIdx.ytd_pct;
 
     setText("tx-breadth-vol", totalVol > 0 ? totalVol.toLocaleString() : "—");
     setText("tx-breadth-turnover", totalTurn > 0 ? Math.round(totalTurn).toLocaleString() : "—");
     setText("tx-breadth-trades", totalTrades > 0 ? totalTrades.toLocaleString() : "—");
+    setText("tx-breadth-ytd", ytdRaw !== undefined && ytdRaw !== null && String(ytdRaw).trim() !== "" ? String(ytdRaw) : "—");
     setText("tx-breadth-total", symTotal > 0 ? String(symTotal) : "—");
-    setText("tx-breadth-up", `▲${adv}`);
-    setText("tx-breadth-down", `▼${dec}`);
-    setText("tx-breadth-unchanged", `=${unch}`);
+    setText("tx-breadth-up", String(adv));
+    setText("tx-breadth-down", String(dec));
+    setText("tx-breadth-unchanged", String(unch));
 
-    const breadthDenom = adv + dec + unch;
+    const maxBreadth = Math.max(adv, dec, unch, 1);
     const upBar = document.getElementById("tx-breadth-bar-up");
     const dnBar = document.getElementById("tx-breadth-bar-down");
     const flBar = document.getElementById("tx-breadth-bar-flat");
     if (upBar && dnBar && flBar) {
-      if (breadthDenom > 0) {
-        upBar.style.width = `${((adv / breadthDenom) * 100).toFixed(1)}%`;
-        dnBar.style.width = `${((dec / breadthDenom) * 100).toFixed(1)}%`;
-        flBar.style.width = `${((unch / breadthDenom) * 100).toFixed(1)}%`;
+      if (adv + dec + unch > 0) {
+        upBar.style.height = `${Math.max(18, Math.round((adv / maxBreadth) * 100))}%`;
+        dnBar.style.height = `${Math.max(18, Math.round((dec / maxBreadth) * 100))}%`;
+        flBar.style.height = `${Math.max(15, Math.round((unch / maxBreadth) * 100))}%`;
       } else {
-        upBar.style.width = "34%";
-        dnBar.style.width = "33%";
-        flBar.style.width = "33%";
+        upBar.style.height = "65%";
+        dnBar.style.height = "40%";
+        flBar.style.height = "24%";
       }
     }
 
-    // Cash Map% / Net Cash% micro gauges (from broker banner or H9210 equity split)
+    // Circular Ring Gauges (Cash Map% & Net Cash%)
     const bp = Number(snapshot.buying_power_bdt ?? snapshot.metrics?.available_cash ?? 0);
     const portVal = Number(snapshot.metrics?.market_value ?? snapshot.metrics?.total_holdings_value ?? 0);
     const totalEq = bp + portVal;
@@ -958,8 +997,20 @@
       ? Number(dseIdx.cash_map_pct)
       : (totalEq > 0 ? (portVal / totalEq) * 100 : null);
 
-    setText("tx-banner-cashmap", cashMapPct !== null ? `${cashMapPct.toFixed(1)}%` : "—");
-    setText("tx-banner-netcash", netCashPct !== null ? `${netCashPct.toFixed(1)}%` : "—");
+    setText("tx-banner-cashmap", cashMapPct !== null && !Number.isNaN(cashMapPct) ? cashMapPct.toFixed(1) : "—");
+    setText("tx-banner-netcash", netCashPct !== null && !Number.isNaN(netCashPct) ? netCashPct.toFixed(1) : "—");
+
+    const RING_CIRC = 94.25;
+    const cmArc = document.getElementById("tx-ring-cashmap-arc");
+    if (cmArc) {
+      const pct = Math.max(0, Math.min(100, Number(cashMapPct ?? 0)));
+      cmArc.style.strokeDashoffset = (RING_CIRC * (1 - pct / 100)).toFixed(2);
+    }
+    const ncArc = document.getElementById("tx-ring-netcash-arc");
+    if (ncArc) {
+      const pct = Math.max(0, Math.min(100, Number(netCashPct ?? 0)));
+      ncArc.style.strokeDashoffset = (RING_CIRC * (1 - pct / 100)).toFixed(2);
+    }
   }
 
   function updateBottomDockSummary() {

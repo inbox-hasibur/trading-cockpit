@@ -7,12 +7,12 @@
   <meta name="description" content="Humming Bird: TradeXpress 2.0 Terminal & real-time market telemetry cockpit for DSE workflows.">
   <title>Humming Bird · TradeXpress Cockpit V1</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/assets/styles.css?v=8f">
-  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8f">
-  <script src="/assets/charts.js?v=8f" defer></script>
-  <script src="/assets/hermes_ui.js?v=8f" defer></script>
-  <script src="/assets/app.js?v=8f" defer></script>
-  <script src="/assets/tradexpress_ui.js?v=8f" defer></script>
+  <link rel="stylesheet" href="/assets/styles.css?v=8g">
+  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8g">
+  <script src="/assets/charts.js?v=8g" defer></script>
+  <script src="/assets/hermes_ui.js?v=8g" defer></script>
+  <script src="/assets/app.js?v=8g" defer></script>
+  <script src="/assets/tradexpress_ui.js?v=8g" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to trade terminal</a>
@@ -104,60 +104,99 @@
         </div>
       </header>
 
-      <!-- DirectFN DSE Market Summary Band (DSEX Index, Live Ticker Strip, Breadth & Liquidity) -->
+      <!-- DirectFN TradeXpress DSE Market Summary Band (Exchange, DSEX Index, Animated RTL Ticker, Breadth & Ring Gauges) -->
       <section class="tx-dse-breadth-strip" id="tx-dse-breadth-strip" aria-label="DSE Market Overview">
-        <div class="tx-dse-index-box">
-          <div class="tx-dse-meta-col">
+        <!-- 1. Exchange Session Block -->
+        <div class="tx-dse-meta-col">
+          <div class="tx-dse-exch-row">
             <strong class="tx-dse-exch">DSE</strong>
-            <span class="tx-dse-session" id="tx-banner-session">Status</span>
-            <span class="tx-dse-date tabular-nums" id="tx-banner-date">—</span>
+            <span class="tx-dse-caret" aria-hidden="true">&#9662;</span>
+          </div>
+          <span class="tx-dse-session" id="tx-banner-session">Close</span>
+          <span class="tx-dse-date tabular-nums" id="tx-banner-date">—</span>
+        </div>
+
+        <!-- 2. DSEX Index + Area Curve + Pill Delta -->
+        <div class="tx-dse-index-box">
+          <div class="tx-dsex-chart-col">
+            <div class="tx-dsex-head-row">
+              <span class="tx-dsex-name">DSEX</span>
+              <span class="tx-dse-caret" aria-hidden="true">&#9662;</span>
+            </div>
+            <div class="tx-dsex-spark-wrap" id="tx-banner-dsex-spark" aria-hidden="true">
+              <svg viewBox="0 0 68 22" width="68" height="22">
+                <path d="M2,18 L18,14 L32,15 L48,9 L66,6 L66,22 L2,22 Z" fill="rgba(5,150,105,0.12)"></path>
+                <polyline fill="none" stroke="#059669" stroke-width="1.5" points="2,18 18,14 32,15 48,9 66,6"/>
+              </svg>
+            </div>
+            <div class="tx-dsex-times-row tabular-nums" aria-hidden="true">
+              <span>10:00</span><span>11:24</span><span>12:48</span>
+            </div>
           </div>
           <div class="tx-dsex-stat-col">
-            <div class="tx-dsex-top-row">
-              <span class="tx-dsex-name">DSEX</span>
+            <div class="tx-dsex-val-line">
+              <span class="tx-dsex-arrow up" id="tx-banner-dsex-arrow" aria-hidden="true">&#9650;</span>
               <strong class="tx-dsex-num tabular-nums" id="tx-banner-dsex">—</strong>
             </div>
-            <div class="tx-dsex-sub-row">
-              <span class="tx-dsex-delta positive tabular-nums" id="tx-banner-dsex-chg">+0.00 (0.00%)</span>
-            </div>
-          </div>
-          <div class="tx-dsex-spark-wrap" id="tx-banner-dsex-spark" aria-hidden="true">
-            <svg viewBox="0 0 64 24" width="64" height="24"><polyline fill="none" stroke="#059669" stroke-width="1.6" points="2,18 16,15 30,16 44,10 62,6"/></svg>
+            <span class="tx-dsex-chg-pill up tabular-nums" id="tx-banner-dsex-chg">0.00</span>
+            <span class="tx-dsex-pct up tabular-nums" id="tx-banner-dsex-pct">+0.00%</span>
           </div>
         </div>
 
+        <!-- 3. Center Double-Row Deck: Animated RTL Marquee + Stacked Totals/Histogram -->
         <div class="tx-dse-center-box">
-          <div class="tx-banner-ticker-strip" id="tx-banner-ticker-strip" aria-label="Active Symbols Tape">
-            <span class="tx-ticker-placeholder muted">Waiting for live TradeXpress quote frames…</span>
+          <div class="tx-banner-ticker-strip" id="tx-banner-ticker-strip" aria-label="Active Symbols Ticker">
+            <div class="tx-ticker-marquee-track" id="tx-ticker-marquee-track">
+              <span class="tx-ticker-placeholder muted">Waiting for live TradeXpress quote frames…</span>
+            </div>
           </div>
           <div class="tx-breadth-metrics-row">
-            <div class="tx-breadth-group">
-              <span class="tx-bstat"><strong id="tx-breadth-vol" class="tabular-nums">—</strong><small>Volume</small></span>
-              <span class="tx-bstat"><strong id="tx-breadth-turnover" class="tabular-nums">—</strong><small>Turnover</small></span>
-              <span class="tx-bstat"><strong id="tx-breadth-trades" class="tabular-nums">—</strong><small>Trades</small></span>
+            <div class="tx-breadth-group tx-breadth-totals-group">
+              <div class="tx-bstat-col"><strong id="tx-breadth-vol" class="tabular-nums">—</strong><small>Volume</small></div>
+              <div class="tx-bstat-col"><strong id="tx-breadth-turnover" class="tabular-nums">—</strong><small>Turnover</small></div>
+              <div class="tx-bstat-col"><strong id="tx-breadth-trades" class="tabular-nums">—</strong><small>Trades</small></div>
+              <div class="tx-bstat-col tx-bstat-ytd"><strong id="tx-breadth-ytd" class="tabular-nums positive">—</strong><small>YTD %</small></div>
             </div>
+            <div class="tx-breadth-vdiv" aria-hidden="true"></div>
             <div class="tx-breadth-group tx-breadth-bars-group">
-              <span class="tx-bstat"><strong id="tx-breadth-total" class="tabular-nums">—</strong><small>Symbols</small></span>
-              <div class="tx-breadth-bar-track" title="Market Breadth: Up / Down / Unchanged">
-                <span class="tx-bbar-up" id="tx-breadth-bar-up" style="width:34%"></span>
-                <span class="tx-bbar-down" id="tx-breadth-bar-down" style="width:33%"></span>
-                <span class="tx-bbar-flat" id="tx-breadth-bar-flat" style="width:33%"></span>
+              <div class="tx-bstat-col"><strong id="tx-breadth-total" class="tabular-nums">—</strong><small>Symbols Traded</small></div>
+              <div class="tx-breadth-vbars" title="Market Breadth: Up / Down / Unchanged">
+                <span class="tx-vbar tx-vbar-up" id="tx-breadth-bar-up" style="height:70%"></span>
+                <span class="tx-vbar tx-vbar-down" id="tx-breadth-bar-down" style="height:40%"></span>
+                <span class="tx-vbar tx-vbar-flat" id="tx-breadth-bar-flat" style="height:22%"></span>
               </div>
-              <span class="tx-breadth-up tabular-nums" id="tx-breadth-up">▲0</span>
-              <span class="tx-breadth-down tabular-nums" id="tx-breadth-down">▼0</span>
-              <span class="tx-breadth-flat tabular-nums" id="tx-breadth-unchanged">=0</span>
+              <div class="tx-bstat-col"><strong class="tx-breadth-up tabular-nums" id="tx-breadth-up">0</strong><small>Up</small></div>
+              <div class="tx-bstat-col"><strong class="tx-breadth-down tabular-nums" id="tx-breadth-down">0</strong><small>Down</small></div>
+              <div class="tx-bstat-col"><strong class="tx-breadth-flat tabular-nums" id="tx-breadth-unchanged">0</strong><small>Unchanged</small></div>
             </div>
           </div>
         </div>
 
+        <!-- 4. Circular Cash Map% & Net Cash% Ring Gauges + DirectFN Stamp -->
         <div class="tx-dse-gauges-box">
-          <div class="tx-gauge-chip">
-            <span class="tx-gauge-val tabular-nums" id="tx-banner-cashmap">—</span>
+          <div class="tx-ring-gauge">
+            <div class="tx-ring-wrap">
+              <svg viewBox="0 0 36 36" width="36" height="36" class="tx-ring-svg" aria-hidden="true">
+                <circle class="tx-ring-track" cx="18" cy="18" r="15"></circle>
+                <circle class="tx-ring-fill is-cashmap" id="tx-ring-cashmap-arc" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="94.25"></circle>
+              </svg>
+              <span class="tx-ring-val tabular-nums" id="tx-banner-cashmap">—</span>
+            </div>
             <small>Cash Map%</small>
           </div>
-          <div class="tx-gauge-chip">
-            <span class="tx-gauge-val tabular-nums" id="tx-banner-netcash">—</span>
+          <div class="tx-ring-gauge">
+            <div class="tx-ring-wrap">
+              <svg viewBox="0 0 36 36" width="36" height="36" class="tx-ring-svg" aria-hidden="true">
+                <circle class="tx-ring-track" cx="18" cy="18" r="15"></circle>
+                <circle class="tx-ring-fill is-netcash" id="tx-ring-netcash-arc" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="94.25"></circle>
+              </svg>
+              <span class="tx-ring-val tabular-nums" id="tx-banner-netcash">—</span>
+            </div>
             <small>Net Cash%</small>
+          </div>
+          <div class="tx-dse-brand-stamp" title="TradeXpress Passive Mirror Session">
+            <span class="tx-stamp-sub">Passive Mirror</span>
+            <strong class="tx-stamp-word">Trade<span class="tx-stamp-x">X</span>press</strong>
           </div>
         </div>
       </section>

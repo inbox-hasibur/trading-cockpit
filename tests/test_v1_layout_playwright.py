@@ -612,6 +612,11 @@ def test_tradexpress_sprint5i_operator_workflows(cockpit_server):
 
         assert page.locator("#tx-dse-breadth-strip").is_visible(), "DirectFN DSE Market Banner should be visible below topbar!"
         assert page.locator("#tx-banner-dsex").is_visible(), "DSEX stat inside DSE Market Banner should be visible!"
+        assert page.locator("#tx-ticker-marquee-track .tx-ticker-item").count() >= 4, "Animated RTL ticker should render items!"
+        anim_name = page.evaluate("() => getComputedStyle(document.getElementById('tx-ticker-marquee-track')).animationName")
+        assert anim_name == "tx-ticker-rtl", f"Expected RTL marquee animation tx-ticker-rtl, got: {anim_name!r}"
+        assert page.locator(".tx-ring-gauge svg circle").count() >= 4, "Circular Cash Map% / Net Cash% SVG ring gauges missing!"
+        assert page.locator(".tx-breadth-vbars .tx-vbar").count() == 3, "Vertical 3-bar breadth histogram missing!"
         assert page.locator("#tx-bottom-min-btn").is_visible(), "Bottom Dock Hermes Slider Arrow Tab should be visible!"
 
         mw_box_before = page.locator("#tx-market-watch").bounding_box()
