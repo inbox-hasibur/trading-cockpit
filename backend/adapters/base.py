@@ -42,6 +42,18 @@ class MarketQuote:
     hit_upper_circuit: bool = False
     last_trade_time: str = ""
     source: str = "TRADEXPRESS_PASSIVE"
+    last_qty: int = 0
+    pct_open: Decimal | None = None
+    vwap: Decimal | None = None
+    turnover: Decimal | None = None
+    trades: int = 0
+    cash_map_pct: Decimal | None = None
+    tbq: int = 0
+    pct_bid: Decimal | None = None
+    taq: int = 0
+    pct_offer: Decimal | None = None
+    high_52w: Decimal | None = None
+    low_52w: Decimal | None = None
 
 
 @dataclass
@@ -54,6 +66,11 @@ class PortfolioHolding:
     sell_pending_qty: int
     avg_cost: Decimal
     market_price: Decimal
+    cost_value: Decimal | None = None
+    market_value: Decimal | None = None
+    gain_loss: Decimal | None = None
+    gain_loss_pct: Decimal | None = None
+    portfolio_pct: Decimal | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -66,6 +83,11 @@ class PortfolioHolding:
             "sell_pending_qty": int(self.sell_pending_qty),
             "avg_cost": float(self.avg_cost or Decimal("0")),
             "market_price": float(self.market_price or Decimal("0")),
+            "cost_value": float(self.cost_value) if self.cost_value is not None else None,
+            "market_value": float(self.market_value) if self.market_value is not None else None,
+            "gain_loss": float(self.gain_loss) if self.gain_loss is not None else None,
+            "gain_loss_pct": float(self.gain_loss_pct) if self.gain_loss_pct is not None else None,
+            "portfolio_pct": float(self.portfolio_pct) if self.portfolio_pct is not None else None,
         }
 
 

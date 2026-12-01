@@ -136,59 +136,83 @@
     const tableContainer = document.querySelector('#table-8-1-1-2-cached, [container-id="marketWatch"]');
     if (!tableContainer) return rows;
 
+    const rightHeaderEls = Array.from(
+      tableContainer.querySelectorAll('.ember-table-right-table-block .ember-table-header-row .ember-table-header-cell, .ember-table-right-table-block .ember-table-header-cell')
+    );
+    const mwHeaders = rightHeaderEls.map((h) => safeText(h).toLowerCase().replace(/\s+/g, ' ').trim());
+
+    const pickCell = (row, selectors, headerMatchers) => {
+      for (const sel of selectors) {
+        const el = row.querySelector(sel);
+        if (el) {
+          const txt = safeText(el);
+          if (txt !== '') return txt;
+        }
+      }
+      if (mwHeaders.length > 0) {
+        const cells = Array.from(row.querySelectorAll('.ember-table-cell'));
+        for (let i = 0; i < mwHeaders.length && i < cells.length; i++) {
+          const h = mwHeaders[i];
+          if (headerMatchers.some((m) => (typeof m === 'string' ? h === m : m.test(h)))) {
+            return safeText(cells[i]);
+          }
+        }
+      }
+      return '';
+    };
+
     const leftRows = tableContainer.querySelectorAll('.ember-table-left-table-block .ember-table-table-row');
     const rightRows = tableContainer.querySelectorAll('.ember-table-right-table-block .ember-table-table-row');
 
     if (leftRows.length > 0 && rightRows.length > 0) {
-      // Critical Ember Row Pairing by style.top to prevent virtual scroll displacement
+      // Critical Ember Row Pairing by style.top (with index fallback)
       const leftMap = new Map();
-      leftRows.forEach((r) => {
+      const leftList = [];
+      leftRows.forEach((r, idx) => {
         const topKey = r.style.top || (r.offsetTop + 'px');
         const symEl = r.querySelector('.symbol-fore-color, [cell-id="dataObj.sDes"]');
         const sym = safeText(symEl);
         const hit52 = !!r.querySelector('i.icon-high-low-52, span.wk52-up-icon');
         const jumpUp = !!r.querySelector('i.icon-jump-up');
         if (sym) {
-          leftMap.set(topKey, { symbol: sym, hit52, jumpUp });
+          const item = { symbol: sym, hit52, jumpUp };
+          leftMap.set(topKey, item);
+          leftList[idx] = item;
         }
       });
 
-      rightRows.forEach((r) => {
+      rightRows.forEach((r, idx) => {
         const topKey = r.style.top || (r.offsetTop + 'px');
-        const leftData = leftMap.get(topKey);
+        const leftData = leftMap.get(topKey) || leftList[idx];
         if (!leftData) return;
-
-        const ltpEl = r.querySelector('[cell-id="dataObj.ltp"]');
-        const chgEl = r.querySelector('[cell-id="dataObj.chg"]');
-        const pctChgEl = r.querySelector('[cell-id="dataObj.pctChg"]');
-        const volEl = r.querySelector('[cell-id="dataObj.vol"]');
-        const bbpEl = r.querySelector('[cell-id="dataObj.bbp"]');
-        const bbqEl = r.querySelector('[cell-id="dataObj.bbq"]');
-        const bapEl = r.querySelector('[cell-id="dataObj.bap"]');
-        const baqEl = r.querySelector('[cell-id="dataObj.baq"]');
-        const openEl = r.querySelector('[cell-id="dataObj.open"]');
-        const highEl = r.querySelector('[cell-id="dataObj.high"]');
-        const lowEl = r.querySelector('[cell-id="dataObj.low"]');
-        const dlttEl = r.querySelector('[cell-id="dataObj.dltt"]');
-        const settEl = r.querySelector('[cell-id="dataObj.dispSettType"]');
-        const catEl = r.querySelector('[cell-id="dataObj.dispSymCat"]');
 
         rows.push({
           sDes: leftData.symbol,
-          ltp: cleanNum(safeText(ltpEl)),
-          chg: cleanNum(safeText(chgEl)),
-          pctChg: cleanNum(safeText(pctChgEl)),
-          vol: cleanNum(safeText(volEl)),
-          bbp: cleanNum(safeText(bbpEl)),
-          bbq: cleanNum(safeText(bbqEl)),
-          bap: cleanNum(safeText(bapEl)),
-          baq: cleanNum(safeText(baqEl)),
-          open: cleanNum(safeText(openEl)),
-          high: cleanNum(safeText(highEl)),
-          low: cleanNum(safeText(lowEl)),
-          dltt: safeText(dlttEl),
-          dispSettType: safeText(settEl) || 'PUBLIC',
-          dispSymCat: safeText(catEl) || 'A',
+          ltp: cleanNum(pickCell(r, ['[cell-id="dataObj.ltp"]'], ['last traded', 'ltp'])),
+          lastQty: cleanNum(pickCell(r, ['[cell-id="dataObj.lQty"]', '[cell-id="dataObj.lastQty"]'], ['last qty'])),
+          pctOpen: cleanNum(pickCell(r, ['[cell-id="dataObj.pctOpen"]'], ['%open'])),
+          vwap: cleanNum(pickCell(r, ['[cell-id="dataObj.vwap"]', '[cell-id="dataObj.avgPrice"]'], ['vwap'])),
+          chg: cleanNum(pickCell(r, ['[cell-id="dataObj.chg"]'], ['chg'])),
+          pctChg: cleanNum(pickCell(r, ['[cell-id="dataObj.pctChg"]'], ['% chg', '%chg'])),
+          vol: cleanNum(pickCell(r, ['[cell-id="dataObj.vol"]'], ['volume', 'vol'])),
+          turnover: cleanNum(pickCell(r, ['[cell-id="dataObj.turnover"]', '[cell-id="dataObj.turnOver"]'], ['turnover'])),
+          trades: cleanNum(pickCell(r, ['[cell-id="dataObj.trades"]', '[cell-id="dataObj.noOfTrades"]'], ['trades'])),
+          cashMap: cleanNum(pickCell(r, ['[cell-id="dataObj.cashMap"]'], [/^cash\s*map/i])),
+          tbq: cleanNum(pickCell(r, ['[cell-id="dataObj.tbq"]'], ['tbq'])),
+          pctBid: cleanNum(pickCell(r, ['[cell-id="dataObj.pctBid"]'], ['%bid'])),
+          bbp: cleanNum(pickCell(r, ['[cell-id="dataObj.bbp"]'], ['bid', 'bbp'])),
+          bbq: cleanNum(pickCell(r, ['[cell-id="dataObj.bbq"]'], ['bid qty'])),
+          taq: cleanNum(pickCell(r, ['[cell-id="dataObj.taq"]'], ['taq'])),
+          pctOffer: cleanNum(pickCell(r, ['[cell-id="dataObj.pctOffer"]'], ['%offer'])),
+          bap: cleanNum(pickCell(r, ['[cell-id="dataObj.bap"]'], ['offer', 'ask', 'bap'])),
+          baq: cleanNum(pickCell(r, ['[cell-id="dataObj.baq"]'], ['offer qty'])),
+          dltt: pickCell(r, ['[cell-id="dataObj.dltt"]'], ['l.t. time', 'time']),
+          high52: cleanNum(pickCell(r, ['[cell-id="dataObj.wk52H"]', '[cell-id="dataObj.high52"]'], ['52wk high'])),
+          low52: cleanNum(pickCell(r, ['[cell-id="dataObj.wk52L"]', '[cell-id="dataObj.low52"]'], ['52wk low'])),
+          high: cleanNum(pickCell(r, ['[cell-id="dataObj.high"]'], ['high'])),
+          low: cleanNum(pickCell(r, ['[cell-id="dataObj.low"]'], ['low'])),
+          dispSettType: pickCell(r, ['[cell-id="dataObj.dispSettType"]'], ['settlement type']) || 'PUBLIC',
+          dispSymCat: pickCell(r, ['[cell-id="dataObj.dispSymCat"]'], ['symbol category', 'category']) || 'A',
           wk52: leftData.hit52,
           jumpUp: leftData.jumpUp,
         });
@@ -497,16 +521,26 @@
           const pendSell = pickByHeaderOrSelector(r, ['[cell-id="dataObj.pendSell"]'], ['sell pending']);
           const avgCst = pickByHeaderOrSelector(r, ['[cell-id="dataObj.avgCst"]'], ['avg. cost', 'avg cost']);
           const mktPrice = pickByHeaderOrSelector(r, ['[cell-id="dataObj.mktPrice"]'], ['market price']);
+          const costVal = pickByHeaderOrSelector(r, ['[cell-id="dataObj.costVal"]'], ['cost value']);
+          const mktVal = pickByHeaderOrSelector(r, ['[cell-id="dataObj.mktVal"]'], ['market value']);
+          const gainLoss = pickByHeaderOrSelector(r, ['[cell-id="dataObj.gainLoss"]'], ['gain / loss (unrealized)', 'gain / loss']);
+          const gainLossPct = pickByHeaderOrSelector(r, ['[cell-id="dataObj.gainLossPer"]'], ['%gain / loss', '% gain']);
+          const portPer = pickByHeaderOrSelector(r, ['[cell-id="dataObj.portPer"]'], ['portfolio%']);
 
           result.portfolio_rows.push({
             symbol: sym,
             total_qty: parseInt(cleanNum(totalQty)) || 0,
-            available_dse_qty: parseInt(cleanNum(avaiQty)) || 0,
+            available_dse_qty: parseInt(cleanNum(avaiQty)) || parseInt(cleanNum(totalQty)) || 0,
             pending_holding_qty: parseInt(cleanNum(penHolding)) || 0,
             buy_pending_qty: parseInt(cleanNum(pendBuy)) || 0,
             sell_pending_qty: parseInt(cleanNum(pendSell)) || 0,
             avg_cost: cleanNum(avgCst),
             market_price: cleanNum(mktPrice),
+            cost_value: cleanNum(costVal),
+            market_value: cleanNum(mktVal),
+            gain_loss: cleanNum(gainLoss),
+            gain_loss_pct: cleanNum(gainLossPct),
+            portfolio_pct: cleanNum(portPer),
           });
         });
       }

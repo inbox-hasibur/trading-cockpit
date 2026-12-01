@@ -457,12 +457,14 @@ def snapshot_from_session(session: Session, settings: Settings, live_client: Any
                 except Exception:
                     eval_date = state.clock_date
 
+            raw_src = getattr(company, "source", "") or ""
+            proxy_src = "STOCKNOW_HISTORY" if raw_src.startswith("TRADEXPRESS_") else raw_src
             company_proxy = SimpleNamespace(
                 symbol=company.symbol,
-                source=getattr(company, "source", "") or "",
+                source=proxy_src,
                 last_price=live_ltp if live_ltp > ZERO else company.last_price,
                 price_history=eff_hist,
-                quote_on=company.quote_on,
+                quote_on=eval_date if raw_src.startswith("TRADEXPRESS_") else company.quote_on,
                 quarantined=company.quarantined,
                 quarantine_reason=company.quarantine_reason,
                 settlement_type=getattr(company, "settlement_type", "PUBLIC"),
@@ -657,6 +659,21 @@ def snapshot_from_session(session: Session, settings: Settings, live_client: Any
             "change_pct": effective_pct_chg,
             "day_change_pct": effective_pct_chg,
             "pct_change": effective_pct_chg,
+            "last_qty": int(getattr(live_q, "last_qty", 0) or 0) if live_q else 0,
+            "volume": int(getattr(live_q, "volume", 0) or 0) if live_q else 0,
+            "pct_open": float(live_q.pct_open) if (live_q and live_q.pct_open is not None) else None,
+            "vwap": float(live_q.vwap) if (live_q and live_q.vwap is not None) else None,
+            "turnover": float(live_q.turnover) if (live_q and live_q.turnover is not None) else None,
+            "trades": int(getattr(live_q, "trades", 0) or 0) if live_q else 0,
+            "cash_map_pct": float(live_q.cash_map_pct) if (live_q and live_q.cash_map_pct is not None) else None,
+            "tbq": int(getattr(live_q, "tbq", 0) or 0) if live_q else 0,
+            "pct_bid": float(live_q.pct_bid) if (live_q and live_q.pct_bid is not None) else None,
+            "taq": int(getattr(live_q, "taq", 0) or 0) if live_q else 0,
+            "pct_offer": float(live_q.pct_offer) if (live_q and live_q.pct_offer is not None) else None,
+            "high_52w": float(live_q.high_52w) if (live_q and live_q.high_52w is not None) else None,
+            "low_52w": float(live_q.low_52w) if (live_q and live_q.low_52w is not None) else None,
+            "session_high": float(live_q.high) if (live_q and live_q.high is not None) else None,
+            "session_low": float(live_q.low) if (live_q and live_q.low is not None) else None,
             "order_book_depth": order_book_depth,
             "avg_bought_price": avg_bought_price,
             "bought_total": bought_total,

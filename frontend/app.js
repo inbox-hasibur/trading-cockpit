@@ -464,213 +464,137 @@ function renderActiveHoldings() {
         const qty = Number(bh.quantity || bh.total_qty || 0);
         const avg = Number(bh.avg_cost || bh.market_price || 0);
         const ltp = Number(bh.market_price || bh.avg_cost || 0);
-        const costBasis = avg * qty;
-        const gross = ltp * qty;
-        const netEst = gross * 0.995;
+        const costBasis = bh.cost_value !== null && bh.cost_value !== undefined ? Number(bh.cost_value) : (avg * qty);
+        const mktVal = bh.market_value !== null && bh.market_value !== undefined ? Number(bh.market_value) : (ltp * qty);
+        const gl = bh.gain_loss !== null && bh.gain_loss !== undefined ? Number(bh.gain_loss) : (mktVal - costBasis);
+        const glPct = bh.gain_loss_pct !== null && bh.gain_loss_pct !== undefined
+          ? Number(bh.gain_loss_pct)
+          : (costBasis > 0 ? (gl / costBasis) * 100 : 0);
+        const matchedCo = companies.find((c) => c.symbol === bh.symbol);
         return {
           symbol: bh.symbol,
-          name: `${bh.symbol} (H9210 Live)`,
+          name: matchedCo?.name || `${bh.symbol} (H9210 Live)`,
+          watchlist_category: matchedCo?.watchlist_category || "GSC",
           holding_qty: qty,
-          mature_qty: Number(bh.available_dse_qty || 0),
+          mature_qty: Number(bh.available_dse_qty ?? qty),
           locked_qty: Number(bh.pending_holding_qty || 0),
           avg_bought_price: avg,
           price: ltp,
           cost_basis: costBasis,
-          estimated_net_value: netEst,
-          unrealized_pnl: netEst - costBasis,
-          net_profit_pct: costBasis > 0 ? ((netEst / costBasis) - 1) * 100 : 0,
+          estimated_net_value: mktVal,
+          unrealized_pnl: gl,
+          net_return_pct: glPct,
         };
       });
   }
 
-  const cash = state.snapshot.metrics?.available_cash ?? 91236;
+  const cash = state.snapshot.metrics?.available_cash ?? (state.snapshot.buying_power_bdt || 0);
   const totalCost = holdings.reduce((sum, c) => sum + (c.cost_basis || 0), 0);
-  const totalGrossValue = holdings.reduce((sum, c) => sum + (c.holding_qty * c.price), 0);
-  const totalNetValue = holdings.reduce((sum, c) => sum + (c.estimated_net_value || 0), 0);
-  const unrealizedGain = totalNetValue - totalCost;
+  const totalGrossValue = holdings.reduce((sum, c) => sum + (c.estimated_net_value || (c.holding_qty * c.price)), 0);
+  const unrealizedGain = holdings.reduce((sum, c) => sum + (c.unrealized_pnl !== undefined ? c.unrealized_pnl : ((c.estimated_net_value || 0) - (c.cost_basis || 0))), 0);
   const unrealizedPct = totalCost > 0 ? (unrealizedGain / totalCost) * 100 : 0;
 
   setText("holdings-settled-cash", currency(cash));
-  setText("holdings-buy-cost", currency(Math.round(totalCost)));
-  setText("holdings-sell-value", currency(Math.round(totalGrossValue)));
+  setText("holdings-buy-cost", currency(totalCost.toFixed(2)));
+  setText("holdings-sell-value", currency(totalGrossValue.toFixed(2)));
 
   const gainEl = $("holdings-unrealized-gain");
   if (gainEl) {
     const sign = unrealizedGain >= 0 ? "+" : "";
-    gainEl.textContent = `${sign}${currency(Math.round(unrealizedGain))} (${sign}${unrealizedPct.toFixed(2)}%)`;
+    gainEl.textContent = `${sign}${currency(unrealizedGain.toFixed(2))} (${sign}${unrealizedPct.toFixed(2)}%)`;
     gainEl.className = unrealizedGain >= 0 ? "positive" : "negative";
   }
 
   if (holdings.length === 0) {
     const emptyRow = element("tr");
     const td = cell("No open holdings in active portfolio.", "loading-cell");
-    td.colSpan = 8;
+    td.colSpan = 10;
     emptyRow.append(td);
     body.replaceChildren(emptyRow);
     if (foot) foot.replaceChildren();
     return;
   }
 
+  // Exact 10-column alignment matching #tx-mon-portfolio <thead>:
+  // Action | Symbol | Qty | Matured (T+2) | Day | LTP ৳ | Avg Cost ৳ | Cost Value ৳ | Market Value ৳ | Gain / Loss (%)
   const rows = holdings.map((c) => {
     const row = element("tr");
 
-    // COMPANY
-    const compCell = cell();
+    // 1. Action
+    const actionCell = cell(undefined, "align-center");
     if (window.tradexpressUI && typeof window.tradexpressUI.quickSell === "function") {
-      const qsBtn = element("button", "quick-sell-btn", "↓");
+      const qsBtn = element("button", "quick-sell-btn", "Sell");
       qsBtn.type = "button";
-      qsBtn.title = `Quick-sell ${c.symbol} in TradeXpress Order Ticket`;
+      qsBtn.title = `Load ${c.symbol} (${c.mature_qty || c.holding_qty} qty) into New Order Ticket`;
       qsBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         window.tradexpressUI.quickSell(c.symbol, c.mature_qty || c.holding_qty, c.price);
       });
-      compCell.append(qsBtn);
+      actionCell.append(qsBtn);
+    } else {
+      actionCell.textContent = "—";
     }
-    compCell.append(element("strong", "holding-symbol", c.symbol));
-    compCell.append(element("span", "holding-name muted small", ` · ${c.name}`));
 
-    // TIER
-    const tierCell = cell();
+    // 2. Symbol
+    const symCell = cell();
+    symCell.append(element("strong", "holding-symbol", c.symbol));
     const tierBadge = element("span", `tier-pill tier-${(c.watchlist_category || "GSC").toLowerCase()}`, c.watchlist_category || "GSC");
-    tierCell.append(tierBadge);
+    tierBadge.style.marginLeft = "6px";
+    symCell.append(tierBadge);
 
-    // QTY @ AVG COST
-    const avgCost = c.holding_qty > 0 ? (c.cost_basis / c.holding_qty) : c.price;
-    const qtyCell = cell(`${c.holding_qty} @ ${currency(avgCost.toFixed(2))}`, "align-right");
+    // 3. Qty
+    const qtyCell = cell(String(c.holding_qty), "align-right tabular-nums");
 
-    // LTP
-    const ltpCell = cell(numberFormat.format(c.price), "align-right");
+    // 4. Matured (T+2)
+    const matureCell = cell(String(c.mature_qty ?? c.holding_qty), "align-right tabular-nums");
 
-    // TOTAL COST
-    const costCell = cell(currency(Math.round(c.cost_basis)), "align-right");
+    // 5. Day / Maturity Badge
+    const isMature = (c.mature_qty ?? 0) > 0;
+    const dayCell = cell(undefined, "align-center");
+    dayCell.append(element("span", `holding-status-tag ${isMature ? "mature" : "locked"}`, isMature ? "T+2 Ready" : "T+1 Lock"));
 
-    // SELL VALUE (NET)
-    const sellVal = c.estimated_net_value || (c.holding_qty * c.price * 0.995);
-    const sellCell = cell(currency(Math.round(sellVal)), "align-right");
+    // 6. LTP ৳
+    const ltpCell = cell(`৳${Number(c.price || 0).toFixed(2)}`, "align-right tabular-nums");
 
-    // GAIN / LOSS (%)
-    const pnl = c.unrealized_pnl || (sellVal - c.cost_basis);
-    const pct = c.net_return_pct || (c.cost_basis > 0 ? (pnl / c.cost_basis) * 100 : 0);
+    // 7. Avg Cost ৳
+    const avgCost = c.avg_bought_price !== undefined ? Number(c.avg_bought_price) : (c.holding_qty > 0 ? (c.cost_basis / c.holding_qty) : c.price);
+    const avgCell = cell(`৳${avgCost.toFixed(2)}`, "align-right tabular-nums");
+
+    // 8. Cost Value ৳
+    const costVal = Number(c.cost_basis || 0);
+    const costCell = cell(`৳${costVal.toFixed(2)}`, "align-right tabular-nums");
+
+    // 9. Market Value ৳
+    const mktVal = Number(c.estimated_net_value || (c.holding_qty * c.price));
+    const mktCell = cell(`৳${mktVal.toFixed(2)}`, "align-right tabular-nums");
+
+    // 10. Gain / Loss (%)
+    const pnl = c.unrealized_pnl !== undefined ? Number(c.unrealized_pnl) : (mktVal - costVal);
+    const pct = c.net_return_pct !== undefined ? Number(c.net_return_pct) : (costVal > 0 ? (pnl / costVal) * 100 : 0);
     const sign = pnl >= 0 ? "+" : "";
-    const pnlCell = cell(`${sign}${currency(Math.round(pnl))} (${sign}${pct.toFixed(2)}%)`, `align-right ${pnl >= 0 ? "positive" : "negative"}`);
+    const pnlCell = cell(
+      `${sign}৳${pnl.toFixed(2)} (${sign}${pct.toFixed(2)}%)`,
+      `align-right tabular-nums ${pnl >= 0 ? "positive" : "negative"}`
+    );
 
-    // STATUS / ACTION
-    const statusCell = cell();
-    const isMature = c.mature_qty > 0;
-    const statusTag = element("span", `holding-status-tag ${isMature ? "mature" : "locked"}`, isMature ? "Matured (T+2)" : "Settling (T+1)");
-    statusCell.append(statusTag);
-
-    if (isMature) {
-      if (pnl > 0) {
-        const sliceQty = Math.max(1, Math.round(c.holding_qty * 0.25));
-        const sellBtn = element("button", "holdings-action-btn", `Sell 25% (${sliceQty})`);
-        sellBtn.title = `Execute 25% sequential slice sell (${sliceQty} shares) of ${c.symbol}`;
-        sellBtn.onclick = async (e) => {
-          e.stopPropagation();
-          sellBtn.disabled = true;
-          sellBtn.textContent = "Selling...";
-          try {
-            let previewToken = null;
-            if (state.snapshot?.state?.trading_mode === "LIVE_HOURS") {
-              const prev = await api("/api/stocknow/execute-order", {
-                method: "POST",
-                body: { symbol: c.symbol, side: "SELL", quantity: sliceQty, dry_run: true },
-              });
-              previewToken = prev.preview_token;
-            }
-            const res = await api("/api/stocknow/execute-order", {
-              method: "POST",
-              body: {
-                symbol: c.symbol,
-                side: "SELL",
-                quantity: sliceQty,
-                dry_run: false,
-                operator_confirmed: true,
-                preview_token: previewToken,
-              },
-            });
-            notify(`Order executed: Sold ${sliceQty} shares of ${c.symbol}.`);
-            if (res.snapshot) {
-              state.snapshot = res.snapshot;
-              renderSnapshot();
-            }
-          } catch (err) {
-            notify(`Sell failed: ${err.message}`, true);
-            sellBtn.disabled = false;
-            sellBtn.textContent = `Sell 25% (${sliceQty})`;
-          }
-        };
-
-        const sellAllBtn = element("button", "holdings-action-btn sell-all-btn", `Sell All (${c.mature_qty})`);
-        sellAllBtn.title = `Execute 100% full liquidation (${c.mature_qty} shares) of ${c.symbol}`;
-        sellAllBtn.onclick = async (e) => {
-          e.stopPropagation();
-          sellAllBtn.disabled = true;
-          sellAllBtn.textContent = "Selling...";
-          try {
-            let previewToken = null;
-            if (state.snapshot?.state?.trading_mode === "LIVE_HOURS") {
-              const prev = await api("/api/stocknow/execute-order", {
-                method: "POST",
-                body: { symbol: c.symbol, side: "SELL", quantity: c.mature_qty, dry_run: true },
-              });
-              previewToken = prev.preview_token;
-            }
-            const res = await api("/api/stocknow/execute-order", {
-              method: "POST",
-              body: {
-                symbol: c.symbol,
-                side: "SELL",
-                quantity: c.mature_qty,
-                dry_run: false,
-                operator_confirmed: true,
-                preview_token: previewToken,
-              },
-            });
-            notify(`Order executed: Sold all ${c.mature_qty} shares of ${c.symbol}.`);
-            if (res.snapshot) {
-              state.snapshot = res.snapshot;
-              renderSnapshot();
-            }
-          } catch (err) {
-            notify(`Sell failed: ${err.message}`, true);
-            sellAllBtn.disabled = false;
-            sellAllBtn.textContent = `Sell All (${c.mature_qty})`;
-          }
-        };
-
-        statusCell.append(" ", sellBtn, " ", sellAllBtn);
-      } else {
-        const guardBadge = element("span", "holding-guard-badge", "No-Loss Hold Guard");
-        guardBadge.title = "Strict No-Loss rule: selling blocked while net gain is negative.";
-        statusCell.append(" ", guardBadge);
-      }
-    }
-
-    row.append(compCell, tierCell, qtyCell, ltpCell, costCell, sellCell, pnlCell, statusCell);
-    row.addEventListener("click", () => {
-      selectCompany(c.symbol);
-      if (window.tradexpressUI && typeof window.tradexpressUI.selectSymbol === "function") {
-        window.tradexpressUI.selectSymbol(c.symbol);
-      }
-    });
+    row.append(actionCell, symCell, qtyCell, matureCell, dayCell, ltpCell, avgCell, costCell, mktCell, pnlCell);
     return row;
   });
-
   body.replaceChildren(...rows);
 
   if (foot) {
-    const totalRow = element("tr", "holdings-total-row");
-    const totalLabel = cell("Total Portfolio Holdings", "holdings-total-label");
-    totalLabel.colSpan = 4;
-    const totCostCell = cell(currency(Math.round(totalCost)), "align-right bold");
-    const totSellCell = cell(currency(Math.round(totalNetValue)), "align-right bold");
-    const sign = unrealizedGain >= 0 ? "+" : "";
-    const totPnlCell = cell(`${sign}${currency(Math.round(unrealizedGain))} (${sign}${unrealizedPct.toFixed(2)}%)`, `align-right bold ${unrealizedGain >= 0 ? "positive" : "negative"}`);
-    const emptyActionCell = cell();
-
-    totalRow.append(totalLabel, totCostCell, totSellCell, totPnlCell, emptyActionCell);
-    foot.replaceChildren(totalRow);
+    const footRow = element("tr");
+    const totalLabel = cell("Total Portfolio Holdings", "strong");
+    totalLabel.colSpan = 7;
+    const totCostCell = cell(`৳${totalCost.toFixed(2)}`, "align-right tabular-nums strong");
+    const totMktCell = cell(`৳${totalGrossValue.toFixed(2)}`, "align-right tabular-nums strong");
+    const fSign = unrealizedGain >= 0 ? "+" : "";
+    const totPnlCell = cell(
+      `${fSign}৳${unrealizedGain.toFixed(2)} (${fSign}${unrealizedPct.toFixed(2)}%)`,
+      `align-right tabular-nums strong ${unrealizedGain >= 0 ? "positive" : "negative"}`
+    );
+    footRow.append(totalLabel, totCostCell, totMktCell, totPnlCell);
+    foot.replaceChildren(footRow);
   }
 }
 
@@ -742,9 +666,9 @@ function renderWatchlist() {
   const thead = $("watchlist-thead");
   const paginationBar = $("watchlist-pagination");
 
-  // Standard TradeXpress 2.0 Market Watch View for all tabs (including ALL_DSE)
+  // Standard TradeXpress 2.0 Custom Market Watch View (15 columns aligned 1-to-1 with row cells)
   if (thead) {
-    thead.innerHTML = '<tr><th scope="col">Symbol</th><th scope="col">Curve (7–15d)</th><th scope="col" class="align-right">LTP ৳</th><th scope="col" class="align-right">% Chg</th><th scope="col" class="align-right tx-col-bid">Bid / Qty</th><th scope="col" class="align-right tx-col-offer">Offer / Qty</th><th scope="col" class="align-center" id="col-curve-signal">Cat / Signal</th><th scope="col" class="align-center">Day</th><th scope="col" class="align-right" id="col-held-mature">Matured / Qty</th><th scope="col" class="align-right">Bought Avg</th><th scope="col" class="align-right" id="col-buy-cap">Bought Total</th><th scope="col" class="align-right">Sell Total</th><th scope="col" class="align-right">Net Profit</th></tr>';
+    thead.innerHTML = '<tr><th scope="col" class="tx-sticky-col">Symbol</th><th scope="col">Curve (7–15d)</th><th scope="col" class="align-right">LTP ৳</th><th scope="col" class="align-right">% Chg</th><th scope="col" class="align-right">VWAP ৳</th><th scope="col" class="align-right">Turnover</th><th scope="col" class="align-right" title="Total Bid Qty / Total Ask Qty">TBQ / TAQ</th><th scope="col" class="align-right tx-col-bid">Bid / Qty</th><th scope="col" class="align-right tx-col-offer">Offer / Qty</th><th scope="col" class="align-right">52W L–H</th><th scope="col" class="align-center" id="col-curve-signal">Cat / Signal</th><th scope="col" class="align-center">Day</th><th scope="col" class="align-right" id="col-held-mature">Matured / Qty</th><th scope="col" class="align-right">Bought Avg</th><th scope="col" class="align-right" id="col-buy-cap">Net Profit</th></tr>';
   }
   if (paginationBar) paginationBar.hidden = true;
 
@@ -926,7 +850,35 @@ function renderWatchlist() {
       pnlCell = cell("—", "align-right muted");
     }
 
-    row.append(companyCell, chart, ltpCell, day, bidCell, offerCell, signal, dayCell, position, avgBoughtCell, boughtTotCell, sellTotCell, pnlCell);
+    // VWAP, Turnover, TBQ/TAQ, 52W Range (Customized TradeXpress Columns)
+    const vwapCell = cell(company.vwap ? Number(company.vwap).toFixed(2) : "—", "align-right tabular-nums");
+    const turnoverStr = company.turnover
+      ? (company.turnover >= 1000000 ? `${(company.turnover / 1000000).toFixed(2)}M` : `${(company.turnover / 1000).toFixed(1)}K`)
+      : "—";
+    const turnoverCell = cell(turnoverStr, "align-right tabular-nums small");
+    if (company.trades) turnoverCell.title = `Turnover: ৳${Number(company.turnover || 0).toLocaleString()} · Trades: ${company.trades}`;
+
+    const tbq = Number(company.tbq || 0);
+    const taq = Number(company.taq || 0);
+    const fmtCompact = (n) => n >= 100000 ? `${(n / 100000).toFixed(1)}L` : (n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n));
+    const tbqTaqCell = cell(
+      (tbq > 0 || taq > 0) ? `${fmtCompact(tbq)} / ${fmtCompact(taq)}` : "—",
+      `align-right tabular-nums small ${(tbq > 0 && tbq >= taq) ? "positive" : (taq > tbq ? "negative" : "muted")}`
+    );
+
+    const wLow = company.low_52w;
+    const wHigh = company.high_52w;
+    const range52Cell = cell(
+      (wLow && wHigh) ? `${Number(wLow).toFixed(1)}–${Number(wHigh).toFixed(1)}` : "—",
+      "align-right tabular-nums small muted"
+    );
+
+    companyCell.classList.add("tx-sticky-col");
+    row.title = `Last Qty: ${company.last_qty || "—"} | %Open: ${company.pct_open ?? "—"} | Trades: ${company.trades || "—"} | High/Low: ${company.session_high ?? "—"}/${company.session_low ?? "—"} | Time: ${company.last_trade_time || "—"}`;
+    row.append(
+      companyCell, chart, ltpCell, day, vwapCell, turnoverCell, tbqTaqCell,
+      bidCell, offerCell, range52Cell, signal, dayCell, position, avgBoughtCell, pnlCell
+    );
     row.addEventListener("click", () => {
       selectCompany(company.symbol);
       if (window.tradexpressUI && typeof window.tradexpressUI.selectSymbol === "function") {
@@ -935,7 +887,7 @@ function renderWatchlist() {
     });
     return row;
   });
-  if (!rows.length) { const row = element("tr"); const td = cell("No matching companies in this category.", "loading-cell"); td.colSpan = 13; row.append(td); rows.push(row); }
+  if (!rows.length) { const row = element("tr"); const td = cell("No matching companies in this category.", "loading-cell"); td.colSpan = 15; row.append(td); rows.push(row); }
   $("watchlist-body").replaceChildren(...rows);
 }
 
@@ -1381,27 +1333,24 @@ function initMarketMapResizeObserver() {
 }
 initMarketMapResizeObserver();
 
-// --- Theme Switcher Logic ---
+// --- Theme Switcher Logic (Daylight Trading First: 10:00–14:10) ---
 function initTheme() {
-  const saved = localStorage.getItem("humming-bird-theme") || "dark";
-  const validTheme = saved === "light" ? "light" : "dark";
-  setTheme(validTheme);
+  setTheme("light");
 }
 
 function setTheme(theme) {
-  const cleanTheme = theme === "light" ? "light" : "dark";
+  const cleanTheme = "light";
   state.theme = cleanTheme;
   document.documentElement.setAttribute("data-theme", cleanTheme);
   try { localStorage.setItem("humming-bird-theme", cleanTheme); } catch { /* Optional */ }
   const nameElem = $("theme-name");
   if (nameElem) {
-    nameElem.textContent = cleanTheme === "dark" ? "Dark" : "Light";
+    nameElem.textContent = "Daylight";
   }
 }
 
 function toggleTheme() {
-  const next = state.theme === "dark" ? "light" : "dark";
-  setTheme(next);
+  setTheme("light");
 }
 
 // --- DSE Live Market Clock & Countdown ---

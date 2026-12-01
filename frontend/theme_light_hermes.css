@@ -23,24 +23,24 @@
   --fs-sm: 12px;
   --fs-md: 13px;
   --fs-lg: 14px;
-  --bg: #e2e8f0;
+  --bg: #f1f5f9;
   --panel: #ffffff;
   --panel-hover: #f8fafc;
-  --line: #cbd5e1;
-  --soft-line: #e2e8f0;
-  --text: #050811;
-  --muted: #1e293b;
-  --dim: #334155;
-  --brand: #0f766e;
-  --brand-bg: #ccfbf1;
-  --teal: #0f766e;
+  --line: #e2e8f0;
+  --soft-line: #f1f5f9;
+  --text: #0f172a;
+  --muted: #64748b;
+  --dim: #475569;
+  --brand: #0d9488;
+  --brand-bg: #f0fdfa;
+  --teal: #0d9488;
   --teal-bg: #ccfbf1;
-  --green: #15803d;
-  --green-bg: #dcfce7;
+  --green: #059669;
+  --green-bg: #ecfdf5;
   --red: #dc2626;
-  --red-bg: #fee2e2;
-  --amber: #b45309;
-  --amber-bg: #fef3c7;
+  --red-bg: #fef2f2;
+  --amber: #d97706;
+  --amber-bg: #fffbeb;
   --buy: #1d4ed8;
   --buy-bg: #dbeafe;
   --sell: #b45309;
@@ -320,8 +320,8 @@
 [data-theme="light"] td.align-right,
 [data-theme="light"] .numeric-cell {
   border-color: #e2e8f0 !important;
-  color: #050811 !important;
-  font-weight: 600 !important;
+  color: #0f172a !important;
+  font-weight: 500 !important;
 }
 
 [data-theme="light"] .trade-symbol,
@@ -3556,4 +3556,156 @@ body.is-resizing-hermes .app-shell {
   background: #0d9488 !important;
   color: #ffffff !important;
   border: 1px solid #0f766e !important;
+}
+
+/* ==========================================================================
+   Daylight Pro Polish: Zero Dark Boxes + Clean Structure & Responsiveness
+   ========================================================================== */
+[data-theme="light"] .tx-pane {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+}
+
+[data-theme="light"] .hermes-ide-tabs {
+  background: #f8fafc !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] .hermes-tab-btn {
+  color: #475569 !important;
+}
+
+[data-theme="light"] .hermes-tab-btn.active {
+  background: #ffffff !important;
+  color: #0d9488 !important;
+  border-bottom-color: #0d9488 !important;
+}
+
+[data-theme="light"] .chat-bottom {
+  background: #f8fafc !important;
+  border-top: 1px solid #e2e8f0 !important;
+}
+
+[data-theme="light"] .chat-form {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
+[data-theme="light"] .chat-form textarea {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .chat-input-bottom button {
+  background: #0d9488 !important;
+  border-color: #0f766e !important;
+  color: #ffffff !important;
+}
+
+[data-theme="light"] .conversation-item,
+[data-theme="light"] .cp-item,
+[data-theme="light"] .checkpoint-item {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+}
+
+[data-theme="light"] .conversation-item:hover,
+[data-theme="light"] .cp-item:hover,
+[data-theme="light"] .checkpoint-item:hover {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+[data-theme="light"] .conversation-item.active {
+  background: #f0fdfa !important;
+  border-color: #0d9488 !important;
+}
+
+[data-theme="light"] .checkpoint-item strong,
+[data-theme="light"] .cp-head {
+  color: #0f766e !important;
+}
+
+[data-theme="light"] .checkpoint-item span,
+[data-theme="light"] .cp-desc {
+  color: #475569 !important;
+}
+
+[data-theme="light"] .skill-badge-autolearned {
+  background: #ecfdf5 !important;
+  color: #059669 !important;
+  border-color: #a7f3d0 !important;
+}
+
+[data-theme="light"] .cron-state-badge.active,
+[data-theme="light"] .cron-badge {
+  background: #ecfdf5 !important;
+  color: #059669 !important;
+  border: 1px solid #a7f3d0 !important;
+}
+
+[data-theme="light"] .tx-mw-table th,
+[data-theme="light"] .tx-mw-table td {
+  padding: 5px 6px !important;
+  font-size: 11px !important;
+  white-space: nowrap;
+}
+
+[data-theme="light"] .tx-sticky-col {
+  position: sticky !important;
+  left: 0 !important;
+  z-index: 2;
+  background: #ffffff !important;
+  box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] thead .tx-sticky-col {
+  background: #f8fafc !important;
+  z-index: 4;
+}
+
+[data-theme="light"] tbody tr.selected .tx-sticky-col,
+[data-theme="light"] tbody tr:hover .tx-sticky-col {
+  background: #f0fdfa !important;
+}
+
+/* Responsive Workspace Breakpoints */
+@media (max-width: 1200px) {
+  .tx-trade-workspace {
+    overflow-y: auto !important;
+  }
+  .tx-pane-top {
+    min-height: 290px;
+    max-height: none;
+  }
+  .tx-bottom-split {
+    flex-direction: column !important;
+    overflow: visible !important;
+    flex: 0 0 auto !important;
+  }
+  .tx-pane-bottom-left,
+  .tx-pane-bottom-right {
+    min-height: 260px;
+    overflow: visible !important;
+  }
+}
+
+@media (max-width: 960px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr) !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+  }
+  .tx-mw-header {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 6px;
+  }
+  .tx-form-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 }

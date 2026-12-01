@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a1018">
-  <meta name="description" content="Humming Bird: TradeXpress 2.0 Terminal & synthetic paper-trading cockpit for Bangladesh-market strategy experiments.">
+  <meta name="theme-color" content="#f1f5f9">
+  <meta name="description" content="Humming Bird: TradeXpress 2.0 Terminal & real-time market telemetry cockpit for DSE workflows.">
   <title>Humming Bird · TradeXpress Cockpit V1</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/assets/styles.css?v=6d">
-  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=6d">
-  <script src="/assets/charts.js?v=6d" defer></script>
-  <script src="/assets/hermes_ui.js?v=6d" defer></script>
-  <script src="/assets/app.js?v=6d" defer></script>
-  <script src="/assets/tradexpress_ui.js?v=6d" defer></script>
+  <link rel="stylesheet" href="/assets/styles.css?v=7a">
+  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=7a">
+  <script src="/assets/charts.js?v=7a" defer></script>
+  <script src="/assets/hermes_ui.js?v=7a" defer></script>
+  <script src="/assets/app.js?v=7a" defer></script>
+  <script src="/assets/tradexpress_ui.js?v=7a" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to trade terminal</a>
@@ -222,28 +222,30 @@
             </div>
           </div>
 
-          <!-- Exact High-Density 12-Column Table -->
+          <!-- High-Density Custom TradeXpress Market Watch Table -->
           <div class="table-scroll tx-table-scroll">
             <table class="tx-table tx-mw-table" id="watchlist">
               <thead id="watchlist-thead">
                 <tr>
-                  <th scope="col">Symbol</th>
+                  <th scope="col" class="tx-sticky-col">Symbol</th>
                   <th scope="col">Curve (7–15d)</th>
                   <th scope="col" class="align-right">LTP ৳</th>
                   <th scope="col" class="align-right">% Chg</th>
+                  <th scope="col" class="align-right">VWAP ৳</th>
+                  <th scope="col" class="align-right">Turnover</th>
+                  <th scope="col" class="align-right" title="Total Bid Qty / Total Ask Qty">TBQ / TAQ</th>
                   <th scope="col" class="align-right tx-col-bid">Bid / Qty</th>
                   <th scope="col" class="align-right tx-col-offer">Offer / Qty</th>
+                  <th scope="col" class="align-right">52W L–H</th>
                   <th scope="col" class="align-center" id="col-curve-signal">Cat / Signal</th>
                   <th scope="col" class="align-center">Day</th>
                   <th scope="col" class="align-right" id="col-held-mature">Matured / Qty</th>
                   <th scope="col" class="align-right">Bought Avg</th>
-                  <th scope="col" class="align-right">Bought Total</th>
-                  <th scope="col" class="align-right">Sell Total</th>
                   <th scope="col" class="align-right" id="col-buy-cap">Net Profit</th>
                 </tr>
               </thead>
               <tbody id="watchlist-body">
-                <tr><td colspan="13" class="loading-cell">Loading TradeXpress market watch…</td></tr>
+                <tr><td colspan="15" class="loading-cell">Loading TradeXpress market watch…</td></tr>
               </tbody>
             </table>
           </div>

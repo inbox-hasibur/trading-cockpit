@@ -141,6 +141,22 @@ def parse_ember_market_watch_rows(
         wk52 = bool(d.get("wk52") or d.get("hit_52w_high") or False)
         jump_up = bool(d.get("jumpUp") or d.get("hit_upper_circuit") or False)
 
+        def _opt_dec(val: Any) -> Decimal | None:
+            if val is None or str(val).strip() == "":
+                return None
+            try:
+                return decimal(str(val).replace("%", "").replace(",", "").strip())
+            except Exception:
+                return None
+
+        def _opt_int(val: Any) -> int:
+            if val is None or str(val).strip() == "":
+                return 0
+            try:
+                return int(float(str(val).replace(",", "").strip()))
+            except Exception:
+                return 0
+
         quotes.append(
             MarketQuote(
                 symbol=symbol,
@@ -163,6 +179,18 @@ def parse_ember_market_watch_rows(
                 hit_upper_circuit=jump_up,
                 last_trade_time=dltt,
                 source="TRADEXPRESS_PASSIVE",
+                last_qty=_opt_int(d.get("lastQty") or d.get("last_qty") or d.get("lQty")),
+                pct_open=_opt_dec(d.get("pctOpen") or d.get("pct_open")),
+                vwap=_opt_dec(d.get("vwap")),
+                turnover=_opt_dec(d.get("turnover") or d.get("turnOver")),
+                trades=_opt_int(d.get("trades") or d.get("noOfTrades")),
+                cash_map_pct=_opt_dec(d.get("cashMap") or d.get("cash_map_pct")),
+                tbq=_opt_int(d.get("tbq")),
+                pct_bid=_opt_dec(d.get("pctBid") or d.get("pct_bid")),
+                taq=_opt_int(d.get("taq")),
+                pct_offer=_opt_dec(d.get("pctOffer") or d.get("pct_offer")),
+                high_52w=_opt_dec(d.get("high52") or d.get("high_52w") or d.get("wk52H")),
+                low_52w=_opt_dec(d.get("low52") or d.get("low_52w") or d.get("wk52L")),
             )
         )
     return quotes
@@ -186,6 +214,14 @@ def parse_ember_portfolio_rows(rows: list[dict[str, Any]]) -> list[PortfolioHold
         avg_cost = decimal(d.get("avgCst") or d.get("avg_cost") or 0)
         mkt_price = decimal(d.get("mktPrice") or d.get("market_price") or 0)
 
+        def _dec_opt(v: Any) -> Decimal | None:
+            if v is None or str(v).strip() == "":
+                return None
+            try:
+                return decimal(str(v).replace(",", "").replace("%", "").strip())
+            except Exception:
+                return None
+
         holdings.append(
             PortfolioHolding(
                 symbol=symbol,
@@ -196,6 +232,11 @@ def parse_ember_portfolio_rows(rows: list[dict[str, Any]]) -> list[PortfolioHold
                 sell_pending_qty=pend_sell,
                 avg_cost=avg_cost,
                 market_price=mkt_price,
+                cost_value=_dec_opt(d.get("costVal") or d.get("cost_value")),
+                market_value=_dec_opt(d.get("mktVal") or d.get("market_value")),
+                gain_loss=_dec_opt(d.get("gainLoss") or d.get("gain_loss")),
+                gain_loss_pct=_dec_opt(d.get("gainLossPer") or d.get("gain_loss_pct")),
+                portfolio_pct=_dec_opt(d.get("portPer") or d.get("portfolio_pct")),
             )
         )
     return holdings

@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A)
+## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B)
 
 ### Added
+- **Sprint 7B: Daylight Pro Light Theme, Responsive Grid, Portfolio 10-Col Alignment, Real Signal Fix & Custom TradeXpress Columns:**
+  - `backend/portfolio.py`: Bypassed `StockNowAdapter.quote()` source rejection for `TRADEXPRESS_PASSIVE` / `TRADEXPRESS_LIVE_CURVE` companies with `>= 7` verified candles so real `BUY_ZONE`, `MID_RANGE`, `SELL_ZONE`, and `CRASH_QUARANTINE` signals evaluate accurately (eliminating false red `INVALID_DATA`).
+  - `extension/tradexpress_mirror/content.js`, `backend/adapters/base.py`, `backend/adapters/tradexpress/passive_feed.py`, `backend/portfolio.py`: Added header-mapped extraction and propagation for custom TradeXpress Market Watch columns (`VWAP`, `Turnover`, `Trades`, `TBQ`, `TAQ`, `52wk High/Low`, `Last Qty`, `%Open`, `Cash Map%`, `%Bid`, `%Offer`) and exact Portfolio P/L columns (`Cost Value`, `Market Value`, `Gain/Loss`, `%Gain/Loss`).
+  - `frontend/index.html`, `frontend/app.js`, `frontend/theme_light_hermes.css`: Aligned `#active-holdings-body` 1-to-1 across all 10 headers, upgraded Market Watch to 15 high-density columns with sticky `Symbol`, standardized on Daylight Pro Light Theme (`10:00–14:10` hours), purged remaining dark surfaces (`.checkpoint-item`, `.cp-item`, `.hermes-ide-tabs`, `.chat-bottom`, `.chat-form`), and added responsive stacking breakpoints (`<= 1200px`, `<= 960px`).
+
 - **Sprint 7A: Stage 2 Live TradeXpress 2-Step Executor (`TRADEXPRESS_LIVE`), Persistent H9210 Broker Mirror & OMS Stream Decoding:**
   - `backend/adapters/tradexpress/live_executor.py`, `launch_tradexpress_edge.bat`: Implemented `TradeXpressLiveExecutor` over local CDP (`http://127.0.0.1:9222`) with human-paced delays (`0.35–0.90s`, randomized typing cadence), Step 1 `#order-ticket-landscape-id` entry -> Step 2 `#confirmationPopup-8-1-1-1` read-back verification (`verify_confirmation_modal_text`), and safe abort on any mismatch; added `launch_tradexpress_edge.bat` launcher.
   - `backend/adapters/tradexpress/passive_feed.py`, `backend/adapters/base.py`, `plugins/humming_bird/tools.py`: Added persistent `broker_mirror_cache.json` across restarts, passive `streaming-api` OMS `DAT` frame decoding for holdings/orders/buying power, `PortfolioHolding.to_dict()`, and `hb_portfolio` fallback/merge with mirrored `H9210` holdings and balances.

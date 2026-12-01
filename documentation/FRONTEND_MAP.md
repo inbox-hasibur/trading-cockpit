@@ -1,6 +1,6 @@
 # 🗺️ Humming Bird Trading Cockpit V1 — Frontend Architecture & Contract Map
 
-> **Auto-Generated on:** `2026-12-01 07:42:36 UTC` via `scripts/generate_frontend_map.py`  
+> **Auto-Generated on:** `2026-12-01 08:54:04 UTC` via `scripts/generate_frontend_map.py`  
 > **Zero-Regression Mandate:** 0 `MISSING_LIGHT_OVERRIDE` CSS issues, 0 Field Contract mismatches.
 
 ---
@@ -99,6 +99,7 @@ Verification of data contracts between `backend/portfolio.py` and frontend JS (`
 | Company View (`company.*` / `c.*`) | `day_change_pct` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `estimated_net_value` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `favorite` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `high_52w` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `history` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `history_days` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `hit_52w_high` | Yes | ✅ CONTRACT_VERIFIED |
@@ -106,7 +107,10 @@ Verification of data contracts between `backend/portfolio.py` and frontend JS (`
 | Company View (`company.*` / `c.*`) | `hold_day_label` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `holding_qty` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `last_price` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `last_qty` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `last_trade_time` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `lots` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `low_52w` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `mature_qty` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `mature_shares` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `max_limit` | Yes | ✅ CONTRACT_VERIFIED |
@@ -119,6 +123,7 @@ Verification of data contracts between `backend/portfolio.py` and frontend JS (`
 | Company View (`company.*` / `c.*`) | `offer_qty` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `order_book_depth` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `pct_change` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `pct_open` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `price` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `quarantine_persisted` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `quarantine_reason` | Yes | ✅ CONTRACT_VERIFIED |
@@ -126,12 +131,19 @@ Verification of data contracts between `backend/portfolio.py` and frontend JS (`
 | Company View (`company.*` / `c.*`) | `rule` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `sector` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `sell_total_net` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `session_high` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `session_low` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `settlement_type` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `sparkline_points` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `symbol` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `symbol_category` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `taq` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `tbq` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `trades` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `tradexpress_symbol` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `turnover` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `unrealized_pnl` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `vwap` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `watchlist_category` | Yes | ✅ CONTRACT_VERIFIED |
 | Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `adapter` | Yes | ✅ CONTRACT_VERIFIED |
 | Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `app` | Yes | ✅ CONTRACT_VERIFIED |
@@ -191,10 +203,10 @@ Mapping of client functions to active DOM elements and localhost API endpoints:
 | `frontend/app.js` | `selectCompany` | `#cat-all-count`, `#cat-dse-count`, `#cat-gsc-count`, `#cat-l1-count`, `#cat-l2-count`, `#company-search` | — |
 | `frontend/app.js` | `formatCompactNumber` | `#cat-all-count`, `#cat-dse-count`, `#cat-gsc-count`, `#cat-l1-count`, `#cat-l2-count`, `#company-search` | — |
 | `frontend/app.js` | `renderWatchlist` | `#cat-all-count`, `#cat-dse-count`, `#cat-gsc-count`, `#cat-l1-count`, `#cat-l2-count`, `#company-search` | — |
+| `frontend/app.js` | `fmtCompact` | `#canary-feed`, `#canary-section`, `#watchlist-body` | — |
 | `frontend/app.js` | `renderCanaryTheses` | `#buy-allocation`, `#canary-feed`, `#canary-section`, `#company-enabled`, `#lots-body`, `#profit-tiers` | — |
 | `frontend/app.js` | `renderInspector` | `#buy-allocation`, `#company-enabled`, `#lots-body`, `#profit-tiers` | — |
 | `frontend/app.js` | `isBuyDecision` | `#decision-feed` | — |
-| `frontend/app.js` | `isSellDecision` | `#decision-feed` | — |
 
 ---
 
