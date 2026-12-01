@@ -55,6 +55,19 @@ class PortfolioHolding:
     avg_cost: Decimal
     market_price: Decimal
 
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "symbol": self.symbol,
+            "total_qty": int(self.total_qty),
+            "quantity": int(self.total_qty),
+            "available_dse_qty": int(self.available_dse_qty),
+            "pending_holding_qty": int(self.pending_holding_qty),
+            "buy_pending_qty": int(self.buy_pending_qty),
+            "sell_pending_qty": int(self.sell_pending_qty),
+            "avg_cost": float(self.avg_cost or Decimal("0")),
+            "market_price": float(self.market_price or Decimal("0")),
+        }
+
 
 class MarketFeedAdapter(ABC):
     """Abstract base interface for real-time market quote feeds."""

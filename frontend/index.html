@@ -7,12 +7,12 @@
   <meta name="description" content="Humming Bird: TradeXpress 2.0 Terminal & synthetic paper-trading cockpit for Bangladesh-market strategy experiments.">
   <title>Humming Bird · TradeXpress Cockpit V1</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/assets/styles.css?v=6c">
-  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=6c">
-  <script src="/assets/charts.js?v=6c" defer></script>
-  <script src="/assets/hermes_ui.js?v=6c" defer></script>
-  <script src="/assets/app.js?v=6c" defer></script>
-  <script src="/assets/tradexpress_ui.js?v=6c" defer></script>
+  <link rel="stylesheet" href="/assets/styles.css?v=6d">
+  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=6d">
+  <script src="/assets/charts.js?v=6d" defer></script>
+  <script src="/assets/hermes_ui.js?v=6d" defer></script>
+  <script src="/assets/app.js?v=6d" defer></script>
+  <script src="/assets/tradexpress_ui.js?v=6d" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to trade terminal</a>
@@ -259,7 +259,7 @@
           <!-- BOTTOM-LEFT PANE (~46% height, 50% width): New Order Ticket -->
           <section class="tx-pane tx-pane-bottom-left" id="tx-order-ticket">
             <div class="tx-panel-header">
-              <h2 class="tx-panel-title" id="tx-ticket-header-title">New Order - BANKASIA`PB (DSE · SHADOW)</h2>
+              <h2 class="tx-panel-title" id="tx-ticket-header-title">New Order - BANKASIA`PB (DSE · LIVE)</h2>
             </div>
 
             <!-- Side Toggle & Telemetry Strip -->
@@ -278,7 +278,7 @@
             <!-- Symbol Info Bar -->
             <div class="tx-ticket-sym-bar" id="tx-ticket-symbol-info">
               <div class="tx-sym-chip">[<span id="tx-ticket-cat">A</span>] <strong id="tx-ticket-sym">BANKASIA`PB</strong></div>
-              <div class="tx-acct-chip">H9210 (Shadow)</div>
+              <div class="tx-acct-chip" id="tx-acct-chip">H9210 (Live Stage 2)</div>
               <div class="tx-price-chip">LTP: <strong id="tx-ticket-ltp">—</strong> (<span id="tx-ticket-chgpct" class="positive">—</span>)</div>
               <div class="tx-circuit-chip">Limits: <span id="tx-ticket-minmax">— / —</span></div>
               <div class="tx-depth-chip">Bid/Offer: <span id="tx-ticket-bidoffer"><span class="positive">—</span> / <span class="negative">—</span></span></div>
@@ -1184,7 +1184,7 @@
             <div class="message-body">
               <strong>A little context. A measured next move.</strong>
               <p>I am your human-like share assistant. I can explain holdings, monitor curves, execute crash quarantines with 90% profit-lock + 10% canary probes, and verify your market theses over time. Bangla, Banglish, or English - ask or command away.</p>
-              <div class="chat-safety-note" id="chat-safety-note">TradeXpress Passive Mirror · H9210 (Shadow Simulator — Real orders execute manually in TradeXpress)</div>
+              <div class="chat-safety-note" id="chat-safety-note">TradeXpress Stage 2 Live · H9210 (2-Step Read-Back Confirmation Required)</div>
               <div class="welcome-chips-container" id="welcome-chips-slot"></div>
             </div>
           </article>
@@ -1329,7 +1329,7 @@
         <h3 id="tx-confirm-banner-title">Confirm Order  BANKASIA`PB</h3>
       </div>
       <div class="tx-confirm-subtitle" id="tx-confirm-subtitle">
-        BANK ASIA PLC. | DSE | Main (SHADOW DUMMY — 0 BDT RISK)
+        BANK ASIA PLC. | DSE | Main (STAGE 2 LIVE · 2-STEP VERIFIED)
       </div>
 
       <div class="tx-confirm-grid">

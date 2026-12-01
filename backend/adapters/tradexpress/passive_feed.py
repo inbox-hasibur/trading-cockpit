@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import time
 from collections import deque
 from dataclasses import dataclass, field
@@ -318,6 +319,59 @@ class TradeXpressPassiveFeed(MarketFeedAdapter):
         self._market_index: dict[str, Any] = {}
         self._intraday_series: dict[str, list[dict[str, Any]]] = {}
         self._broker_order_list: list[dict[str, Any]] = []
+        self._mirror_cache_path = (
+            Path(__file__).resolve().parent.parent.parent / "data" / "broker_mirror_cache.json"
+        )
+        self._load_mirror_cache()
+
+    def _can_persist_mirror_cache(self) -> bool:
+        if os.getenv("PYTEST_CURRENT_TEST") or self.database is None:
+            return False
+        db_url = str(getattr(self.database, "database_url", "") or "").replace("\\", "/")
+        return db_url.endswith("/backend/data/hummingbird.db") or db_url.endswith("data/hummingbird.db")
+
+    def _save_mirror_cache(self) -> None:
+        if not self._can_persist_mirror_cache():
+            return
+        try:
+            self._mirror_cache_path.parent.mkdir(parents=True, exist_ok=True)
+            payload = {
+                "updated_at": utc_now_iso(),
+                "account_summary": self._account_summary.to_dict(),
+                "holdings": [
+                    h.to_dict() if hasattr(h, "to_dict") else dict(vars(h))
+                    for h in self._holdings.values()
+                ],
+                "broker_order_list": list(self._broker_order_list),
+            }
+            self._mirror_cache_path.write_text(
+                json.dumps(payload, default=str, indent=2),
+                encoding="utf-8",
+            )
+        except Exception as exc:
+            logger.debug("Mirror cache save skipped: %s", exc)
+
+    def _load_mirror_cache(self) -> None:
+        if not self._can_persist_mirror_cache() or not self._mirror_cache_path.exists():
+            return
+        try:
+            raw = json.loads(self._mirror_cache_path.read_text(encoding="utf-8"))
+            if not isinstance(raw, dict):
+                return
+            acct = raw.get("account_summary")
+            if isinstance(acct, dict):
+                parsed_acct = parse_account_summary_dict(acct)
+                parsed_acct.last_updated = str(acct.get("last_updated") or "")
+                self._account_summary = parsed_acct
+            h_list = raw.get("holdings")
+            if isinstance(h_list, list):
+                for h in parse_ember_portfolio_rows(h_list):
+                    self._holdings[h.symbol] = h
+            o_list = raw.get("broker_order_list")
+            if isinstance(o_list, list):
+                self._broker_order_list = [x for x in o_list if isinstance(x, dict)]
+        except Exception as exc:
+            logger.debug("Mirror cache load skipped: %s", exc)
 
     def update_broker_order_list(self, orders: list[dict[str, Any]]) -> None:
         cleaned: list[dict[str, Any]] = []
@@ -344,6 +398,7 @@ class TradeXpressPassiveFeed(MarketFeedAdapter):
             })
         with self._lock:
             self._broker_order_list = cleaned
+            self._save_mirror_cache()
 
     def get_broker_order_list(self) -> list[dict[str, Any]]:
         with self._lock:
@@ -439,6 +494,7 @@ class TradeXpressPassiveFeed(MarketFeedAdapter):
                     self._net_tap_endpoints.add(clean_ep)
 
                 self._net_tap_events.append(ev)
+                self._try_extract_oms_telemetry(ev, endpoint)
                 if endpoint and "/web/chart" in str(endpoint).lower():
                     chart_payload = ev.get("payload") or ev.get("body") or ev.get("response") or ev.get("data")
                     if isinstance(chart_payload, str):
@@ -485,6 +541,89 @@ class TradeXpressPassiveFeed(MarketFeedAdapter):
                     logger.debug("Failed writing net tap events to file: %s", file_err)
 
             return self.get_net_tap_summary()
+
+    def _try_extract_oms_telemetry(self, ev: dict[str, Any], endpoint: str | None) -> None:
+        """Passively decodes portfolio holdings, account balances, and orders from streaming-api / XHR payloads."""
+        raw_payload = ev.get("payload") or ev.get("body") or ev.get("response") or ev.get("data")
+        if isinstance(raw_payload, str):
+            trimmed = raw_payload.strip()
+            if trimmed.startswith("{") or trimmed.startswith("["):
+                try:
+                    raw_payload = json.loads(trimmed)
+                except Exception:
+                    return
+            else:
+                return
+        if not isinstance(raw_payload, dict):
+            return
+
+        dat = raw_payload.get("DAT") if isinstance(raw_payload.get("DAT"), (dict, list)) else raw_payload
+        ep_lower = str(endpoint or "").lower()
+        is_oms = "streaming-api" in ep_lower or "HED" in raw_payload
+
+        if isinstance(dat, dict):
+            # Cash / Buying Power inside DAT (e.g. DirectFN buyPow, cshBal, availCash)
+            bp_val = dat.get("buyPow") or dat.get("buyingPower") or dat.get("buying_power") or dat.get("availCash")
+            cash_val = dat.get("cshBal") or dat.get("cashBalance") or dat.get("cash_balance")
+            unsettled_val = dat.get("unsettledSales") or dat.get("unSetlSales") or dat.get("unsettled_sales")
+            if bp_val is not None or cash_val is not None:
+                try:
+                    bp_dec = decimal(bp_val or cash_val or 0)
+                    cash_dec = decimal(cash_val or bp_val or 0)
+                    if bp_dec > ZERO or cash_dec > ZERO:
+                        prev = self._account_summary
+                        acct = AccountSummary(
+                            customer_number=str(dat.get("cshAccNo") or dat.get("customerNumber") or prev.customer_number or "H9210"),
+                            cash_balance=cash_dec if cash_dec > ZERO else prev.cash_balance,
+                            available_cash_balance=bp_dec if bp_dec > ZERO else prev.available_cash_balance,
+                            blocked_amount=decimal(dat.get("blkAmt") or prev.blocked_amount),
+                            cash_available_for_withdrawal=decimal(dat.get("cshAvailWth") or prev.cash_available_for_withdrawal or cash_dec),
+                            unsettled_sales=decimal(unsettled_val) if unsettled_val is not None else prev.unsettled_sales,
+                            payable_amount=decimal(dat.get("payAmt") or prev.payable_amount),
+                            buying_power=bp_dec if bp_dec > ZERO else prev.buying_power,
+                            last_updated=utc_now_iso(),
+                        )
+                        self.update_account_summary(acct)
+                except Exception:
+                    pass
+
+            # Look for nested holding / order lists inside DAT
+            for list_key in ("hldg", "hldgs", "holdings", "portfolio", "rows", "data"):
+                arr = dat.get(list_key)
+                if isinstance(arr, list) and arr:
+                    parsed_h = parse_ember_portfolio_rows([x for x in arr if isinstance(x, dict)])
+                    if any(h.total_qty > 0 or h.available_dse_qty > 0 or h.pending_holding_qty > 0 for h in parsed_h):
+                        self.update_holdings(parsed_h)
+
+            for ord_key in ("ordList", "orders", "orderList"):
+                arr = dat.get(ord_key)
+                if isinstance(arr, list) and arr:
+                    self.update_broker_order_list([x for x in arr if isinstance(x, dict)])
+
+            # Single live holding or order item directly inside DAT on streaming-api
+            if is_oms and (dat.get("sym") or dat.get("sDes") or dat.get("symbol")):
+                if any(k in dat for k in ("profLossQty", "avaiQtyDSE", "penHolding", "hldgQty")):
+                    parsed_single = parse_ember_portfolio_rows([dat])
+                    if parsed_single:
+                        self.update_holdings(parsed_single)
+                elif any(k in dat for k in ("ordId", "orderId", "ordStatus", "execQty")):
+                    raw_sym = str(dat.get("sym") or dat.get("symbol") or dat.get("sDes") or "")
+                    new_item = {
+                        "symbol": raw_sym,
+                        "orderId": str(dat.get("ordId") or dat.get("orderId") or ""),
+                        "cashAccount": str(dat.get("cshAccNo") or dat.get("cashAccount") or "H9210"),
+                        "status": str(dat.get("ordStatus") or dat.get("status") or ""),
+                        "side": str(dat.get("side") or dat.get("ordSide") or "").upper(),
+                        "quantity": int(float(dat.get("ordQty") or dat.get("quantity") or 0)),
+                        "price": float(dat.get("ordPrice") or dat.get("price") or 0),
+                        "filledQty": int(float(dat.get("execQty") or dat.get("filledQty") or 0)),
+                        "pendingQty": int(float(dat.get("leavesQty") or dat.get("pendingQty") or 0)),
+                        "avgPrice": float(dat.get("avgPrice") or dat.get("ordPrice") or 0),
+                        "orderValue": float(dat.get("ordVal") or dat.get("orderValue") or 0),
+                    }
+                    if new_item["orderId"]:
+                        existing = [o for o in self._broker_order_list if o.get("order_ref") != new_item["orderId"]]
+                        self.update_broker_order_list([new_item] + existing)
 
     def get_net_tap_summary(self) -> dict[str, Any]:
         with self._lock:
@@ -541,10 +680,12 @@ class TradeXpressPassiveFeed(MarketFeedAdapter):
         with self._lock:
             for h in holdings:
                 self._holdings[h.symbol] = h
+            self._save_mirror_cache()
 
     def update_account_summary(self, summary: AccountSummary) -> None:
         with self._lock:
             self._account_summary = summary
+            self._save_mirror_cache()
 
     def get_account_summary(self) -> AccountSummary:
         with self._lock:

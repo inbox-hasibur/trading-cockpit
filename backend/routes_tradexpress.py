@@ -46,6 +46,21 @@ class ShadowOrderRequest(BaseModel):
     allow_offhours_ltp_fill: bool = Field(True, description="Permit test fills using LTP during off-hours")
 
 
+class LiveOrderRequest(BaseModel):
+    symbol: str = Field(..., description="DSE stock symbol (e.g. EXIM1STMF or EXIMBANK)")
+    side: str = Field(..., description="BUY or SELL")
+    quantity: int = Field(..., gt=0, description="Number of shares")
+    price: float = Field(..., gt=0, description="Limit price")
+    confirm: bool = Field(False, description="False for Step 1 preview, True for Step 2 CDP execution")
+    actor: str = Field("OPERATOR_MANUAL", description="Order initiator: OPERATOR_MANUAL or HERMES")
+    reason: str = Field("", description="Optional justification")
+    idempotency_key: str | None = Field(None, description="Optional idempotency key")
+
+
+class VenueSwitchRequest(BaseModel):
+    execution_venue: str = Field(..., description="TRADEXPRESS_LIVE or SHADOW_DUMMY")
+
+
 def build_tradexpress_router(
     database: Database,
     settings: Settings,
@@ -54,9 +69,10 @@ def build_tradexpress_router(
     router = APIRouter(prefix="/api/tradexpress", tags=["TradeXpress"])
 
     @router.get("/status")
-    def get_tradexpress_status():
-        """Returns passive feed connection status, tab freshness, and operator guidance."""
+    async def get_tradexpress_status():
+        """Returns passive feed connection status, tab freshness, Stage 2 CDP readiness, and operator guidance."""
         from backend.adapters.tradexpress.cdp_daemon import get_global_passive_daemon
+        from backend.adapters.tradexpress.live_executor import probe_cdp_tradexpress_session
 
         feed = get_global_passive_feed(database)
         guidance = feed.get_health_and_guidance()
@@ -68,12 +84,15 @@ def build_tradexpress_router(
         acct = feed.get_account_summary()
         daemon = get_global_passive_daemon(database, settings, broadcaster=broadcaster)
         daemon_status = daemon.get_status()
+        cdp_probe = await probe_cdp_tradexpress_session()
         telem = feed.get_telemetry()
         is_connected = bool(guidance.get("bridge_connected") or telem.get("bridge_connected") or daemon_status.get("cdp_connected"))
 
         return {
             "status": "ONLINE" if (guidance.get("is_healthy") or is_connected) else "ATTENTION_REQUIRED",
-            "cdp_connected": guidance.get("cdp_connected") or daemon_status.get("cdp_connected"),
+            "cdp_connected": guidance.get("cdp_connected") or daemon_status.get("cdp_connected") or cdp_probe.get("has_tradexpress_tab"),
+            "live_executor_ready": bool(cdp_probe.get("has_tradexpress_tab")),
+            "live_cdp_status": cdp_probe,
             "bridge_connected": is_connected,
             "bridge_source": telem.get("bridge_source", "OFFLINE"),
             "dse_status": telem.get("dse_status", "UNKNOWN"),
@@ -147,12 +166,87 @@ def build_tradexpress_router(
             [payload] if payload.get("type") else []
         )
         feed = get_global_passive_feed(database)
+        prev_holdings = len(feed.get_all_holdings())
+        prev_orders = len(feed.get_broker_order_list())
+        prev_bp = feed.get_account_summary().buying_power
         summary = feed.record_net_tap_events(events)
+        changed = (
+            len(feed.get_all_holdings()) != prev_holdings
+            or len(feed.get_broker_order_list()) != prev_orders
+            or feed.get_account_summary().buying_power != prev_bp
+        )
+        if changed and broadcaster:
+            try:
+                from backend.portfolio import build_snapshot
+                broadcaster.publish("portfolio", build_snapshot(database, settings))
+            except Exception:
+                pass
         return {
             "status": "INGESTED",
             "count": len(events),
+            "portfolio_updated": changed,
             "summary": summary,
         }
+
+    @router.post("/venue")
+    def switch_execution_venue(req: VenueSwitchRequest):
+        """Switches active execution venue between TRADEXPRESS_LIVE (Stage 2) and SHADOW_DUMMY."""
+        from backend.engine.checkpoint import CheckpointManager
+
+        venue = req.execution_venue.strip().upper()
+        if venue not in ("TRADEXPRESS_LIVE", "SHADOW_DUMMY"):
+            raise HTTPException(status_code=400, detail="execution_venue must be TRADEXPRESS_LIVE or SHADOW_DUMMY")
+        with database.write() as session:
+            state = portfolio_state(session)
+            state.execution_venue = venue
+            CheckpointManager.create_checkpoint(
+                session=session,
+                state=state,
+                action="SWITCH_VENUE",
+                actor="Operator",
+                description=f"Switched execution venue to {venue}",
+            )
+            session.flush()
+        if broadcaster:
+            try:
+                from backend.portfolio import build_snapshot
+                broadcaster.publish("portfolio", build_snapshot(database, settings))
+            except Exception:
+                pass
+        return {"ok": True, "execution_venue": venue}
+
+    @router.post("/live-order")
+    async def submit_live_order(req: LiveOrderRequest):
+        """Stage 2 (TRADEXPRESS_LIVE) 2-Step Order Preview (confirm=False) and CDP Execution (confirm=True)."""
+        from backend.adapters.tradexpress.live_executor import TradeXpressLiveExecutor
+
+        feed = get_global_passive_feed(database)
+        executor = TradeXpressLiveExecutor(database, settings, feed=feed)
+        with database.read() as session:
+            state = portfolio_state(session)
+            venue = getattr(state, "execution_venue", "SHADOW_DUMMY")
+        if venue != "TRADEXPRESS_LIVE" and req.confirm:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Cannot execute live order while venue is {venue}. Switch to TRADEXPRESS_LIVE first.",
+            )
+        res = await executor.execute_live_order(
+            symbol=req.symbol,
+            side=req.side,
+            quantity=req.quantity,
+            limit_price=decimal(req.price),
+            confirm=req.confirm,
+            actor=req.actor,
+            reason=req.reason,
+            idempotency_key=req.idempotency_key,
+        )
+        if broadcaster and res.get("status") == "SUBMITTED_LIVE":
+            try:
+                from backend.portfolio import build_snapshot
+                broadcaster.publish("portfolio", build_snapshot(database, settings))
+            except Exception:
+                pass
+        return res
 
     @router.get("/net-tap/summary")
     def get_net_tap_summary():

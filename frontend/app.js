@@ -383,7 +383,10 @@ function renderSnapshot() {
   // Chat safety note welcome line
   const chatSafetyNote = $("chat-safety-note") || document.querySelector(".chat-safety-note");
   if (chatSafetyNote) {
-    chatSafetyNote.textContent = "TradeXpress Passive Mirror · H9210 (Shadow Simulator — Real orders execute manually in TradeXpress)";
+    const isLiveStage2 = (state.snapshot?.execution_venue === "TRADEXPRESS_LIVE");
+    chatSafetyNote.textContent = isLiveStage2
+      ? "TradeXpress Stage 2 Live · H9210 (2-Step Read-Back Confirmation Required)"
+      : "TradeXpress Passive Mirror · H9210 (Preview Mode)";
   }
 
   // Decision feed empty state text

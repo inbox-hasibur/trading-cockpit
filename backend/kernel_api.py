@@ -808,6 +808,93 @@ async def post_order(
 
     # Pre-validation & execution under single-writer trading lock
     with acquire_trading_lock():
+        # Stage 2 Live Execution (TRADEXPRESS_LIVE) — validate outside db.write() so CDP clicks don't hold SQLite write lock
+        with db.read() as read_session:
+            cur_state = portfolio_state(read_session)
+            cur_venue = getattr(cur_state, "execution_venue", "SHADOW_DUMMY")
+            cur_mode = getattr(cur_state, "trading_mode", "LIVE_HOURS")
+
+        if cur_venue == "TRADEXPRESS_LIVE":
+            from backend.adapters.tradexpress.live_executor import (
+                TradeXpressLiveExecutor,
+                probe_cdp_tradexpress_session,
+            )
+            from backend.adapters.tradexpress.passive_feed import get_global_passive_feed
+
+            live_feed = get_global_passive_feed(db)
+            live_exec = TradeXpressLiveExecutor(db, settings, feed=live_feed)
+            with db.read() as read_session:
+                cur_state = portfolio_state(read_session)
+                comp = read_session.get(CompanyProfile, sym)
+                unit_price = body.price if body.price is not None and body.price > ZERO else (comp.last_price if comp else ZERO)
+                if unit_price <= ZERO:
+                    raise HTTPException(status_code=422, detail=f"Invalid or zero unit price '{unit_price}' for {sym}.")
+
+                existing_key = read_session.get(OrderIdempotencyKey, body.idempotency_key)
+                if existing_key:
+                    cached = dict(existing_key.response_payload)
+                    cached["duplicate"] = True
+                    cached["status"] = "ALREADY_EXECUTED"
+                    return cached
+
+                preflight = live_exec.validate_preflight(sym, side, body.quantity, unit_price, session=read_session)
+                if not preflight["ok"]:
+                    reason = "; ".join(preflight["errors"])
+                    raise HTTPException(status_code=422, detail=reason)
+
+            if body.dry_run or not body.operator_confirmed:
+                token = f"prev_{uuid4().hex[:12]}"
+                _ORDER_PREVIEW_TOKENS[token] = {
+                    "symbol": sym,
+                    "side": side,
+                    "quantity": body.quantity,
+                    "price": float(unit_price),
+                    "portfolio_id": "H9210",
+                    "execution_venue": "TRADEXPRESS_LIVE",
+                    "created_at": time.time(),
+                    "expires_at": time.time() + 300,
+                }
+                cdp_probe = await probe_cdp_tradexpress_session()
+                return {
+                    "dry_run": True,
+                    "status": "VALIDATED",
+                    "preview_token": token,
+                    "idempotency_key": body.idempotency_key,
+                    "portfolio_id": "H9210",
+                    "portfolio_name": "TradeXpress LIVE (H9210)",
+                    "symbol": sym,
+                    "side": side,
+                    "quantity": body.quantity,
+                    "price": float(unit_price),
+                    "commission_pct": 0.40,
+                    "estimated_fee": preflight.get("estimated_fee", 0.0),
+                    "estimated_net": preflight.get("net_value", 0.0),
+                    "trading_mode": cur_mode,
+                    "execution_venue": "TRADEXPRESS_LIVE",
+                    "cdp_ready": bool(cdp_probe.get("has_tradexpress_tab")),
+                    "cdp_reason": cdp_probe.get("reason", ""),
+                    "cap_usage": {
+                        "side": side,
+                        "summary": f"Stage 2 TRADEXPRESS_LIVE · Est Fee: ৳{preflight.get('estimated_fee', 0.0):.2f} · CDP Ready: {bool(cdp_probe.get('has_tradexpress_tab'))}",
+                    },
+                    "note": "Dry run validated for Stage 2 TradeXpress Live 2-Step Execution. Click Confirm to dispatch on itrade.lbsbd.com.",
+                }
+
+            live_res = await live_exec.execute_live_order(
+                symbol=sym,
+                side=side,
+                quantity=body.quantity,
+                limit_price=unit_price,
+                confirm=True,
+                actor="HERMES",
+                reason="Hermes Stage 2 Live Order",
+                idempotency_key=body.idempotency_key,
+            )
+            if live_res.get("status") not in ("SUBMITTED_LIVE", "FILLED", "QUEUED"):
+                raise HTTPException(status_code=422, detail=live_res.get("message") or "Live TradeXpress execution rejected.")
+            live_res["dry_run"] = False
+            return live_res
+
         with db.write() as session:
             state = portfolio_state(session)
             trading_mode = getattr(state, "trading_mode", "LIVE_HOURS")

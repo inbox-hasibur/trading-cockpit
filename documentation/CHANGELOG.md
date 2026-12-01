@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C)
+## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A)
 
 ### Added
+- **Sprint 7A: Stage 2 Live TradeXpress 2-Step Executor (`TRADEXPRESS_LIVE`), Persistent H9210 Broker Mirror & OMS Stream Decoding:**
+  - `backend/adapters/tradexpress/live_executor.py`, `launch_tradexpress_edge.bat`: Implemented `TradeXpressLiveExecutor` over local CDP (`http://127.0.0.1:9222`) with human-paced delays (`0.35–0.90s`, randomized typing cadence), Step 1 `#order-ticket-landscape-id` entry -> Step 2 `#confirmationPopup-8-1-1-1` read-back verification (`verify_confirmation_modal_text`), and safe abort on any mismatch; added `launch_tradexpress_edge.bat` launcher.
+  - `backend/adapters/tradexpress/passive_feed.py`, `backend/adapters/base.py`, `plugins/humming_bird/tools.py`: Added persistent `broker_mirror_cache.json` across restarts, passive `streaming-api` OMS `DAT` frame decoding for holdings/orders/buying power, `PortfolioHolding.to_dict()`, and `hb_portfolio` fallback/merge with mirrored `H9210` holdings and balances.
+  - `backend/routes_tradexpress.py`, `backend/kernel_api.py`, `frontend/index.html`, `frontend/tradexpress_ui.js`, `frontend/app.js`: Added `POST /api/tradexpress/live-order` & `POST /api/tradexpress/venue`, routed Hermes `/k/order` cleanly to Stage 2 `TRADEXPRESS_LIVE` when enabled, and replaced Shadow Ticket/Modal labels with Stage 2 Live confirmation UI (`?v=6d`).
+  - `tests/test_tradexpress_live_executor.py`: Verified read-back verification, Cat-Z/Strict No-Loss preflight guards, `streaming-api` OMS decoding, and `/api/tradexpress/live-order` + `/k/order` routing.
+
 - **Sprint 6C: Live Hermes Gemini Chat Fix, Intelligence % Bars, Real-Time `Order List` & `Portfolio` SSE Sync, and Real Curve Signal Display:**
   - `backend/routes_hermes.py`, `frontend/hermes_ui.js`, `frontend/styles.css`, `frontend/index.html`: Removed non-existent/deprecated Google model IDs (`gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-2.5-flash`), kept verified working Google AI Studio models (`gemini-2.5-pro`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3-flash-preview`, `gemini-3.1-flash-lite-preview`), sanitized `fallback_providers` away from invalid `openrouter` (`HTTP 401`), added live `/v1beta/models` + OpenRouter auth probing, added `intelligence` / `intel_tier` progress bars, `"Locked · API Key / Access Required"` divider, and `?v=6c` cache-busting.
   - `extension/tradexpress_mirror/content.js`, `backend/adapters/tradexpress/passive_feed.py`, `backend/portfolio.py`, `frontend/tradexpress_ui.js`, `frontend/app.js`: Upgraded Ember `Order List` & `Portfolio` scraping with header-name + `style.top` fallback mapping, increased bridge liveness timeout from `20s` to `90s` for Edge background throttling, emitted `broker_orders` and `broker_holdings` in `snapshot_from_session()`, and wired live SSE re-rendering for `#tx-orders-body` (`BROKER H9210` badge) and `#active-holdings-body`.

@@ -182,8 +182,11 @@
     const txSym = toTradeXpressSymbol(sym);
 
     // Update Header
+    const venue = state.lastSnapshot?.execution_venue || "TRADEXPRESS_LIVE";
     const hdrTitle = document.getElementById("tx-ticket-header-title");
-    if (hdrTitle) hdrTitle.textContent = `New Order - ${txSym} (DSE · SHADOW)`;
+    if (hdrTitle) hdrTitle.textContent = `New Order - ${txSym} (${venue === "TRADEXPRESS_LIVE" ? "DSE · LIVE" : "DSE · SHADOW"})`;
+    const acctChip = document.getElementById("tx-acct-chip");
+    if (acctChip) acctChip.textContent = venue === "TRADEXPRESS_LIVE" ? "H9210 (Live Stage 2)" : "H9210 (Shadow)";
 
     // Update Symbol Info Strip
     const catEl = document.getElementById("tx-ticket-cat");
@@ -221,8 +224,13 @@
     const high = (company && company.curve && company.curve.high) || ltp;
     if (lowhighEl) lowhighEl.textContent = `${Number(low).toFixed(2)} / ${Number(high).toFixed(2)}`;
 
-    // Available Saleable Qty (matured T+2 shares)
-    const matureQty = (company && (company.mature_shares ?? company.mature_qty)) || 0;
+    // Available Saleable Qty (matured T+2 shares from kernel OR live H9210 broker_holdings mirror)
+    const bhList = state.lastSnapshot?.broker_holdings || window.state?.snapshot?.broker_holdings || [];
+    const bhMatch = Array.isArray(bhList) ? bhList.find((bh) => bh.symbol === sym) : null;
+    let matureQty = (company && (company.mature_shares ?? company.mature_qty)) || 0;
+    if (!matureQty && bhMatch) {
+      matureQty = Number(bhMatch.available_dse_qty ?? bhMatch.total_qty ?? 0);
+    }
     if (availQtyEl) availQtyEl.textContent = String(matureQty);
 
     // Gain/Loss pill
@@ -349,6 +357,10 @@
   }
 
   // --- 5. 2-Step Limit Execution Lifecycle ---
+  function _isLiveStage2() {
+    return (state.lastSnapshot?.execution_venue || window.state?.snapshot?.execution_venue || "TRADEXPRESS_LIVE") === "TRADEXPRESS_LIVE";
+  }
+
   async function submitOrderPreview() {
     const sym = state.selectedSymbol;
     const side = state.selectedSide;
@@ -360,8 +372,10 @@
       return;
     }
 
+    const useLive = _isLiveStage2();
+    const endpoint = useLive ? "/api/tradexpress/live-order" : "/api/tradexpress/shadow-order";
     try {
-      const res = await fetch("/api/tradexpress/shadow-order", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -370,17 +384,18 @@
           quantity: qty,
           price: price,
           confirm: false,
-          portfolio_id: "H9210_SHADOW",
+          portfolio_id: useLive ? "H9210" : "H9210_SHADOW",
         }),
       });
 
       const data = await res.json();
       if (!res.ok || data.status === "REJECTED") {
-        const errorMsg = (data.errors && data.errors.join("; ")) || data.message || "Order rejected by preflight.";
+        const errorMsg = (data.errors && data.errors.join("; ")) || data.message || data.detail || "Order rejected by preflight.";
         showToast(`Order Rejected: ${errorMsg}`, true);
         return;
       }
 
+      data._useLive = useLive;
       state.pendingPreview = data;
       openConfirmModal(data);
     } catch (err) {
@@ -393,6 +408,7 @@
     if (!modal) return;
 
     const isBuy = data.side === "BUY";
+    const useLive = Boolean(data._useLive || data.execution_venue === "TRADEXPRESS_LIVE");
     const banner = document.getElementById("tx-confirm-banner");
     const bannerTitle = document.getElementById("tx-confirm-banner-title");
     const subtitle = document.getElementById("tx-confirm-subtitle");
@@ -405,7 +421,14 @@
       bannerTitle.textContent = `Confirm Order  ${data.tradexpress_symbol || toTradeXpressSymbol(data.symbol)}`;
     }
     if (subtitle) {
-      subtitle.textContent = `${data.symbol} | DSE | Main (SHADOW DUMMY — 0 BDT RISK)`;
+      if (useLive) {
+        const cdpReady = data.cdp && data.cdp.has_tradexpress_tab;
+        subtitle.textContent = cdpReady
+          ? `${data.symbol} | DSE | STAGE 2 LIVE · 2-STEP CDP READY`
+          : `${data.symbol} | DSE | STAGE 2 LIVE (⚠ Launch Edge CDP 9222 first)`;
+      } else {
+        subtitle.textContent = `${data.symbol} | DSE | Main (SHADOW DUMMY — 0 BDT RISK)`;
+      }
     }
 
     // Grid fields
@@ -418,7 +441,7 @@
 
     if (submitBtn) {
       submitBtn.className = `button primary ${isBuy ? "tx-btn-confirm-buy" : "tx-btn-confirm-sell"}`;
-      submitBtn.textContent = `Confirm ${data.side} Order`;
+      submitBtn.textContent = useLive ? `Confirm Live ${data.side}` : `Confirm ${data.side} Order`;
     }
 
     modal.showModal();
@@ -429,8 +452,10 @@
     if (!preview) return;
 
     const modal = document.getElementById("tx-confirm-order-modal");
+    const useLive = Boolean(preview._useLive || preview.execution_venue === "TRADEXPRESS_LIVE");
+    const endpoint = useLive ? "/api/tradexpress/live-order" : "/api/tradexpress/shadow-order";
     try {
-      const res = await fetch("/api/tradexpress/shadow-order", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -439,21 +464,21 @@
           quantity: preview.quantity,
           price: preview.limit_price,
           confirm: true,
-          portfolio_id: "H9210_SHADOW",
+          portfolio_id: useLive ? "H9210" : "H9210_SHADOW",
         }),
       });
 
       const data = await res.json();
       if (modal) modal.close();
 
-      if (!res.ok || data.status === "REJECTED") {
-        const errorMsg = (data.errors && data.errors.join("; ")) || data.message || "Execution failed.";
+      if (!res.ok || data.status === "REJECTED" || data.status === "REJECTED_READBACK_MISMATCH") {
+        const errorMsg = (data.errors && data.errors.join("; ")) || data.message || data.detail || "Execution failed.";
         showToast(`Execution Failed: ${errorMsg}`, true);
         return;
       }
 
       const txSym = preview.tradexpress_symbol || toTradeXpressSymbol(preview.symbol);
-      const toastText = `${preview.side} ${txSym} : ${preview.quantity} @ ${Number(preview.limit_price).toFixed(2)} : ${data.status}`;
+      const toastText = `${preview.side} ${txSym} : ${preview.quantity} @ ${Number(preview.limit_price).toFixed(2)} : ${data.toast || data.status}`;
       showToast(toastText, false);
 
       // Refresh monitor panels and snapshot
@@ -488,7 +513,7 @@
     if (!tbody) return;
 
     if (!orders.length) {
-      tbody.innerHTML = `<tr><td colspan="11" class="loading-cell">No shadow orders placed yet.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="11" class="loading-cell">No broker or queued orders yet.</td></tr>`;
       return;
     }
 
@@ -770,6 +795,14 @@
     state.lastSnapshot = snapshot;
 
     // Buying Power in Topbar & Ticket
+    const venue = snapshot.execution_venue || "TRADEXPRESS_LIVE";
+    const hdrTitle = document.getElementById("tx-ticket-header-title");
+    if (hdrTitle && state.selectedSymbol) {
+      hdrTitle.textContent = `New Order - ${toTradeXpressSymbol(state.selectedSymbol)} (${venue === "TRADEXPRESS_LIVE" ? "DSE · LIVE" : "DSE · SHADOW"})`;
+    }
+    const acctChip = document.getElementById("tx-acct-chip");
+    if (acctChip) acctChip.textContent = venue === "TRADEXPRESS_LIVE" ? "H9210 (Live Stage 2)" : "H9210 (Shadow)";
+
     const bp = snapshot.buying_power_bdt !== undefined ? snapshot.buying_power_bdt : ((snapshot.metrics && snapshot.metrics.available_cash) || 0);
     setText("tx-hdr-buying-power", formatMoney(bp));
     setText("tx-ticket-bp", formatMoney(bp));

@@ -110,11 +110,42 @@ def hb_portfolio(args: dict[str, Any] | None = None, **kwargs) -> str:
                     "unrealized_pnl": c.get("unrealized_pnl"),
                     "net_return_pct": c.get("net_return_pct"),
                     "quarantined": c.get("quarantined", False),
+                    "source": "KERNEL_LEDGER",
+                })
+
+        broker_holdings = data.get("broker_holdings") or []
+        if not holdings and broker_holdings:
+            for bh in broker_holdings:
+                qty = int(bh.get("total_qty") or bh.get("quantity") or 0)
+                if qty <= 0:
+                    continue
+                avai = int(bh.get("available_dse_qty") or 0)
+                pend = int(bh.get("pending_holding_qty") or max(0, qty - avai))
+                avg_c = float(bh.get("avg_cost") or 0)
+                mkt_p = float(bh.get("market_price") or 0)
+                cost_basis = round(avg_c * qty, 2)
+                mkt_val = round(mkt_p * qty, 2)
+                holdings.append({
+                    "symbol": bh.get("symbol"),
+                    "holding_qty": qty,
+                    "mature_qty": avai,
+                    "locked_qty": pend,
+                    "avg_cost": avg_c,
+                    "market_price": mkt_p,
+                    "cost_basis": cost_basis,
+                    "market_value": mkt_val,
+                    "unrealized_pnl": round(mkt_val - cost_basis, 2),
+                    "source": "BROKER_H9210_MIRROR",
                 })
 
         summary = {
+            "execution_venue": data.get("execution_venue"),
             "metrics": data.get("metrics"),
+            "broker_account": data.get("broker_mirror_account") or {},
+            "buying_power_bdt": data.get("buying_power_bdt"),
             "holdings": holdings,
+            "broker_holdings": broker_holdings,
+            "broker_orders": data.get("broker_orders") or [],
             "canary_theses": data.get("canary_theses", []),
             "market_clock": data.get("market_clock"),
             "trade_count": data.get("trade_count"),

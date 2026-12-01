@@ -1,6 +1,6 @@
 # 🗺️ Humming Bird Trading Cockpit V1 — Frontend Architecture & Contract Map
 
-> **Auto-Generated on:** `2026-11-26 09:27:54 UTC` via `scripts/generate_frontend_map.py`  
+> **Auto-Generated on:** `2026-12-01 07:42:36 UTC` via `scripts/generate_frontend_map.py`  
 > **Zero-Regression Mandate:** 0 `MISSING_LIGHT_OVERRIDE` CSS issues, 0 Field Contract mismatches.
 
 ---
@@ -144,6 +144,7 @@ Verification of data contracts between `backend/portfolio.py` and frontend JS (`
 | Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `companies` | Yes | ✅ CONTRACT_VERIFIED |
 | Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `decisions` | Yes | ✅ CONTRACT_VERIFIED |
 | Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `dse_index` | Yes | ✅ CONTRACT_VERIFIED |
+| Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `execution_venue` | Yes | ✅ CONTRACT_VERIFIED |
 | Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `last_market_sync` | Yes | ✅ CONTRACT_VERIFIED |
 | Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `market_map` | Yes | ✅ CONTRACT_VERIFIED |
 | Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `metrics` | Yes | ✅ CONTRACT_VERIFIED |
@@ -182,7 +183,7 @@ Mapping of client functions to active DOM elements and localhost API endpoints:
 | `frontend/app.js` | `mutate` | `#portfolio-header-badge`, `#portfolio-header-badge-dot`, `#portfolio-header-badge-text` | — |
 | `frontend/app.js` | `isLiveSource` | `#chat-safety-note`, `#footer-mode-tag`, `#portfolio-header-badge`, `#portfolio-header-badge-dot`, `#portfolio-header-badge-text` | — |
 | `frontend/app.js` | `renderPortfolioHeaderBadge` | `#chat-safety-note`, `#footer-mode-tag`, `#portfolio-header-badge`, `#portfolio-header-badge-dot`, `#portfolio-header-badge-text` | — |
-| `frontend/app.js` | `renderSnapshot` | `#active-holdings-body`, `#chat-safety-note`, `#equity-sparkline`, `#footer-mode-tag`, `#metric-total-gain` | — |
+| `frontend/app.js` | `renderSnapshot` | `#chat-safety-note`, `#equity-sparkline`, `#footer-mode-tag`, `#metric-total-gain` | — |
 | `frontend/app.js` | `renderEquitySparkline` | `#active-holdings-body`, `#active-holdings-foot`, `#equity-sparkline`, `#holdings-unrealized-gain` | — |
 | `frontend/app.js` | `renderActiveHoldings` | `#active-holdings-body`, `#active-holdings-foot`, `#holdings-unrealized-gain` | — |
 | `frontend/app.js` | `renderBuckets` | `#bucket-stack`, `#cat-all-count`, `#cat-dse-count`, `#cat-gsc-count`, `#cat-l1-count`, `#cat-l2-count` | — |
