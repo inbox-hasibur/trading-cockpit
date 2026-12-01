@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B)
+## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B, 8C)
 
 ### Added
+- **Sprint 8C: Figma Topbar Logo & Telemetry, Market Watch 2-Bar Toolbar, `Curve` Before `Last Traded` & Spreadsheet Resizable/Reorderable Columns:**
+  - `frontend/index.html`, `frontend/theme_light_hermes.css`: Updated `#tx-top-header` left brand to `#101b24` square SVG Humming Bird logo + borderless `HUMMING BIRD V1` + white `▾ H9210` account selector pill + flat borderless mint telemetry (`BUYING POWER`, `GAIN / LOSS`, `DSEX`), and styled `#tx-nav-trade.active` as rounded white pill.
+  - `frontend/index.html`, `frontend/app.js`, `frontend/theme_light_hermes.css`: Matched Market Watch Bar 1 color-coded category pills (`My Favorites`, `GSC`, `L1`, `L2`, `All DSE`) and Bar 2 Figma filter toolbar (`Filter`, `Main`, `All`/Mutual Funds/Equity/Corp Bonds/DEBENTURE/Indices/Gov Bond, `All Sectors`, `Public Board`, `Hide Z/SPOT`, `Held Only`, `Today Traded`, `Sync 30d Curves`, `More Columns`), moved `Curve` right before `Last Traded`, and styled blue `Last Traded`/`Last Qty`, `Cash Map%` inline progress bar, and rose/mint `%Bid`/`Bid Qty`/`%Offer`/`Offer Qty` cells.
+  - `frontend/tradexpress_ui.js`, `frontend/app.js`, `tests/test_v1_layout_playwright.py`: Added persistent (`hb_grid_v2_*`) drag-to-resize `.tx-col-resizer` handles, HTML5 drag-and-drop column reordering, and `#tx-mw-columns-menu` toggle/reset across Market Watch, Portfolio, and Order List tables; verified `0 missing light overrides, 0 field mismatches`, `13 passed` DOM/map audit, and `297 passed, 1 skipped` full suite.
+
 - **Sprint 8B: DSE Market Banner Strip, Resizable & Minimizable Bottom Dock, and Crisp Opaque/Rounded UI Polish:**
   - `extension/tradexpress_mirror/content.js`, `frontend/index.html`, `frontend/tradexpress_ui.js`: Upgraded passive top-band DSE DOM extraction (`Volume`, `Turnover`, `Trades`, `Symbols Traded`, `Cash Map%`, `Net Cash%`, `advancers`/`decliners`/`unchanged`) and turned `#tx-dse-breadth-strip` into an always-visible DirectFN DSE Market Summary Band with DSEX index card + live SVG sparkline, interactive ticker tape, market breadth bar, and Cash Map% / Net Cash% micro cards.
   - `frontend/index.html`, `frontend/tradexpress_ui.js`, `frontend/theme_light_hermes.css`: Added vertical (`#tx-vertical-splitter`) and horizontal (`#tx-horizontal-splitter`) drag splitters with `localStorage` persistence, Dock `Minimize`/`Expand`/`+ Buy/Sell`/`+ Monitor` restore controls, and per-pane minimize/maximize buttons on `#tx-order-ticket` and `#tx-monitor-panel`.

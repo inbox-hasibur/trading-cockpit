@@ -563,6 +563,7 @@
     tbody.querySelectorAll(".tx-cancel-order-btn").forEach((btn) => {
       btn.addEventListener("click", () => cancelOrder(btn.dataset.ref));
     });
+    syncTableSpreadsheet("tx-orders-table", "orders");
   }
 
   async function cancelOrder(orderRef) {
@@ -1319,9 +1320,360 @@
     applyDockLayout();
   }
 
-  // --- 11. Initialization & Event Binding ---
+  // --- 11. Spreadsheet Resizable & Reorderable Columns + Figma Toolbar ---
+  const GRID_STORAGE_PREFIX = "hb_grid_v2_";
+  const WATCHLIST_COLUMNS = [
+    { key: "symbol", label: "Symbol", sticky: true, className: "tx-sticky-col", width: 148 },
+    { key: "curve", label: "Curve", width: 92 },
+    { key: "ltp", label: "Last Traded", className: "align-right", width: 78 },
+    { key: "last_qty", label: "Last Qty", className: "align-right", width: 68 },
+    { key: "pct_open", label: "%Open", className: "align-right", width: 62 },
+    { key: "vwap", label: "VWAP", className: "align-right", width: 64 },
+    { key: "chg", label: "Chg", className: "align-right", width: 58 },
+    { key: "pct_chg", label: "% Chg", className: "align-right", width: 62 },
+    { key: "turnover", label: "Turnover", className: "align-right", width: 88 },
+    { key: "trades", label: "Trades", className: "align-right", width: 60 },
+    { key: "cash_map", label: "Cash Map", className: "align-right", width: 78 },
+    { key: "tbq", label: "TBQ", className: "align-right", width: 66 },
+    { key: "bid_pct", label: "%Bid", className: "align-right tx-col-bid-pct", width: 66 },
+    { key: "bid_qty", label: "Bid Qty", className: "align-right tx-col-bid-qty", width: 68 },
+    { key: "taq", label: "TAQ", className: "align-right", width: 66 },
+    { key: "offer_pct", label: "%Offer", className: "align-right tx-col-offer-pct", width: 66 },
+    { key: "offer_qty", label: "Offer Qty", className: "align-right tx-col-offer-qty", width: 72 },
+    { key: "lt_time", label: "L.T. Time", className: "align-right", width: 74 },
+    { key: "high_52w", label: "52wk High", className: "align-right", width: 72 },
+    { key: "low_52w", label: "52wk Low", className: "align-right", width: 72 },
+    { key: "high", label: "High", className: "align-right", width: 60 },
+    { key: "low", label: "Low", className: "align-right", width: 60 },
+    { key: "settlement", label: "Settlement Type", className: "align-center", width: 98 },
+    { key: "category", label: "Symbol Category", className: "align-center", width: 98 },
+    { key: "signal", label: "Cat / Signal", id: "col-curve-signal", className: "align-center", width: 108 },
+    { key: "day", label: "Day", className: "align-center", width: 54 },
+    { key: "matured_qty", label: "Matured / Qty", id: "col-held-mature", className: "align-right", width: 88 },
+    { key: "bought_avg", label: "Bought Avg", className: "align-right", width: 76 },
+    { key: "net_profit", label: "Net Profit", id: "col-buy-cap", className: "align-right", width: 106 },
+  ];
+
+  const toolbarState = {
+    instrumentType: "ALL",
+  };
+
+  function readGridPrefs(gridId) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(GRID_STORAGE_PREFIX + gridId) || "null");
+      if (parsed && typeof parsed === "object") {
+        return {
+          order: Array.isArray(parsed.order) ? parsed.order : [],
+          hidden: Array.isArray(parsed.hidden) ? parsed.hidden : [],
+          widths: parsed.widths && typeof parsed.widths === "object" ? parsed.widths : {},
+        };
+      }
+    } catch (_err) {
+      // ignore storage errors
+    }
+    return { order: [], hidden: [], widths: {} };
+  }
+
+  function saveGridPrefs(gridId, prefs) {
+    try {
+      localStorage.setItem(GRID_STORAGE_PREFIX + gridId, JSON.stringify(prefs));
+    } catch (_err) {
+      // ignore storage errors
+    }
+  }
+
+  function getWatchlistColumns() {
+    const prefs = readGridPrefs("watchlist");
+    const byKey = Object.fromEntries(WATCHLIST_COLUMNS.map((colDef) => [colDef.key, colDef]));
+    const hiddenSet = new Set(prefs.hidden);
+    const orderedKeys = [];
+    prefs.order.forEach((k) => {
+      if (byKey[k] && !orderedKeys.includes(k)) orderedKeys.push(k);
+    });
+    WATCHLIST_COLUMNS.forEach((colDef) => {
+      if (!orderedKeys.includes(colDef.key)) orderedKeys.push(colDef.key);
+    });
+    return orderedKeys
+      .filter((k) => !hiddenSet.has(k))
+      .map((k) => ({ ...byKey[k], savedWidth: prefs.widths[k] || byKey[k].width }));
+  }
+
+  function reorderKeysInPrefs(gridId, defaultKeys, fromKey, toKey, placeAfter) {
+    const prefs = readGridPrefs(gridId);
+    const list = [];
+    prefs.order.forEach((k) => {
+      if (defaultKeys.includes(k) && !list.includes(k)) list.push(k);
+    });
+    defaultKeys.forEach((k) => {
+      if (!list.includes(k)) list.push(k);
+    });
+    const fromIdx = list.indexOf(fromKey);
+    if (fromIdx === -1 || fromKey === toKey) return;
+    list.splice(fromIdx, 1);
+    let toIdx = list.indexOf(toKey);
+    if (toIdx === -1) {
+      list.push(fromKey);
+    } else {
+      if (placeAfter) toIdx += 1;
+      list.splice(toIdx, 0, fromKey);
+    }
+    prefs.order = list;
+    saveGridPrefs(gridId, prefs);
+  }
+
+  function attachSpreadsheetHandlers(table, gridId, onReorderCallback) {
+    if (!table || !table.tHead || !table.tHead.rows.length) return;
+    const headerRow = table.tHead.rows[0];
+    const ths = Array.from(headerRow.children);
+    const allKeys = ths.map((th, idx) => th.dataset.colKey || `col_${idx}`);
+    const prefs = readGridPrefs(gridId);
+
+    // Sync cell widths from saved or default widths
+    ths.forEach((th, colIdx) => {
+      const key = th.dataset.colKey || `col_${colIdx}`;
+      const w = prefs.widths[key];
+      if (w) {
+        th.style.width = `${w}px`;
+        th.style.minWidth = `${w}px`;
+      }
+      th.draggable = true;
+      th.classList.add("tx-col-draggable");
+
+      if (!th.querySelector(".tx-col-resizer")) {
+        const resizer = document.createElement("span");
+        resizer.className = "tx-col-resizer";
+        resizer.title = "Drag to resize column (double-click to reset)";
+        resizer.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          th.draggable = false;
+          const startX = e.clientX;
+          const startW = th.getBoundingClientRect().width;
+          resizer.classList.add("is-resizing");
+          document.body.style.cursor = "col-resize";
+
+          const onMove = (mv) => {
+            const nextW = Math.max(46, Math.min(420, Math.round(startW + (mv.clientX - startX))));
+            th.style.width = `${nextW}px`;
+            th.style.minWidth = `${nextW}px`;
+            const cur = readGridPrefs(gridId);
+            cur.widths[key] = nextW;
+            saveGridPrefs(gridId, cur);
+          };
+          const onUp = () => {
+            resizer.classList.remove("is-resizing");
+            document.body.style.cursor = "";
+            th.draggable = true;
+            window.removeEventListener("mousemove", onMove);
+            window.removeEventListener("mouseup", onUp);
+          };
+          window.addEventListener("mousemove", onMove);
+          window.addEventListener("mouseup", onUp);
+        });
+        resizer.addEventListener("dblclick", (e) => {
+          e.stopPropagation();
+          const cur = readGridPrefs(gridId);
+          delete cur.widths[key];
+          saveGridPrefs(gridId, cur);
+          th.style.width = "";
+          th.style.minWidth = "";
+        });
+        th.appendChild(resizer);
+      }
+
+      if (!th.dataset.colDragBound) {
+        th.dataset.colDragBound = "1";
+        th.addEventListener("dragstart", (e) => {
+          if (e.target && e.target.closest && e.target.closest(".tx-col-resizer")) {
+            e.preventDefault();
+            return;
+          }
+          table.dataset.draggingColKey = key;
+          th.classList.add("is-col-dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", key);
+          }
+        });
+        th.addEventListener("dragover", (e) => {
+          const src = table.dataset.draggingColKey;
+          if (!src || src === key) return;
+          e.preventDefault();
+          const rect = th.getBoundingClientRect();
+          const after = (e.clientX - rect.left) > rect.width / 2;
+          th.classList.toggle("tx-col-drop-after", after);
+          th.classList.toggle("tx-col-drop-before", !after);
+        });
+        th.addEventListener("dragleave", () => {
+          th.classList.remove("tx-col-drop-after", "tx-col-drop-before");
+        });
+        th.addEventListener("drop", (e) => {
+          e.preventDefault();
+          const src = table.dataset.draggingColKey;
+          const after = th.classList.contains("tx-col-drop-after");
+          th.classList.remove("tx-col-drop-after", "tx-col-drop-before");
+          if (!src || src === key) return;
+          const schemaKeys = gridId === "watchlist" ? WATCHLIST_COLUMNS.map((colDef) => colDef.key) : allKeys;
+          reorderKeysInPrefs(gridId, schemaKeys, src, key, after);
+          if (typeof onReorderCallback === "function") onReorderCallback();
+        });
+        th.addEventListener("dragend", () => {
+          delete table.dataset.draggingColKey;
+          headerRow.querySelectorAll("th").forEach((h) => {
+            h.classList.remove("is-col-dragging", "tx-col-drop-after", "tx-col-drop-before");
+          });
+        });
+      }
+    });
+  }
+
+  function bindWatchlistHeaderSpreadsheet() {
+    const table = document.getElementById("watchlist");
+    if (!table) return;
+    attachSpreadsheetHandlers(table, "watchlist", () => {
+      if (typeof window.renderWatchlist === "function") window.renderWatchlist();
+    });
+  }
+
+  function syncTableSpreadsheet(tableId, gridId) {
+    const table = document.getElementById(tableId);
+    if (!table || !table.tHead || !table.tHead.rows.length) return;
+    const headerRow = table.tHead.rows[0];
+    const ths = Array.from(headerRow.children);
+    const prefs = readGridPrefs(gridId);
+    if (prefs.order.length > 0) {
+      const currentMap = new Map();
+      ths.forEach((th, idx) => currentMap.set(th.dataset.colKey || `col_${idx}`, idx));
+      const targetKeys = [];
+      prefs.order.forEach((k) => {
+        if (currentMap.has(k) && !targetKeys.includes(k)) targetKeys.push(k);
+      });
+      ths.forEach((th, idx) => {
+        const k = th.dataset.colKey || `col_${idx}`;
+        if (!targetKeys.includes(k)) targetKeys.push(k);
+      });
+      const currentOrder = ths.map((th, idx) => th.dataset.colKey || `col_${idx}`);
+      if (JSON.stringify(currentOrder) !== JSON.stringify(targetKeys)) {
+        const perm = targetKeys.map((k) => currentMap.get(k));
+        const reorderRowCells = (row) => {
+          const cells = Array.from(row.children);
+          if (cells.length !== perm.length) return;
+          const reordered = perm.map((oldIdx) => cells[oldIdx]);
+          row.replaceChildren(...reordered);
+        };
+        reorderRowCells(headerRow);
+        Array.from(table.tBodies).forEach((tb) => {
+          Array.from(tb.rows).forEach(reorderRowCells);
+        });
+        if (table.tFoot) {
+          Array.from(table.tFoot.rows).forEach(reorderRowCells);
+        }
+      }
+    }
+    attachSpreadsheetHandlers(table, gridId, () => syncTableSpreadsheet(tableId, gridId));
+  }
+
+  function renderColumnsMenu() {
+    const menu = document.getElementById("tx-mw-columns-menu");
+    if (!menu) return;
+    const prefs = readGridPrefs("watchlist");
+    const hiddenSet = new Set(prefs.hidden);
+    menu.textContent = "";
+
+    const titleRow = document.createElement("div");
+    titleRow.className = "tx-cols-menu-head";
+    titleRow.innerHTML = "<strong>Market Watch Columns</strong>";
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "tx-cols-reset-btn";
+    resetBtn.textContent = "Reset Default";
+    resetBtn.addEventListener("click", () => {
+      saveGridPrefs("watchlist", { order: [], hidden: [], widths: {} });
+      renderColumnsMenu();
+      if (typeof window.renderWatchlist === "function") window.renderWatchlist();
+    });
+    titleRow.appendChild(resetBtn);
+    menu.appendChild(titleRow);
+
+    const list = document.createElement("div");
+    list.className = "tx-cols-menu-list";
+    WATCHLIST_COLUMNS.forEach((col) => {
+      const lbl = document.createElement("label");
+      lbl.className = "tx-cols-menu-item";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !hiddenSet.has(col.key);
+      if (col.key === "symbol") cb.disabled = true;
+      cb.addEventListener("change", () => {
+        const next = readGridPrefs("watchlist");
+        const set = new Set(next.hidden);
+        if (cb.checked) set.delete(col.key);
+        else set.add(col.key);
+        next.hidden = Array.from(set);
+        saveGridPrefs("watchlist", next);
+        if (typeof window.renderWatchlist === "function") window.renderWatchlist();
+      });
+      const txt = document.createElement("span");
+      txt.textContent = col.label;
+      lbl.append(cb, txt);
+      list.appendChild(lbl);
+    });
+    menu.appendChild(list);
+  }
+
+  function initWatchlistToolbar() {
+    document.querySelectorAll("#tx-mw-inst-pills .tx-mw-inst-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#tx-mw-inst-pills .tx-mw-inst-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        toolbarState.instrumentType = btn.dataset.inst || "ALL";
+        if (typeof window.renderWatchlist === "function") window.renderWatchlist();
+      });
+    });
+
+    ["tx-mw-board-select", "tx-mw-sector-select", "tx-mw-settlement-select", "filter-today-traded"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("change", () => {
+          if (typeof window.renderWatchlist === "function") window.renderWatchlist();
+        });
+      }
+    });
+
+    const moreBtn = document.getElementById("tx-mw-more-cols-btn");
+    const menu = document.getElementById("tx-mw-columns-menu");
+    if (moreBtn && menu) {
+      moreBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (menu.hidden) {
+          renderColumnsMenu();
+          menu.hidden = false;
+        } else {
+          menu.hidden = true;
+        }
+      });
+      document.addEventListener("click", (e) => {
+        if (!menu.hidden && !menu.contains(e.target) && e.target !== moreBtn) {
+          menu.hidden = true;
+        }
+      });
+    }
+  }
+
+  function getWatchlistToolbarState() {
+    return {
+      instrumentType: toolbarState.instrumentType,
+      board: document.getElementById("tx-mw-board-select")?.value || "MAIN",
+      sector: document.getElementById("tx-mw-sector-select")?.value || "ALL",
+      settlement: document.getElementById("tx-mw-settlement-select")?.value || "ALL",
+      todayTradedOnly: Boolean(document.getElementById("filter-today-traded")?.checked),
+    };
+  }
+
+  // --- 12. Initialization & Event Binding ---
   function init() {
     initDockResizersAndMinimize();
+    initWatchlistToolbar();
 
     // Nav Tabs
     document.querySelectorAll(".tx-nav-tab").forEach((tab) => {
@@ -1645,6 +1997,10 @@
     loadFeedStatus,
     updateFromSnapshot,
     toTradeXpressSymbol,
+    getWatchlistColumns,
+    bindWatchlistHeaderSpreadsheet,
+    syncTableSpreadsheet,
+    getWatchlistToolbarState,
   };
 
   if (document.readyState === "loading") {

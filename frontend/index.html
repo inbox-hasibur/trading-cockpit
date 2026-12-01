@@ -7,12 +7,12 @@
   <meta name="description" content="Humming Bird: TradeXpress 2.0 Terminal & real-time market telemetry cockpit for DSE workflows.">
   <title>Humming Bird · TradeXpress Cockpit V1</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/assets/styles.css?v=8b">
-  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8b">
-  <script src="/assets/charts.js?v=8b" defer></script>
-  <script src="/assets/hermes_ui.js?v=8b" defer></script>
-  <script src="/assets/app.js?v=8b" defer></script>
-  <script src="/assets/tradexpress_ui.js?v=8b" defer></script>
+  <link rel="stylesheet" href="/assets/styles.css?v=8c">
+  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8c">
+  <script src="/assets/charts.js?v=8c" defer></script>
+  <script src="/assets/hermes_ui.js?v=8c" defer></script>
+  <script src="/assets/app.js?v=8c" defer></script>
+  <script src="/assets/tradexpress_ui.js?v=8c" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to trade terminal</a>
@@ -40,14 +40,18 @@
       <header class="topbar tx-topbar tx-top-header" id="tx-top-header">
         <div class="tx-topbar-brand">
           <div class="tx-brand-pill">
-            <span class="tx-brand-logo">🐦</span>
+            <span class="tx-brand-logo-box" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="22" height="22"><rect width="40" height="40" rx="9" fill="#101b24"/><path d="m7 28 11-10L9 6l17 10 10-2-8 7-4 13-4-10-13 4Z" fill="#5de4c7"/></svg>
+            </span>
             <span class="tx-brand-title">HUMMING BIRD V1</span>
-            <span class="tx-brand-sep">·</span>
-            <span class="tx-tele-val tx-acc-badge" id="tx-hdr-client-ac">H9210</span>
+            <span class="tx-acct-dropdown-pill" title="Active Cash Account">
+              <span class="tx-acct-caret" aria-hidden="true">&#9662;</span>
+              <span class="tx-acc-badge" id="tx-hdr-client-ac">H9210</span>
+            </span>
           </div>
           <div class="tx-tele-item">
             <span class="tx-tele-label">BUYING POWER</span>
-            <span class="tx-tele-val tabular-nums" id="tx-hdr-buying-power">৳0.00</span>
+            <span class="tx-tele-val tabular-nums positive" id="tx-hdr-buying-power">৳0.00</span>
           </div>
           <div class="tx-tele-item">
             <span class="tx-tele-label">GAIN / LOSS</span>
@@ -55,7 +59,7 @@
           </div>
           <div class="tx-tele-item" id="tx-hdr-dsex-item" style="display:none;">
             <span class="tx-tele-label">DSEX</span>
-            <span class="tx-tele-val tabular-nums" id="tx-hdr-dsex-val">5,200.00</span>
+            <span class="tx-tele-val tabular-nums positive" id="tx-hdr-dsex-val">5,200.00</span>
           </div>
         </div>
 
@@ -257,7 +261,7 @@
         <section class="tx-pane tx-pane-top" id="tx-market-watch">
           <div class="tx-mw-header">
             <div class="tx-mw-header-left">
-              <span class="tx-mw-title">Market Watch</span>
+              <span class="tx-mw-title">MARKET WATCH</span>
               <div class="category-tabs" id="category-tabs" role="group" aria-label="Watchlist Category Filters">
                 <button class="active" data-cat="ALL" type="button">My Favorites (<span id="cat-all-count">11</span>)</button>
                 <button data-cat="GSC" type="button" title="Big Giant Stable Companies">GSC (<span id="cat-gsc-count">9</span>)</button>
@@ -273,43 +277,88 @@
           <div class="tx-mw-toolbar">
             <div class="tx-mw-filters">
               <label class="tx-search-wrap">
-                <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m12 12 5 5"/></svg>
-                <input type="search" id="company-search" placeholder="Filter symbol..." aria-label="Filter symbol">
+                <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m12 12 5 5"/></svg>
+                <input type="search" id="company-search" placeholder="Filter" aria-label="Filter symbol">
               </label>
+              <select class="tx-mw-select" id="tx-mw-board-select" aria-label="Market Board">
+                <option value="MAIN">Main</option>
+                <option value="SME">SME</option>
+                <option value="ATB">ATB</option>
+              </select>
+              <div class="tx-mw-inst-pills" id="tx-mw-inst-pills" role="group" aria-label="Instrument Type">
+                <button type="button" class="tx-mw-inst-btn active" data-inst="ALL">All</button>
+                <button type="button" class="tx-mw-inst-btn" data-inst="MUTUAL_FUND">Mutual Funds</button>
+                <button type="button" class="tx-mw-inst-btn" data-inst="EQUITY">Equity</button>
+                <button type="button" class="tx-mw-inst-btn" data-inst="BOND">Corp Bonds</button>
+                <button type="button" class="tx-mw-inst-btn" data-inst="DEBENTURE">DEBENTURE</button>
+                <button type="button" class="tx-mw-inst-btn" data-inst="INDICES">Indices</button>
+                <button type="button" class="tx-mw-inst-btn" data-inst="GOV_BOND">Gov Bond</button>
+              </div>
+              <select class="tx-mw-select" id="tx-mw-sector-select" aria-label="Filter by Sector">
+                <option value="ALL">All Sectors</option>
+              </select>
+              <select class="tx-mw-select" id="tx-mw-settlement-select" aria-label="Settlement Board">
+                <option value="ALL" selected>Public Board</option>
+                <option value="PUBLIC">PUBLIC Only</option>
+                <option value="SPOT">SPOT Only</option>
+              </select>
               <label class="tx-check-filter" title="Hide Z-Category and SPOT Settlement stocks">
                 <input type="checkbox" id="filter-hide-z-spot"> Hide Z/SPOT
               </label>
               <label class="tx-check-filter" title="Show only stocks currently held in portfolio">
                 <input type="checkbox" id="filter-held-only"> Held Only
               </label>
+            </div>
+            <div class="tx-mw-toolbar-right">
+              <label class="tx-check-filter" title="Show only symbols with positive turnover/volume today">
+                <input type="checkbox" id="filter-today-traded"> Today Traded
+              </label>
               <button type="button" class="button tiny secondary tx-sync-history-btn" id="tx-sync-history-btn" title="Fetch real 30-day DSE daily candles for Watchlist symbols">📈 Sync 30d Curves</button>
+              <div class="tx-more-cols-wrap">
+                <button type="button" class="tx-more-cols-btn" id="tx-mw-more-cols-btn" title="Show, hide, or reset spreadsheet columns">More Columns &#9662;</button>
+                <div class="tx-mw-cols-menu" id="tx-mw-columns-menu" hidden></div>
+              </div>
             </div>
           </div>
 
-          <!-- High-Density Custom TradeXpress Market Watch Table -->
+          <!-- High-Density Spreadsheet TradeXpress Market Watch Table (Curve before Last Traded) -->
           <div class="table-scroll tx-table-scroll">
             <table class="tx-table tx-mw-table" id="watchlist">
               <thead id="watchlist-thead">
                 <tr>
-                  <th scope="col" class="tx-sticky-col">Symbol</th>
-                  <th scope="col">Curve (7–15d)</th>
-                  <th scope="col" class="align-right">LTP ৳</th>
-                  <th scope="col" class="align-right">% Chg</th>
-                  <th scope="col" class="align-right">VWAP ৳</th>
-                  <th scope="col" class="align-right">Turnover</th>
-                  <th scope="col" class="align-right" title="Total Bid Qty / Total Ask Qty">TBQ / TAQ</th>
-                  <th scope="col" class="align-right tx-col-bid">Bid / Qty</th>
-                  <th scope="col" class="align-right tx-col-offer">Offer / Qty</th>
-                  <th scope="col" class="align-right">52W L–H</th>
-                  <th scope="col" class="align-center" id="col-curve-signal">Cat / Signal</th>
-                  <th scope="col" class="align-center">Day</th>
-                  <th scope="col" class="align-right" id="col-held-mature">Matured / Qty</th>
-                  <th scope="col" class="align-right">Bought Avg</th>
-                  <th scope="col" class="align-right" id="col-buy-cap">Net Profit</th>
+                  <th scope="col" data-col-key="symbol" class="tx-sticky-col">Symbol</th>
+                  <th scope="col" data-col-key="curve">Curve</th>
+                  <th scope="col" data-col-key="ltp" class="align-right">Last Traded</th>
+                  <th scope="col" data-col-key="last_qty" class="align-right">Last Qty</th>
+                  <th scope="col" data-col-key="pct_open" class="align-right">%Open</th>
+                  <th scope="col" data-col-key="vwap" class="align-right">VWAP</th>
+                  <th scope="col" data-col-key="chg" class="align-right">Chg</th>
+                  <th scope="col" data-col-key="pct_chg" class="align-right">% Chg</th>
+                  <th scope="col" data-col-key="turnover" class="align-right">Turnover</th>
+                  <th scope="col" data-col-key="trades" class="align-right">Trades</th>
+                  <th scope="col" data-col-key="cash_map" class="align-right">Cash Map</th>
+                  <th scope="col" data-col-key="tbq" class="align-right">TBQ</th>
+                  <th scope="col" data-col-key="bid_pct" class="align-right tx-col-bid-pct">%Bid</th>
+                  <th scope="col" data-col-key="bid_qty" class="align-right tx-col-bid-qty">Bid Qty</th>
+                  <th scope="col" data-col-key="taq" class="align-right">TAQ</th>
+                  <th scope="col" data-col-key="offer_pct" class="align-right tx-col-offer-pct">%Offer</th>
+                  <th scope="col" data-col-key="offer_qty" class="align-right tx-col-offer-qty">Offer Qty</th>
+                  <th scope="col" data-col-key="lt_time" class="align-right">L.T. Time</th>
+                  <th scope="col" data-col-key="high_52w" class="align-right">52wk High</th>
+                  <th scope="col" data-col-key="low_52w" class="align-right">52wk Low</th>
+                  <th scope="col" data-col-key="high" class="align-right">High</th>
+                  <th scope="col" data-col-key="low" class="align-right">Low</th>
+                  <th scope="col" data-col-key="settlement" class="align-center">Settlement Type</th>
+                  <th scope="col" data-col-key="category" class="align-center">Symbol Category</th>
+                  <th scope="col" data-col-key="signal" class="align-center" id="col-curve-signal">Cat / Signal</th>
+                  <th scope="col" data-col-key="day" class="align-center">Day</th>
+                  <th scope="col" data-col-key="matured_qty" class="align-right" id="col-held-mature">Matured / Qty</th>
+                  <th scope="col" data-col-key="bought_avg" class="align-right">Bought Avg</th>
+                  <th scope="col" data-col-key="net_profit" class="align-right" id="col-buy-cap">Net Profit</th>
                 </tr>
               </thead>
               <tbody id="watchlist-body">
-                <tr><td colspan="15" class="loading-cell">Loading TradeXpress market watch…</td></tr>
+                <tr><td colspan="29" class="loading-cell">Loading TradeXpress market watch…</td></tr>
               </tbody>
             </table>
           </div>
@@ -479,17 +528,17 @@
                   <table class="tx-table" id="tx-orders-table">
                     <thead>
                       <tr>
-                        <th>Symbol</th>
-                        <th>Order Ref</th>
-                        <th>Cash A/C</th>
-                        <th>Status</th>
-                        <th>Side</th>
-                        <th class="align-right">Qty</th>
-                        <th class="align-right">Price ৳</th>
-                        <th class="align-right">Filled</th>
-                        <th class="align-right">Pending</th>
-                        <th class="align-right">Value ৳</th>
-                        <th class="align-center">Action</th>
+                        <th data-col-key="symbol">Symbol</th>
+                        <th data-col-key="order_ref">Order Ref</th>
+                        <th data-col-key="cash_ac">Cash A/C</th>
+                        <th data-col-key="status">Status</th>
+                        <th data-col-key="side">Side</th>
+                        <th data-col-key="qty" class="align-right">Qty</th>
+                        <th data-col-key="price" class="align-right">Price ৳</th>
+                        <th data-col-key="filled" class="align-right">Filled</th>
+                        <th data-col-key="pending" class="align-right">Pending</th>
+                        <th data-col-key="value" class="align-right">Value ৳</th>
+                        <th data-col-key="action" class="align-center">Action</th>
                       </tr>
                     </thead>
                     <tbody id="tx-orders-body">
@@ -505,16 +554,16 @@
                   <table class="tx-table" id="tx-portfolio-table">
                     <thead>
                       <tr>
-                        <th class="align-center">Action</th>
-                        <th>Symbol</th>
-                        <th class="align-right">Qty</th>
-                        <th class="align-right">Matured (T+2)</th>
-                        <th class="align-center">Day</th>
-                        <th class="align-right">LTP ৳</th>
-                        <th class="align-right">Avg Cost ৳</th>
-                        <th class="align-right">Cost Value ৳</th>
-                        <th class="align-right">Market Value ৳</th>
-                        <th class="align-right">Gain / Loss (%)</th>
+                        <th data-col-key="action" class="align-center">Action</th>
+                        <th data-col-key="symbol">Symbol</th>
+                        <th data-col-key="qty" class="align-right">Qty</th>
+                        <th data-col-key="matured" class="align-right">Matured (T+2)</th>
+                        <th data-col-key="day" class="align-center">Day</th>
+                        <th data-col-key="ltp" class="align-right">LTP ৳</th>
+                        <th data-col-key="avg_cost" class="align-right">Avg Cost ৳</th>
+                        <th data-col-key="cost_val" class="align-right">Cost Value ৳</th>
+                        <th data-col-key="mkt_val" class="align-right">Market Value ৳</th>
+                        <th data-col-key="pnl" class="align-right">Gain / Loss (%)</th>
                       </tr>
                     </thead>
                     <tbody id="active-holdings-body">

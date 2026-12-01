@@ -576,7 +576,17 @@ def test_tradexpress_sprint5i_operator_workflows(cockpit_server):
         time.sleep(0.25)
         assert page.locator("#tx-order-ticket").is_visible(), "Restore pill should bring Order Ticket back!"
 
-        # 10. Verify Sprint 6A Analyze & Decide + Sync 30d Curves + Decisions View in Dark & Light
+        # 10. Verify Figma Market Watch Column Order (Curve right before Last Traded), Resizer & More Columns
+        hdr_keys = page.evaluate("""() => Array.from(document.querySelectorAll('#watchlist-thead th')).map(th => th.dataset.colKey)""")
+        assert hdr_keys[:3] == ["symbol", "curve", "ltp"], f"Expected Curve right before Last Traded, got: {hdr_keys[:5]}"
+        assert page.locator("#watchlist-thead th .tx-col-resizer").count() >= 5, "Spreadsheet column resizers missing!"
+        page.click("#tx-mw-more-cols-btn")
+        time.sleep(0.2)
+        assert page.locator("#tx-mw-columns-menu").is_visible(), "More Columns dropdown menu should open!"
+        page.click("#tx-mw-more-cols-btn")
+        time.sleep(0.15)
+
+        # 11. Verify Sprint 6A Analyze & Decide + Sync 30d Curves + Decisions View in Dark & Light
         assert page.locator("#tx-analyze-decide-btn").is_visible(), "Analyze & Decide button should be visible in topbar!"
         assert page.locator("#tx-sync-history-btn").is_visible(), "Sync 30d Curves button should be visible in Market Watch!"
 

@@ -596,6 +596,9 @@ function renderActiveHoldings() {
     footRow.append(totalLabel, totCostCell, totMktCell, totPnlCell);
     foot.replaceChildren(footRow);
   }
+  if (window.TradeXpressUI && typeof window.TradeXpressUI.syncTableSpreadsheet === "function") {
+    window.TradeXpressUI.syncTableSpreadsheet("tx-portfolio-table", "portfolio");
+  }
 }
 
 function renderBuckets() {
@@ -663,17 +666,71 @@ function renderWatchlist() {
   if ($("cat-l2-count")) setText("cat-l2-count", l2Count);
   if ($("cat-dse-count")) setText("cat-dse-count", state.allDseShares?.length || all.length);
 
+  // Sync dynamic sector dropdown options once per dataset change
+  const sectorSel = $("tx-mw-sector-select");
+  if (sectorSel) {
+    const prevSector = sectorSel.value || "ALL";
+    const sectors = Array.from(new Set(all.map((c) => c.sector).filter(Boolean))).sort();
+    const curOpts = Array.from(sectorSel.options).map((o) => o.value).join(",");
+    const nextOpts = ["ALL", ...sectors].join(",");
+    if (curOpts !== nextOpts) {
+      sectorSel.textContent = "";
+      const allOpt = document.createElement("option");
+      allOpt.value = "ALL";
+      allOpt.textContent = "All Sectors";
+      sectorSel.appendChild(allOpt);
+      sectors.forEach((sec) => {
+        const opt = document.createElement("option");
+        opt.value = sec;
+        opt.textContent = sec.replaceAll("_", " ");
+        sectorSel.appendChild(opt);
+      });
+      sectorSel.value = sectors.includes(prevSector) ? prevSector : "ALL";
+    }
+  }
+
+  const activeCols = (window.TradeXpressUI && typeof window.TradeXpressUI.getWatchlistColumns === "function")
+    ? window.TradeXpressUI.getWatchlistColumns()
+    : [
+      { key: "symbol", label: "Symbol", className: "tx-sticky-col" },
+      { key: "curve", label: "Curve" },
+      { key: "ltp", label: "Last Traded", className: "align-right" },
+      { key: "pct_chg", label: "% Chg", className: "align-right" },
+      { key: "vwap", label: "VWAP", className: "align-right" },
+      { key: "turnover", label: "Turnover", className: "align-right" },
+      { key: "signal", label: "Cat / Signal", id: "col-curve-signal", className: "align-center" },
+      { key: "day", label: "Day", className: "align-center" },
+      { key: "matured_qty", label: "Matured / Qty", id: "col-held-mature", className: "align-right" },
+      { key: "bought_avg", label: "Bought Avg", className: "align-right" },
+      { key: "net_profit", label: "Net Profit", id: "col-buy-cap", className: "align-right" },
+    ];
+
   const thead = $("watchlist-thead");
   const paginationBar = $("watchlist-pagination");
-
-  // Standard TradeXpress 2.0 Custom Market Watch View (15 columns aligned 1-to-1 with row cells)
   if (thead) {
-    thead.innerHTML = '<tr><th scope="col" class="tx-sticky-col">Symbol</th><th scope="col">Curve (7–15d)</th><th scope="col" class="align-right">LTP ৳</th><th scope="col" class="align-right">% Chg</th><th scope="col" class="align-right">VWAP ৳</th><th scope="col" class="align-right">Turnover</th><th scope="col" class="align-right" title="Total Bid Qty / Total Ask Qty">TBQ / TAQ</th><th scope="col" class="align-right tx-col-bid">Bid / Qty</th><th scope="col" class="align-right tx-col-offer">Offer / Qty</th><th scope="col" class="align-right">52W L–H</th><th scope="col" class="align-center" id="col-curve-signal">Cat / Signal</th><th scope="col" class="align-center">Day</th><th scope="col" class="align-right" id="col-held-mature">Matured / Qty</th><th scope="col" class="align-right">Bought Avg</th><th scope="col" class="align-right" id="col-buy-cap">Net Profit</th></tr>';
+    const tr = document.createElement("tr");
+    activeCols.forEach((col) => {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.dataset.colKey = col.key;
+      if (col.id) th.id = col.id;
+      if (col.className) th.className = col.className;
+      if (col.savedWidth) {
+        th.style.width = `${col.savedWidth}px`;
+        th.style.minWidth = `${col.savedWidth}px`;
+      }
+      th.textContent = col.label;
+      tr.appendChild(th);
+    });
+    thead.replaceChildren(tr);
   }
   if (paginationBar) paginationBar.hidden = true;
 
   const hideZSpot = $("filter-hide-z-spot")?.checked ?? false;
   const heldOnly = $("filter-held-only")?.checked ?? false;
+  const tbState = (window.TradeXpressUI && typeof window.TradeXpressUI.getWatchlistToolbarState === "function")
+    ? window.TradeXpressUI.getWatchlistToolbarState()
+    : { instrumentType: "ALL", sector: "ALL", settlement: "ALL", todayTradedOnly: false };
 
   const companies = all.filter((company) => {
     if (hideZSpot && (company.symbol_category === "Z" || company.settlement_type === "SPOT")) {
@@ -681,6 +738,24 @@ function renderWatchlist() {
     }
     if (heldOnly && (company.holding_qty || 0) === 0) {
       return false;
+    }
+    if (tbState.todayTradedOnly && !((company.turnover || 0) > 0 || (company.volume || 0) > 0 || (company.last_qty || 0) > 0)) {
+      return false;
+    }
+    if (tbState.sector && tbState.sector !== "ALL" && company.sector !== tbState.sector) {
+      return false;
+    }
+    if (tbState.settlement && tbState.settlement !== "ALL" && (company.settlement_type || "PUBLIC") !== tbState.settlement) {
+      return false;
+    }
+    if (tbState.instrumentType && tbState.instrumentType !== "ALL") {
+      const secUpper = String(company.sector || "").toUpperCase();
+      if (tbState.instrumentType === "MUTUAL_FUND" && !secUpper.includes("MUTUAL")) return false;
+      if (tbState.instrumentType === "BOND" && !secUpper.includes("BOND")) return false;
+      if (tbState.instrumentType === "DEBENTURE" && !secUpper.includes("DEBENTURE")) return false;
+      if (tbState.instrumentType === "GOV_BOND" && !secUpper.includes("GOV")) return false;
+      if (tbState.instrumentType === "INDICES" && !secUpper.includes("INDEX")) return false;
+      if (tbState.instrumentType === "EQUITY" && (secUpper.includes("MUTUAL") || secUpper.includes("BOND") || secUpper.includes("DEBENTURE") || secUpper.includes("INDEX"))) return false;
     }
     const matchesQuery = `${company.symbol} ${company.name || ""} ${company.sector || ""}`.toLowerCase().includes(query);
     let matchesCat = true;
@@ -694,191 +769,191 @@ function renderWatchlist() {
     return matchesQuery && matchesCat;
   });
   setText("company-count", query || cat !== "ALL_DSE" ? `${companies.length}/${all.length}` : all.length);
+
+  // Trading session hours (Sun-Thu 10:00–14:10 Asia/Dhaka)
+  const now = new Date();
+  const dhakaDate = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Dhaka" }));
+  const dayOfWeek = dhakaDate.getDay();
+  const totalMinutes = dhakaDate.getHours() * 60 + dhakaDate.getMinutes();
+  const isTradingHours = (dayOfWeek >= 0 && dayOfWeek <= 4) && (totalMinutes >= 600 && totalMinutes < 850);
+
   const rows = companies.map((company) => {
     const row = element("tr", company.symbol === state.selectedSymbol ? "selected" : "");
     row.dataset.symbol = company.symbol;
-    const companyCell = cell();
-    const button = element("button", "company-button");
-    button.type = "button"; button.setAttribute("aria-label", `Inspect ${company.symbol}`);
-    const secClass = (company.sector || "other").toLowerCase().replace(/[^a-z0-9]/g, "_");
-    button.append(element("span", `company-icon sector-${secClass}`, company.symbol[0]));
-    const name = element("span");
-    const symText = company.tradexpress_symbol || `${company.symbol}\`PB`;
-    const symSpan = element("span", "company-symbol", symText);
-    const catCode = company.watchlist_category || "GSC";
-    symSpan.append(element("span", `cat-tag cat-${catCode.toLowerCase()}`, catLabels[catCode] || catCode));
-    if (company.hit_52w_high) {
-      symSpan.append(element("span", "badge-52", "52"));
-    }
-    if (company.hit_upper_circuit) {
-      symSpan.append(element("span", "badge-circuit", "▲Max"));
-    }
-    name.append(symSpan, element("span", "company-subtitle", (company.name || company.sector).slice(0, 20)));
-    button.append(name); companyCell.append(button);
 
-    // 2. Curve sparkline (Real 7-30d curve only; never fake)
-    const chart = cell();
-    const curvePoints = (company.sparkline_points && company.sparkline_points.length >= 7)
-      ? company.sparkline_points
-      : (company.history && company.history.length >= 7 ? company.history : []);
-    if (curvePoints.length >= 7) {
-      chart.append(sparkline(curvePoints));
-      chart.title = `${company.history_days || curvePoints.length}d Real DSE Curve`;
-    } else {
-      chart.textContent = "—";
-      chart.className = "align-center muted";
-      chart.title = "Real 7–30d history not synced yet (click Sync 30d Curves)";
-    }
-
-    // 3. LTP
-    const ltpCell = cell(numberFormat.format(company.price), "align-right tabular-nums");
-
-    // 4. % Chg
     const rawPct = company.day_change_pct ?? company.change_pct ?? company.pct_change ?? company.curve?.day_change_pct ?? 0;
     const pctVal = Number(rawPct) || 0;
-    const pctSign = pctVal > 0 ? "+" : "";
-    const day = cell(`${pctSign}${pctVal.toFixed(2)}%`, `align-right tabular-nums ${pctVal > 0 ? "positive" : (pctVal < 0 ? "negative" : "muted")}`);
+    const chgVal = Number(company.change ?? 0) || 0;
 
-    // 5. Bid / Qty
-    const bidPriceStr = company.bid ? numberFormat.format(company.bid) : numberFormat.format(company.price);
-    const bidQtyStr = company.bid_qty ? formatCompactNumber(company.bid_qty) : "—";
-    const bidCell = cell(`${bidPriceStr} / ${bidQtyStr}`, "align-right tx-col-bid tabular-nums");
+    const buildSymbolCell = () => {
+      const td = cell(undefined, "tx-sticky-col");
+      const button = element("button", "company-button");
+      button.type = "button";
+      button.setAttribute("aria-label", `Inspect ${company.symbol}`);
+      const secClass = (company.sector || "other").toLowerCase().replace(/[^a-z0-9]/g, "_");
+      button.append(element("span", `company-icon sector-${secClass}`, company.symbol[0]));
+      const nameWrap = element("span", "tx-sym-stack");
+      const symText = company.tradexpress_symbol || `${company.symbol}\`PB`;
+      const symSpan = element("span", `company-symbol ${pctVal > 0 ? "positive" : (pctVal < 0 ? "negative" : "")}`, symText);
+      const dirArrow = element("span", `tx-sym-dir ${pctVal > 0 ? "positive" : (pctVal < 0 ? "negative" : "muted")}`, pctVal > 0 ? " ▲" : (pctVal < 0 ? " ▼" : " ="));
+      symSpan.append(dirArrow);
+      const catCode = company.watchlist_category || "GSC";
+      symSpan.append(element("span", `cat-tag cat-${catCode.toLowerCase()}`, catLabels[catCode] || catCode));
+      if (company.hit_52w_high) symSpan.append(element("span", "badge-52", "52"));
+      if (company.hit_upper_circuit) symSpan.append(element("span", "badge-circuit", "▲Max"));
+      nameWrap.append(symSpan, element("span", "company-subtitle", (company.name || company.sector || "").slice(0, 22)));
+      button.append(nameWrap);
+      td.append(button);
+      return td;
+    };
 
-    // 6. Offer / Qty
-    const offerPriceStr = company.offer ? numberFormat.format(company.offer) : numberFormat.format(company.price);
-    const offerQtyStr = company.offer_qty ? formatCompactNumber(company.offer_qty) : "—";
-    const offerCell = cell(`${offerPriceStr} / ${offerQtyStr}`, "align-right tx-col-offer tabular-nums");
-
-    // 7. Cat / Signal
-    const signal = cell(undefined, "align-center");
-
-    // Check Dhaka trading session hours (Sun-Thu 10:00–14:10)
-    const now = new Date();
-    const dhakaStr = now.toLocaleString("en-US", { timeZone: "Asia/Dhaka" });
-    const dhakaDate = new Date(dhakaStr);
-    const dayOfWeek = dhakaDate.getDay();
-    const totalMinutes = dhakaDate.getHours() * 60 + dhakaDate.getMinutes();
-    const isTradingHours = (dayOfWeek >= 0 && dayOfWeek <= 4) && (totalMinutes >= 600 && totalMinutes < 850);
-
-    let displaySignal = company.curve.signal;
-    let tooltipReason = company.curve.reason || "";
-    let isDataFallback = false;
-
-    // Keep real curve signals when >= 7 daily candles exist; never mask with LAST CLOSE Retry
-    const hasRealCurve = (company.history_days >= 7 || (Array.isArray(company.history) && company.history.length >= 7));
-    if (!hasRealCurve && (displaySignal === "INVALID_DATA" || /INVALID/i.test(displaySignal))) {
-      isDataFallback = true;
-      if (!isTradingHours) {
-        displaySignal = "LAST_CLOSE";
-        tooltipReason = `Market closed (Trading hours: Sun–Thu 10:00–14:10) · Showing last close ৳${numberFormat.format(company.price)}`;
-      } else if (!company.history || company.history.length === 0) {
-        displaySignal = "NO_DATA";
-        tooltipReason = "No historical candle data available yet";
-      } else if (company.curve.reason && /stale/i.test(company.curve.reason)) {
-        displaySignal = "STALE";
-        tooltipReason = "Quote timestamp is from a prior session; awaiting live trade update";
+    const buildCurveCell = () => {
+      const td = cell();
+      const curvePoints = (company.sparkline_points && company.sparkline_points.length >= 7)
+        ? company.sparkline_points
+        : (company.history && company.history.length >= 7 ? company.history : []);
+      if (curvePoints.length >= 7) {
+        td.append(sparkline(curvePoints));
+        td.title = `${company.history_days || curvePoints.length}d Real DSE Curve`;
       } else {
-        displaySignal = "LIVE";
-        tooltipReason = `Live intraday quote verified (৳${numberFormat.format(company.price)}) · Range analysis requires 7 sessions`;
+        td.textContent = "—";
+        td.className = "align-center muted";
+        td.title = "Real 7–30d history not synced yet (click Sync 30d Curves)";
       }
-    } else if (!hasRealCurve && (displaySignal === "NO_DATA" || displaySignal === "WAIT_DATA")) {
-      isDataFallback = true;
-      displaySignal = "NO_DATA";
-      tooltipReason = tooltipReason || "Historical candles pending";
-    } else if (!hasRealCurve && (displaySignal === "STALE_DATA" || displaySignal === "STALE")) {
-      isDataFallback = true;
-      displaySignal = "STALE";
-      tooltipReason = tooltipReason || "Market quote delayed or from prior session";
-    }
+      return td;
+    };
 
-    const sigBadge = badge(displaySignal);
-    if (company.quarantined || displaySignal === "CRASH_QUARANTINE") {
-      let dropVal = company.curve.drawdown_pct ? company.curve.drawdown_pct.toFixed(2) : "0.00";
-      if (company.quarantine_reason) {
-        const match = company.quarantine_reason.match(/(\d+(?:\.\d+)?)%/);
-        if (match) dropVal = parseFloat(match[1]).toFixed(2);
+    const buildSignalCell = () => {
+      const td = cell(undefined, "align-center");
+      let displaySignal = company.curve.signal;
+      let tooltipReason = company.curve.reason || "";
+      const hasRealCurve = (company.history_days >= 7 || (Array.isArray(company.history) && company.history.length >= 7));
+      if (!hasRealCurve && (displaySignal === "INVALID_DATA" || /INVALID/i.test(displaySignal))) {
+        if (!isTradingHours) {
+          displaySignal = "LAST_CLOSE";
+          tooltipReason = `Market closed (Trading hours: Sun–Thu 10:00–14:10) · Showing last close ৳${numberFormat.format(company.price)}`;
+        } else if (!company.history || company.history.length === 0) {
+          displaySignal = "NO_DATA";
+          tooltipReason = "No historical candle data available yet";
+        } else if (company.curve.reason && /stale/i.test(company.curve.reason)) {
+          displaySignal = "STALE";
+          tooltipReason = "Quote timestamp is from a prior session; awaiting live trade update";
+        } else {
+          displaySignal = "LIVE";
+          tooltipReason = `Live intraday quote verified (৳${numberFormat.format(company.price)}) · Range analysis requires 7 sessions`;
+        }
+      } else if (!hasRealCurve && (displaySignal === "NO_DATA" || displaySignal === "WAIT_DATA")) {
+        displaySignal = "NO_DATA";
+        tooltipReason = tooltipReason || "Historical candles pending";
+      } else if (!hasRealCurve && (displaySignal === "STALE_DATA" || displaySignal === "STALE")) {
+        displaySignal = "STALE";
+        tooltipReason = tooltipReason || "Market quote delayed or from prior session";
       }
-      const nSessions = company.curve.drawdown_sessions || 5;
-      tooltipReason = `Quarantined: ${dropVal}% drawdown over ${nSessions} sessions`;
-    }
-    sigBadge.title = tooltipReason;
-    signal.title = tooltipReason;
+      const sigBadge = badge(displaySignal);
+      if (company.quarantined || displaySignal === "CRASH_QUARANTINE") {
+        let dropVal = company.curve.drawdown_pct ? company.curve.drawdown_pct.toFixed(2) : "0.00";
+        if (company.quarantine_reason) {
+          const match = company.quarantine_reason.match(/(\d+(?:\.\d+)?)%/);
+          if (match) dropVal = parseFloat(match[1]).toFixed(2);
+        }
+        const nSessions = company.curve.drawdown_sessions || 5;
+        tooltipReason = `Quarantined: ${dropVal}% drawdown over ${nSessions} sessions`;
+      }
+      sigBadge.title = tooltipReason;
+      td.title = tooltipReason;
 
-    const signalWrap = element("div", "signal-cell-wrap");
-    const catLetter = company.symbol_category || "A";
-    const catClass = `cat-badge cat-${catLetter.toLowerCase()}`;
-    const catBadge = element("span", catClass, catLetter);
-    catBadge.title = `Exchange Category ${catLetter}`;
-    signalWrap.append(catBadge);
+      const wrap = element("div", "signal-cell-wrap");
+      const catLetter = company.symbol_category || "A";
+      const catBadge = element("span", `cat-badge cat-${catLetter.toLowerCase()}`, catLetter);
+      catBadge.title = `Exchange Category ${catLetter}`;
+      wrap.append(catBadge);
+      if (company.settlement_type === "SPOT") {
+        const spotBadge = element("span", "spot-badge", "SPOT");
+        spotBadge.title = "SPOT Settlement - T+0 Cash Only";
+        wrap.append(spotBadge);
+      }
+      wrap.append(sigBadge);
+      td.append(wrap);
+      return td;
+    };
 
-    if (company.settlement_type === "SPOT") {
-      const spotBadge = element("span", "spot-badge", "SPOT");
-      spotBadge.title = "SPOT Settlement - T+0 Cash Only";
-      signalWrap.append(spotBadge);
-    }
+    const bidPriceVal = company.pct_bid !== null && company.pct_bid !== undefined ? Number(company.pct_bid) : Number(company.bid || company.price || 0);
+    const offerPriceVal = company.pct_offer !== null && company.pct_offer !== undefined ? Number(company.pct_offer) : Number(company.offer || company.price || 0);
+    const cellBuilders = {
+      symbol: buildSymbolCell,
+      curve: buildCurveCell,
+      ltp: () => cell(numberFormat.format(company.price), "align-right tabular-nums tx-col-blue"),
+      last_qty: () => cell(company.last_qty ? Number(company.last_qty).toLocaleString() : "—", "align-right tabular-nums tx-col-blue"),
+      pct_open: () => cell(company.pct_open !== null && company.pct_open !== undefined ? numberFormat.format(company.pct_open) : "—", "align-right tabular-nums"),
+      vwap: () => cell(company.vwap ? Number(company.vwap).toFixed(2) : "—", "align-right tabular-nums"),
+      chg: () => cell(`${chgVal > 0 ? "+" : ""}${chgVal.toFixed(2)}`, `align-right tabular-nums ${chgVal > 0 ? "positive" : (chgVal < 0 ? "negative" : "muted")}`),
+      pct_chg: () => cell(`${pctVal > 0 ? "+" : ""}${pctVal.toFixed(2)}%`, `align-right tabular-nums ${pctVal > 0 ? "positive" : (pctVal < 0 ? "negative" : "muted")}`),
+      turnover: () => cell(company.turnover ? Math.round(Number(company.turnover)).toLocaleString() : "—", "align-right tabular-nums"),
+      trades: () => cell(company.trades ? Number(company.trades).toLocaleString() : "—", "align-right tabular-nums"),
+      cash_map: () => {
+        const td = cell(undefined, "align-right tabular-nums tx-col-cashmap");
+        const cm = company.cash_map_pct;
+        if (cm === null || cm === undefined) {
+          td.textContent = "—";
+          td.classList.add("muted");
+          return td;
+        }
+        const pct = Math.max(0, Math.min(100, Number(cm)));
+        const isPos = pct >= 50;
+        const valEl = element("span", `tx-cm-val ${isPos ? "positive" : "negative"}`, `${pct.toFixed(2)}%`);
+        const barWrap = element("span", "tx-cm-bar");
+        const barFill = element("span", `tx-cm-fill ${isPos ? "positive" : "negative"}`);
+        barFill.style.width = `${pct.toFixed(1)}%`;
+        barWrap.append(barFill);
+        td.append(valEl, barWrap);
+        return td;
+      },
+      tbq: () => cell(company.tbq ? Number(company.tbq).toLocaleString() : "0", "align-right tabular-nums"),
+      bid_pct: () => cell(bidPriceVal ? numberFormat.format(bidPriceVal) : "0.00", "align-right tabular-nums tx-col-bid-pct"),
+      bid_qty: () => cell(company.bid_qty ? Number(company.bid_qty).toLocaleString() : "0", "align-right tabular-nums tx-col-bid-qty"),
+      taq: () => cell(company.taq ? Number(company.taq).toLocaleString() : "0", "align-right tabular-nums"),
+      offer_pct: () => cell(offerPriceVal ? numberFormat.format(offerPriceVal) : "0.00", "align-right tabular-nums tx-col-offer-pct"),
+      offer_qty: () => cell(company.offer_qty ? Number(company.offer_qty).toLocaleString() : "0", "align-right tabular-nums tx-col-offer-qty"),
+      lt_time: () => cell(company.last_trade_time || "—", "align-right tabular-nums muted"),
+      high_52w: () => cell(company.high_52w ? Number(company.high_52w).toFixed(2) : "—", "align-right tabular-nums"),
+      low_52w: () => cell(company.low_52w ? Number(company.low_52w).toFixed(2) : "—", "align-right tabular-nums"),
+      high: () => cell(company.session_high ? Number(company.session_high).toFixed(2) : "—", "align-right tabular-nums"),
+      low: () => cell(company.session_low ? Number(company.session_low).toFixed(2) : "—", "align-right tabular-nums"),
+      settlement: () => cell(company.settlement_type || "PUBLIC", "align-center small"),
+      category: () => cell(company.symbol_category || "A", "align-center strong"),
+      signal: buildSignalCell,
+      day: () => {
+        const lbl = company.hold_day_label || (company.mature_qty > 0 ? "T+2" : (company.holding_qty > 0 ? "T+1" : "T+0"));
+        return cell(lbl, "align-center small muted");
+      },
+      matured_qty: () => {
+        const td = cell(undefined, "align-right position-count tabular-nums");
+        td.append(element("span", "", company.mature_qty), element("span", "muted", ` / ${company.holding_qty}`));
+        return td;
+      },
+      bought_avg: () => cell(company.avg_bought_price ? currency(company.avg_bought_price.toFixed(2)) : "—", "align-right tabular-nums"),
+      net_profit: () => {
+        if (company.holding_qty > 0 && company.net_profit_bdt !== undefined) {
+          const sign = company.net_profit_bdt >= 0 ? "+" : "";
+          const txt = `${sign}${currency(Math.round(company.net_profit_bdt))} (${sign}${company.net_profit_pct.toFixed(2)}%)`;
+          return cell(txt, `align-right tabular-nums ${company.net_profit_bdt >= 0 ? "positive" : "negative"}`);
+        }
+        return cell("—", "align-right muted");
+      },
+    };
 
-    signalWrap.append(sigBadge);
-    signal.append(signalWrap);
-
-    // 8. Day (Hold-day label)
-    const dayLabel = company.hold_day_label || (company.mature_qty > 0 ? "T+2" : (company.holding_qty > 0 ? "T+1" : "T+0"));
-    const dayCell = cell(dayLabel, "align-center small muted");
-
-    // 9. Matured / Qty
-    const position = cell(undefined, "align-right position-count tabular-nums");
-    position.append(element("span", "", company.mature_qty), element("span", "muted", ` / ${company.holding_qty}`));
-
-    // 10. Bought Avg
-    const avgBought = company.avg_bought_price ? currency(company.avg_bought_price.toFixed(2)) : "—";
-    const avgBoughtCell = cell(avgBought, "align-right tabular-nums");
-
-    // 11. Bought Total
-    const boughtTot = company.bought_total ? currency(Math.round(company.bought_total)) : "—";
-    const boughtTotCell = cell(boughtTot, "align-right tabular-nums");
-
-    // 12. Sell Total (net)
-    const sellTot = company.sell_total_net ? currency(Math.round(company.sell_total_net)) : "—";
-    const sellTotCell = cell(sellTot, "align-right tabular-nums");
-
-    // 13. Net Profit
-    let pnlCell;
-    if (company.holding_qty > 0 && company.net_profit_bdt !== undefined) {
-      const sign = company.net_profit_bdt >= 0 ? "+" : "";
-      const pnlText = `${sign}${currency(Math.round(company.net_profit_bdt))} (${sign}${company.net_profit_pct.toFixed(2)}%)`;
-      pnlCell = cell(pnlText, `align-right tabular-nums ${company.net_profit_bdt >= 0 ? "positive" : "negative"}`);
-    } else {
-      pnlCell = cell("—", "align-right muted");
-    }
-
-    // VWAP, Turnover, TBQ/TAQ, 52W Range (Customized TradeXpress Columns)
-    const vwapCell = cell(company.vwap ? Number(company.vwap).toFixed(2) : "—", "align-right tabular-nums");
-    const turnoverStr = company.turnover
-      ? (company.turnover >= 1000000 ? `${(company.turnover / 1000000).toFixed(2)}M` : `${(company.turnover / 1000).toFixed(1)}K`)
-      : "—";
-    const turnoverCell = cell(turnoverStr, "align-right tabular-nums small");
-    if (company.trades) turnoverCell.title = `Turnover: ৳${Number(company.turnover || 0).toLocaleString()} · Trades: ${company.trades}`;
-
-    const tbq = Number(company.tbq || 0);
-    const taq = Number(company.taq || 0);
-    const fmtCompact = (n) => n >= 100000 ? `${(n / 100000).toFixed(1)}L` : (n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n));
-    const tbqTaqCell = cell(
-      (tbq > 0 || taq > 0) ? `${fmtCompact(tbq)} / ${fmtCompact(taq)}` : "—",
-      `align-right tabular-nums small ${(tbq > 0 && tbq >= taq) ? "positive" : (taq > tbq ? "negative" : "muted")}`
-    );
-
-    const wLow = company.low_52w;
-    const wHigh = company.high_52w;
-    const range52Cell = cell(
-      (wLow && wHigh) ? `${Number(wLow).toFixed(1)}–${Number(wHigh).toFixed(1)}` : "—",
-      "align-right tabular-nums small muted"
-    );
-
-    companyCell.classList.add("tx-sticky-col");
     row.title = `Last Qty: ${company.last_qty || "—"} | %Open: ${company.pct_open ?? "—"} | Trades: ${company.trades || "—"} | High/Low: ${company.session_high ?? "—"}/${company.session_low ?? "—"} | Time: ${company.last_trade_time || "—"}`;
-    row.append(
-      companyCell, chart, ltpCell, day, vwapCell, turnoverCell, tbqTaqCell,
-      bidCell, offerCell, range52Cell, signal, dayCell, position, avgBoughtCell, pnlCell
-    );
+    activeCols.forEach((col) => {
+      const builder = cellBuilders[col.key];
+      if (builder) {
+        const td = builder();
+        if (col.savedWidth) {
+          td.style.width = `${col.savedWidth}px`;
+          td.style.minWidth = `${col.savedWidth}px`;
+        }
+        row.append(td);
+      }
+    });
     row.addEventListener("click", () => {
       selectCompany(company.symbol);
       if (window.tradexpressUI && typeof window.tradexpressUI.selectSymbol === "function") {
@@ -887,8 +962,19 @@ function renderWatchlist() {
     });
     return row;
   });
-  if (!rows.length) { const row = element("tr"); const td = cell("No matching companies in this category.", "loading-cell"); td.colSpan = 15; row.append(td); rows.push(row); }
+
+  if (!rows.length) {
+    const row = element("tr");
+    const td = cell("No matching companies in this category.", "loading-cell");
+    td.colSpan = Math.max(1, activeCols.length);
+    row.append(td);
+    rows.push(row);
+  }
   $("watchlist-body").replaceChildren(...rows);
+
+  if (window.TradeXpressUI && typeof window.TradeXpressUI.bindWatchlistHeaderSpreadsheet === "function") {
+    window.TradeXpressUI.bindWatchlistHeaderSpreadsheet();
+  }
 }
 
 function renderCanaryTheses() {

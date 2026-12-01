@@ -1,6 +1,6 @@
 # 🗺️ Humming Bird Trading Cockpit V1 — Frontend Architecture & Contract Map
 
-> **Auto-Generated on:** `2026-12-01 10:45:06 UTC` via `scripts/generate_frontend_map.py`  
+> **Auto-Generated on:** `2026-12-01 12:43:32 UTC` via `scripts/generate_frontend_map.py`  
 > **Zero-Regression Mandate:** 0 `MISSING_LIGHT_OVERRIDE` CSS issues, 0 Field Contract mismatches.
 
 ---
@@ -47,14 +47,14 @@ Audit of `.tx-*`, `#tx-*`, and critical ticket/search elements in `styles.css` v
 
 | Selector | Dark Background in `styles.css` | Light Override in `theme_light_hermes.css` | Audit Status |
 | :--- | :--- | :--- | :--- |
-| `.tx-topbar` | `#0d1522` | `linear-gradient(90deg, #0b4a3c 0%, #0f5e4c 55%, #136d59 100%)` | ✅ PARITY_OK |
-| `.tx-acc-badge` | `#1e293b` | `#ffffff` | ✅ PARITY_OK |
-| `.tx-main-nav` | `#0a0f18` | `#0f5c4a` | ✅ PARITY_OK |
+| `.tx-topbar` | `#0d1522` | `linear-gradient(90deg, #0b4a3c 0%, #0f5847 55%, #126250 100%)` | ✅ PARITY_OK |
+| `.tx-acc-badge` | `#1e293b` | `transparent` | ✅ PARITY_OK |
+| `.tx-main-nav` | `#0a0f18` | `#0d5241` | ✅ PARITY_OK |
 | `.tx-spy-pill-btn` | `#1e293b` | `#ffffff` | ✅ PARITY_OK |
 | `.tx-pane` | `#0d1522` | `#ffffff` | ✅ PARITY_OK |
-| `.tx-mw-header` | `#0a0f18` | `linear-gradient(90deg, #0f5c4a 0%, #16745f 100%)` | ✅ PARITY_OK |
+| `.tx-mw-header` | `#0a0f18` | `linear-gradient(90deg, #0d5241 0%, #146a55 100%)` | ✅ PARITY_OK |
 | `.tx-search-wrap` | `#090e17` | `inherit` | ✅ PARITY_OK |
-| `.tx-mw-table thead th` | `#0f172a` | `#f4f6f9` | ✅ PARITY_OK |
+| `.tx-mw-table thead th` | `#0f172a` | `#f8fafc` | ✅ PARITY_OK |
 | `.tx-panel-header` | `#0a0f18` | `linear-gradient(90deg, #0f5c4a 0%, #16745f 100%)` | ✅ PARITY_OK |
 | `.tx-ticket-strip` | `#0d1522` | `inherit` | ✅ PARITY_OK |
 | `.tx-side-toggle` | `#090e17` | `#ffffff` | ✅ PARITY_OK |
@@ -68,7 +68,7 @@ Audit of `.tx-*`, `#tx-*`, and critical ticket/search elements in `styles.css` v
 | `.tx-depth-table th` | `#0d1522` | `#f1f5f9` | ✅ PARITY_OK |
 | `.tx-depth-foot` | `#090e17` | `#f8fafc` | ✅ PARITY_OK |
 | `.tx-ticket-footer` | `#0a0f18` | `#f8fafc` | ✅ PARITY_OK |
-| `.tx-mon-header` | `#0a0f18` | `linear-gradient(90deg, #0f5c4a 0%, #16745f 100%)` | ✅ PARITY_OK |
+| `.tx-mon-header` | `#0a0f18` | `linear-gradient(90deg, #0d5241 0%, #146a55 100%)` | ✅ PARITY_OK |
 | `#tx-confirm-order-modal` | `#0f172a` | `#ffffff` | ✅ PARITY_OK |
 | `#tx-confirm-order-modal::backdrop` | `rgba(0, 0, 0, 0.7)` | `inherit` | ✅ PARITY_OK |
 | `.tx-confirm-banner.buy` | `#10b981` | `#dcfce7` | ✅ PARITY_OK |
@@ -92,7 +92,8 @@ Verification of data contracts between `backend/portfolio.py` and frontend JS (`
 | Company View (`company.*` / `c.*`) | `avg_bought_price` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `bid` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `bid_qty` | Yes | ✅ CONTRACT_VERIFIED |
-| Company View (`company.*` / `c.*`) | `bought_total` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `cash_map_pct` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `change` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `change_pct` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `cost_basis` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `curve` | Yes | ✅ CONTRACT_VERIFIED |
@@ -122,7 +123,9 @@ Verification of data contracts between `backend/portfolio.py` and frontend JS (`
 | Company View (`company.*` / `c.*`) | `offer` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `offer_qty` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `order_book_depth` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `pct_bid` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `pct_change` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `pct_offer` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `pct_open` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `price` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `quarantine_persisted` | Yes | ✅ CONTRACT_VERIFIED |
@@ -130,7 +133,6 @@ Verification of data contracts between `backend/portfolio.py` and frontend JS (`
 | Company View (`company.*` / `c.*`) | `quarantined` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `rule` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `sector` | Yes | ✅ CONTRACT_VERIFIED |
-| Company View (`company.*` / `c.*`) | `sell_total_net` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `session_high` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `session_low` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `settlement_type` | Yes | ✅ CONTRACT_VERIFIED |
@@ -143,6 +145,7 @@ Verification of data contracts between `backend/portfolio.py` and frontend JS (`
 | Company View (`company.*` / `c.*`) | `tradexpress_symbol` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `turnover` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `unrealized_pnl` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `volume` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `vwap` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `watchlist_category` | Yes | ✅ CONTRACT_VERIFIED |
 | Root Snapshot (`snapshot.*` / `state.snapshot.*`) | `adapter` | Yes | ✅ CONTRACT_VERIFIED |
@@ -204,10 +207,10 @@ Mapping of client functions to active DOM elements and localhost API endpoints:
 | `frontend/app.js` | `selectCompany` | `#cat-all-count`, `#cat-dse-count`, `#cat-gsc-count`, `#cat-l1-count`, `#cat-l2-count`, `#company-search` | — |
 | `frontend/app.js` | `formatCompactNumber` | `#cat-all-count`, `#cat-dse-count`, `#cat-gsc-count`, `#cat-l1-count`, `#cat-l2-count`, `#company-search` | — |
 | `frontend/app.js` | `renderWatchlist` | `#cat-all-count`, `#cat-dse-count`, `#cat-gsc-count`, `#cat-l1-count`, `#cat-l2-count`, `#company-search` | — |
-| `frontend/app.js` | `fmtCompact` | `#canary-feed`, `#canary-section`, `#watchlist-body` | — |
 | `frontend/app.js` | `renderCanaryTheses` | `#buy-allocation`, `#canary-feed`, `#canary-section`, `#company-enabled`, `#lots-body`, `#profit-tiers` | — |
 | `frontend/app.js` | `renderInspector` | `#buy-allocation`, `#company-enabled`, `#lots-body`, `#profit-tiers` | — |
 | `frontend/app.js` | `isBuyDecision` | `#decision-feed` | — |
+| `frontend/app.js` | `isSellDecision` | `#decision-feed` | — |
 
 ---
 
