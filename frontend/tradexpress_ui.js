@@ -17,6 +17,9 @@
     price: 18.40,
     activeNavView: "trade",
     activeMonPane: "order-list",
+    gainerMode: "pct",
+    loserMode: "pct",
+    chartSymbol: null,
     pendingPreview: null,
     orders: [],
     learningSummary: null,
@@ -76,7 +79,9 @@
     const views = {
       trade: document.getElementById("view-dashboard") || document.getElementById("tx-trade-workspace"),
       decisions: document.getElementById("tx-decisions-view"),
+      topstocks: document.getElementById("tx-topstocks-view"),
       heatmap: document.getElementById("view-heatmap-wrap"),
+      chart: document.getElementById("tx-chart-view"),
       rules: document.getElementById("view-rules-wrap"),
       ledger: document.getElementById("view-ledger-wrap"),
       learning: document.getElementById("tx-learning-view"),
@@ -109,6 +114,10 @@
 
     if (viewName === "decisions") {
       loadDecisions();
+    } else if (viewName === "topstocks") {
+      renderTopStocksView();
+    } else if (viewName === "chart") {
+      renderChartView();
     } else if (viewName === "learning") {
       loadLearningSummary();
     } else if (viewName === "settings") {
@@ -680,20 +689,17 @@
 
     if (spyBtn) {
       const spyLabel = document.getElementById("tx-passive-spy-label") || spyBtn;
+      spyLabel.textContent = "Passive Mirror";
       if (isExtLive) {
-        spyLabel.textContent = `Passive Mirror · LIVE`;
         spyBtn.classList.add("active");
-        spyBtn.title = `Edge Extension Passive Mirror active (${data.active_tab || "market_watch"}). Click to view feed settings.`;
+        spyBtn.title = `Passive Mirror LIVE (${data.active_tab || "market_watch"}). Click to view feed settings.`;
       } else if (isSpyLive) {
-        spyLabel.textContent = "Passive Mirror · CDP";
         spyBtn.classList.add("active");
-        spyBtn.title = `CDP Connected (${daemon.active_tab || "TradeXpress"}). Click to detach.`;
+        spyBtn.title = `CDP Connected (${daemon.active_tab || "TradeXpress"}). Click to inspect.`;
       } else if (daemon.running) {
-        spyLabel.textContent = "Passive Mirror · Sync";
         spyBtn.classList.remove("active");
-        spyBtn.title = "Attempting to connect to CDP port 9222... Click to detach.";
+        spyBtn.title = "Attempting to connect to CDP port 9222... Click to inspect.";
       } else {
-        spyLabel.textContent = "Passive Mirror";
         spyBtn.classList.remove("active");
         spyBtn.title = "TradeXpress Passive Mirror Status & Settings";
       }
@@ -746,62 +752,71 @@
     }
   }
 
-  // --- 9. Donut Chart for Account Summary ---
+  // --- 9. Filled Pie Chart for Account Summary (TradeXpress Parity) ---
   function renderAccountDonut(settled, unsettled, invested) {
     const container = document.getElementById("tx-account-donut");
     if (!container) return;
 
-    const total = settled + unsettled + invested;
+    const sVal = Math.max(0, Number(settled) || 0);
+    const uVal = Math.max(0, Number(unsettled) || 0);
+    const iVal = Math.max(0, Number(invested) || 0);
+    const total = sVal + uVal + iVal;
     if (total <= 0) {
       container.innerHTML = `<span class="muted small">No asset data</span>`;
       return;
     }
 
-    const r = 36;
-    const c = 50;
-    const circ = 2 * Math.PI * r;
+    const slices = [
+      { label: "Cash Balance", val: sVal, color: "#2d6a5c" },
+      { label: "Holdings", val: iVal, color: "#eb7b2d" },
+      { label: "Unsettled T+2", val: uVal, color: "#2563eb" },
+    ].filter((s) => s.val > 0);
 
-    // Crisp 100% Cash Donut when invested == 0
-    if (invested <= 0) {
-      container.innerHTML = `
-        <svg viewBox="0 0 100 100" class="tx-donut-svg">
-          <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--tx-border, #1c2837)" stroke-width="12" />
-          <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#22c55e" stroke-width="12"
-            stroke-dasharray="${circ} 0" stroke-dashoffset="0" />
-          <text x="${c}" y="${c - 2}" text-anchor="middle" font-size="9" font-weight="700" fill="#22c55e">100.0%</text>
-          <text x="${c}" y="${c + 9}" text-anchor="middle" font-size="7" font-weight="600" fill="var(--tx-muted, #64748b)">CASH</text>
-        </svg>
-        <div class="tx-donut-legend">
-          <div><i class="mini-dot green" style="background:#22c55e;"></i> Settled Cash: ৳${settled.toFixed(0)}</div>
-          ${unsettled > 0 ? `<div><i class="mini-dot blue"></i> Unsettled: ৳${unsettled.toFixed(0)}</div>` : ''}
-          <div class="muted small">0 Holdings (Clean Slate)</div>
-        </div>
-      `;
-      return;
+    const cx = 62;
+    const cy = 62;
+    const r = 54;
+    let pathsHtml = "";
+    let labelsHtml = "";
+
+    if (slices.length === 1) {
+      const only = slices[0];
+      pathsHtml = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${only.color}" stroke="#ffffff" stroke-width="1.8" />`;
+      labelsHtml = `<text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">100.0%</text>`;
+    } else {
+      let angle = -Math.PI / 2;
+      slices.forEach((s) => {
+        const frac = s.val / total;
+        const sweep = frac * Math.PI * 2;
+        const x1 = cx + r * Math.cos(angle);
+        const y1 = cy + r * Math.sin(angle);
+        const x2 = cx + r * Math.cos(angle + sweep);
+        const y2 = cy + r * Math.sin(angle + sweep);
+        const largeArc = sweep > Math.PI ? 1 : 0;
+        const d = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+        pathsHtml += `<path d="${d}" fill="${s.color}" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"><title>${s.label}: ৳${s.val.toFixed(2)} (${(frac * 100).toFixed(1)}%)</title></path>`;
+        if (frac >= 0.08) {
+          const mid = angle + sweep / 2;
+          const lx = cx + r * 0.56 * Math.cos(mid);
+          const ly = cy + r * 0.56 * Math.sin(mid);
+          labelsHtml += `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">${(frac * 100).toFixed(1)}%</text>`;
+        }
+        angle += sweep;
+      });
     }
 
-    const sLen = (settled / total) * circ;
-    const uLen = (unsettled / total) * circ;
-    const iLen = (invested / total) * circ;
-    const sOffset = 0;
-    const uOffset = -sLen;
-    const iOffset = -(sLen + uLen);
+    const legendHtml = slices
+      .map(
+        (s) =>
+          `<span class="tx-pie-leg-item"><i style="background:${s.color};"></i>${s.label}: <strong>৳${s.val.toFixed(0)}</strong></span>`
+      )
+      .join("");
 
     container.innerHTML = `
-      <svg viewBox="0 0 100 100" class="tx-donut-svg">
-        <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--tx-border, #1c2837)" stroke-width="12" />
-        <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#5de4c7" stroke-width="12"
-          stroke-dasharray="${sLen} ${circ - sLen}" stroke-dashoffset="${sOffset}" />
-        <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#60a5fa" stroke-width="12"
-          stroke-dasharray="${uLen} ${circ - uLen}" stroke-dashoffset="${uOffset}" />
-        <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#fbbf24" stroke-width="12"
-          stroke-dasharray="${iLen} ${circ - iLen}" stroke-dashoffset="${iOffset}" />
+      <svg viewBox="0 0 124 124" class="tx-donut-svg tx-pie-svg" aria-label="Portfolio Allocation Pie Chart">
+        ${pathsHtml}
+        ${labelsHtml}
       </svg>
-      <div class="tx-donut-legend">
-        <div><i class="mini-dot teal"></i> Settled: ৳${settled.toFixed(0)}</div>
-        <div><i class="mini-dot blue"></i> Unsettled: ৳${unsettled.toFixed(0)}</div>
-        <div><i class="mini-dot amber"></i> Cost: ৳${invested.toFixed(0)}</div>
-      </div>
+      <div class="tx-donut-legend tx-pie-legend">${legendHtml}</div>
     `;
   }
 
@@ -1071,11 +1086,28 @@
     setText("tx-acc-customer-no", bm.customer_number || "H9210");
     setText("tx-acc-settled-cash", hasMirror ? formatMoney(bm.cash_balance || 0) : "—");
     setText("tx-acc-buying-power", hasMirror ? formatMoney(liveBp || bp || 0) : (bp > 0 ? formatMoney(bp) : "—"));
+    setText("tx-acc-strip-bp", hasMirror ? Number(liveBp || bp || 0).toFixed(2) : (bp > 0 ? Number(bp).toFixed(2) : "0.00"));
     setText("tx-acc-blocked", hasMirror ? formatMoney(bm.blocked_amount || 0) : "—");
     setText("tx-acc-unsettled-sales", hasMirror ? formatMoney(bm.unsettled_sales || 0) : "—");
     setText("tx-acc-withdrawable", hasMirror ? formatMoney(bm.cash_available_for_withdrawal || bm.cash_balance || 0) : "—");
     setText("tx-acc-realized-pnl", formatMoney(metrics.realized_pnl || 0));
     setText("tx-acc-unrealized-pnl", formatMoney(metrics.unrealized_pnl || 0));
+
+    // Update Market Watch "Curve N" counter dynamically when real curves are present
+    if (Array.isArray(snapshot.companies)) {
+      const curveCount = snapshot.companies.filter(
+        (c) =>
+          (c.history_days || 0) >= 7 ||
+          (Array.isArray(c.sparkline_points) && c.sparkline_points.length >= 7) ||
+          (Array.isArray(c.history) && c.history.length >= 7)
+      ).length;
+      if (curveCount > 0 && !state._syncInFlight) {
+        updateCurveButtonLabel(curveCount);
+      }
+    }
+
+    if (state.activeNavView === "topstocks") renderTopStocksView();
+    if (state.activeNavView === "chart") renderChartView();
 
     // Real-time Order List update from SSE snapshot.broker_orders
     if (Array.isArray(snapshot.broker_orders)) {
@@ -1906,6 +1938,7 @@
     if (decRefreshBtn) {
       decRefreshBtn.addEventListener("click", () => loadDecisions());
     }
+    bindTopStocksAndChart();
 
     // Auto poll orders, feed status, and live decisions when active
     setInterval(loadOrders, 10000);
@@ -1924,14 +1957,23 @@
     }, 2000);
   }
 
+  function updateCurveButtonLabel(count, isSyncing = false) {
+    const lblEl = document.getElementById("tx-sync-curve-label");
+    if (lblEl) {
+      lblEl.textContent = isSyncing ? "Syncing…" : count > 0 ? `Curve ${count}` : "Curve";
+    }
+    const decBtn = document.getElementById("tx-decisions-sync-btn");
+    if (decBtn) {
+      decBtn.textContent = isSyncing ? "Syncing…" : count > 0 ? `Curve ${count}` : "Sync 30d Curves";
+    }
+  }
+
   async function sync30dCurves(btn, silent = false) {
     if (state._syncInFlight) return;
     state._syncInFlight = true;
-    const origText = btn ? btn.textContent : "";
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = "⏳ Syncing 30d...";
-    }
+    const prevLbl = document.getElementById("tx-sync-curve-label")?.textContent || "Curve";
+    if (btn) btn.disabled = true;
+    updateCurveButtonLabel(0, true);
     try {
       const res = await fetch("/api/tradexpress/sync-history", {
         method: "POST",
@@ -1940,10 +1982,7 @@
       });
       const data = await res.json();
       if (res.ok && data.ok) {
-        const label = `✓ ${data.synced_count || 0} Real Curves`;
-        const mwBtn = document.getElementById("tx-sync-history-btn");
-        if (mwBtn) mwBtn.textContent = label;
-        if (btn && btn !== mwBtn) btn.textContent = label;
+        updateCurveButtonLabel(data.synced_count || 0, false);
         if (!silent && typeof window.notify === "function") {
           window.notify(`Synced ${data.synced_count || 0} real 30-day DSE curves.`, false);
         }
@@ -1953,17 +1992,19 @@
         if (state.activeNavView === "decisions") {
           loadDecisions(true);
         }
-      } else if (!silent && typeof window.notify === "function") {
-        window.notify(`Curve sync failed: ${data.detail || res.statusText}`, true);
-        if (btn) btn.textContent = origText;
-      } else if (btn) {
-        btn.textContent = origText;
+      } else {
+        const lblEl = document.getElementById("tx-sync-curve-label");
+        if (lblEl) lblEl.textContent = prevLbl;
+        if (!silent && typeof window.notify === "function") {
+          window.notify(`Curve sync failed: ${data.detail || res.statusText}`, true);
+        }
       }
     } catch (err) {
+      const lblEl = document.getElementById("tx-sync-curve-label");
+      if (lblEl) lblEl.textContent = prevLbl;
       if (!silent && typeof window.notify === "function") {
         window.notify(`Curve sync error: ${err.message}`, true);
       }
-      if (btn) btn.textContent = origText;
     } finally {
       state._syncInFlight = false;
       if (btn) btn.disabled = false;
@@ -2069,6 +2110,327 @@
     }
   }
 
+  function bindTopStocksAndChart() {
+    document.querySelectorAll("[data-gainer-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.gainerMode = btn.dataset.gainerMode || "pct";
+        document.querySelectorAll("[data-gainer-mode]").forEach((b) =>
+          b.classList.toggle("active", b === btn)
+        );
+        renderTopStocksView();
+      });
+    });
+
+    document.querySelectorAll("[data-loser-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.loserMode = btn.dataset.loserMode || "pct";
+        document.querySelectorAll("[data-loser-mode]").forEach((b) =>
+          b.classList.toggle("active", b === btn)
+        );
+        renderTopStocksView();
+      });
+    });
+
+    const chartSel = document.getElementById("tx-chart-symbol-select");
+    if (chartSel) {
+      chartSel.addEventListener("change", () => {
+        state.chartSymbol = chartSel.value;
+        renderChartView();
+      });
+    }
+
+    const chartTradeBtn = document.getElementById("tx-chart-trade-btn");
+    if (chartTradeBtn) {
+      chartTradeBtn.addEventListener("click", () => {
+        const sym = state.chartSymbol || state.selectedSymbol;
+        if (sym) selectSymbolForTicket(sym);
+        switchNavView("trade");
+      });
+    }
+  }
+
+  function renderTopStocksView() {
+    const snap = state.lastSnapshot || {};
+    const companies = Array.isArray(snap.companies) ? snap.companies : [];
+    const activeRows = companies.filter((c) => Number(c.ltp || c.last_price || 0) > 0);
+
+    const fmtNum = (n, dec = 2) => {
+      const v = Number(n || 0);
+      return v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    };
+    const fmtInt = (n) => Math.round(Number(n || 0)).toLocaleString("en-US");
+    const getChgPct = (c) => Number(c.day_change_pct ?? c.change_pct ?? c.pct_change ?? c.curve?.day_change_pct ?? 0);
+    const getChgAbs = (c) => Number(c.day_change ?? c.change ?? c.curve?.change ?? 0);
+
+    const renderBoardRows = (tbodyId, rows, colsFn, emptyCols) => {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="${emptyCols}" class="loading-cell">Waiting for DSE market quotes…</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows
+        .map((c) => {
+          const chgPct = getChgPct(c);
+          const cls = chgPct > 0 ? "positive" : chgPct < 0 ? "negative" : "";
+          const cat = c.market_category || c.category || "A";
+          return `<tr class="tx-leader-row" data-sym="${c.symbol}">
+            <td><span class="tx-leader-sym">${toTradeXpressSymbol(c.symbol)}</span></td>
+            <td><span class="tx-cat-mini">${cat}</span></td>
+            ${colsFn(c, cls)}
+          </tr>`;
+        })
+        .join("");
+      tbody.querySelectorAll("tr[data-sym]").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const sym = tr.dataset.sym;
+          if (sym) {
+            selectSymbolForTicket(sym);
+            state.chartSymbol = sym;
+            switchNavView("trade");
+          }
+        });
+      });
+    };
+
+    const gainers = [...activeRows]
+      .filter((c) => (state.gainerMode === "chg" ? getChgAbs(c) : getChgPct(c)) > 0)
+      .sort((a, b) =>
+        state.gainerMode === "chg"
+          ? getChgAbs(b) - getChgAbs(a)
+          : getChgPct(b) - getChgPct(a)
+      )
+      .slice(0, 10);
+
+    const losers = [...activeRows]
+      .filter((c) => (state.loserMode === "chg" ? getChgAbs(c) : getChgPct(c)) < 0)
+      .sort((a, b) =>
+        state.loserMode === "chg"
+          ? getChgAbs(a) - getChgAbs(b)
+          : getChgPct(a) - getChgPct(b)
+      )
+      .slice(0, 10);
+
+    const byVol = [...activeRows]
+      .filter((c) => Number(c.volume || 0) > 0)
+      .sort((a, b) => Number(b.volume || 0) - Number(a.volume || 0))
+      .slice(0, 10);
+
+    const byTrades = [...activeRows]
+      .filter((c) => Number(c.trades || 0) > 0)
+      .sort((a, b) => Number(b.trades || 0) - Number(a.trades || 0))
+      .slice(0, 10);
+
+    const byTurnover = [...activeRows]
+      .filter((c) => Number(c.value_bdt ?? c.turnover ?? 0) > 0)
+      .sort((a, b) => Number(b.value_bdt ?? b.turnover ?? 0) - Number(a.value_bdt ?? a.turnover ?? 0))
+      .slice(0, 10);
+
+    const fullCols = (c, cls) => `
+      <td class="align-right tabular-nums">${fmtNum(c.ltp || c.last_price)}</td>
+      <td class="align-right tabular-nums ${cls}">${getChgAbs(c) > 0 ? "+" : ""}${fmtNum(getChgAbs(c))}</td>
+      <td class="align-right tabular-nums ${cls}">${getChgPct(c) > 0 ? "+" : ""}${fmtNum(getChgPct(c))}%</td>
+      <td class="align-right tabular-nums">${fmtInt(c.volume)}</td>
+      <td class="align-right tabular-nums">${fmtInt(c.trades)}</td>
+      <td class="align-right tabular-nums">${fmtInt(c.value_bdt ?? c.turnover ?? 0)}</td>
+    `;
+
+    renderBoardRows("tx-top-gainers-body", gainers, fullCols, 8);
+    renderBoardRows("tx-top-losers-body", losers, fullCols, 8);
+    renderBoardRows(
+      "tx-active-vol-body",
+      byVol,
+      (c, cls) => `
+        <td class="align-right tabular-nums">${fmtNum(c.ltp || c.last_price)}</td>
+        <td class="align-right tabular-nums ${cls}">${fmtNum(getChgAbs(c))}</td>
+        <td class="align-right tabular-nums ${cls}">${fmtNum(getChgPct(c))}%</td>
+        <td class="align-right tabular-nums"><strong>${fmtInt(c.volume)}</strong></td>
+      `,
+      6
+    );
+    renderBoardRows(
+      "tx-active-trades-body",
+      byTrades,
+      (c, cls) => `
+        <td class="align-right tabular-nums">${fmtNum(c.ltp || c.last_price)}</td>
+        <td class="align-right tabular-nums ${cls}">${fmtNum(getChgAbs(c))}</td>
+        <td class="align-right tabular-nums ${cls}">${fmtNum(getChgPct(c))}%</td>
+        <td class="align-right tabular-nums"><strong>${fmtInt(c.trades)}</strong></td>
+      `,
+      6
+    );
+    renderBoardRows(
+      "tx-active-turnover-body",
+      byTurnover,
+      (c, cls) => `
+        <td class="align-right tabular-nums">${fmtNum(c.ltp || c.last_price)}</td>
+        <td class="align-right tabular-nums ${cls}">${fmtNum(getChgAbs(c))}</td>
+        <td class="align-right tabular-nums ${cls}">${fmtNum(getChgPct(c))}%</td>
+        <td class="align-right tabular-nums"><strong>${fmtInt(c.value_bdt ?? c.turnover ?? 0)}</strong></td>
+      `,
+      6
+    );
+  }
+
+  function renderChartView() {
+    const snap = state.lastSnapshot || {};
+    const companies = Array.isArray(snap.companies) ? snap.companies : [];
+    const selEl = document.getElementById("tx-chart-symbol-select");
+    const hostEl = document.getElementById("tx-chart-svg-host");
+    if (!selEl || !hostEl) return;
+
+    if (!companies.length) {
+      hostEl.innerHTML = `<div class="loading-cell">Waiting for TradeXpress market quotes…</div>`;
+      return;
+    }
+
+    const extractCurvePts = (c) => {
+      const src =
+        Array.isArray(c?.sparkline_points) && c.sparkline_points.length >= 2
+          ? c.sparkline_points
+          : Array.isArray(c?.history) && c.history.length >= 2
+            ? c.history
+            : [];
+      return src
+        .map((p) => Number(p && typeof p === "object" ? (p.close ?? p.price ?? p.value ?? p.ltp) : p))
+        .filter((v) => Number.isFinite(v) && v > 0);
+    };
+
+    const sorted = [...companies].sort((a, b) => {
+      const aPts = extractCurvePts(a).length;
+      const bPts = extractCurvePts(b).length;
+      if (bPts !== aPts) return bPts - aPts;
+      return String(a.symbol).localeCompare(String(b.symbol));
+    });
+
+    const targetSym =
+      state.chartSymbol && sorted.some((c) => c.symbol === state.chartSymbol)
+        ? state.chartSymbol
+        : sorted.some((c) => c.symbol === state.selectedSymbol)
+          ? state.selectedSymbol
+          : sorted[0].symbol;
+    state.chartSymbol = targetSym;
+
+    selEl.innerHTML = sorted
+      .map((c) => {
+        const ptsLen = extractCurvePts(c).length || (c.history_days || 0);
+        const tag = ptsLen >= 7 ? ` (${ptsLen}d)` : "";
+        return `<option value="${c.symbol}"${c.symbol === targetSym ? " selected" : ""}>${toTradeXpressSymbol(c.symbol)}${tag}</option>`;
+      })
+      .join("");
+
+    const company = sorted.find((c) => c.symbol === targetSym) || sorted[0];
+    const ltp = Number(company.ltp || company.last_price || 0);
+    const chg = Number(company.day_change ?? company.change ?? company.curve?.change ?? 0);
+    const chgPct = Number(company.day_change_pct ?? company.change_pct ?? company.curve?.day_change_pct ?? 0);
+
+    setText("tx-chart-ltp", ltp > 0 ? `৳${ltp.toFixed(2)}` : "—");
+    const chgEl = document.getElementById("tx-chart-chg");
+    if (chgEl) {
+      chgEl.textContent = `${chg >= 0 ? "+" : ""}${chg.toFixed(2)} (${chgPct >= 0 ? "+" : ""}${chgPct.toFixed(2)}%)`;
+      chgEl.className = `tx-chart-chg tabular-nums ${chgPct > 0 ? "positive" : chgPct < 0 ? "negative" : ""}`;
+    }
+
+    const sigSlot = document.getElementById("tx-chart-signal-slot");
+    if (sigSlot) {
+      sigSlot.innerHTML = "";
+      if (typeof window.badge === "function" && company.curve?.signal) {
+        sigSlot.appendChild(window.badge(company.curve.signal));
+      } else {
+        const s = company.curve?.signal || "NO_DATA";
+        sigSlot.innerHTML = `<span class="signal-badge tone-neutral">${s.replaceAll("_", " ")}</span>`;
+      }
+    }
+
+    const rawPts = extractCurvePts(company);
+
+    setText("tx-chart-curve-meta", rawPts.length >= 2 ? `${rawPts.length}-Session Real Curve` : "Intraday Quote Only (Sync Curve for 30d)");
+
+    const pts = rawPts.length >= 2 ? rawPts : (ltp > 0 ? [ltp, ltp] : []);
+    const sortedVals = [...pts].sort((a, b) => a - b);
+    const q = (p) => {
+      if (!sortedVals.length) return 0;
+      const idx = Math.min(sortedVals.length - 1, Math.max(0, Math.round((sortedVals.length - 1) * p)));
+      return sortedVals[idx];
+    };
+    const low30 = sortedVals.length ? sortedVals[0] : (company.curve?.low || ltp);
+    const high30 = sortedVals.length ? sortedVals[sortedVals.length - 1] : (company.curve?.high || ltp);
+    const buyCeil = q(0.35) || low30;
+    const sellTarget = q(0.80) || high30;
+    const netRoom = ltp > 0 && sellTarget > 0 ? ((sellTarget / ltp) - 1 - 0.01) * 100 : 0;
+
+    setText("tx-cs-ltp", ltp > 0 ? `৳${ltp.toFixed(2)}` : "—");
+    setText("tx-cs-range", low30 > 0 ? `৳${low30.toFixed(2)} – ৳${high30.toFixed(2)}` : "—");
+    setText("tx-cs-buy", buyCeil > 0 ? `৳${buyCeil.toFixed(2)}` : "—");
+    setText("tx-cs-sell", sellTarget > 0 ? `৳${sellTarget.toFixed(2)}` : "—");
+    setText("tx-cs-room", ltp > 0 && rawPts.length >= 2 ? `${netRoom >= 0 ? "+" : ""}${netRoom.toFixed(2)}%` : "—");
+    setText("tx-cs-tier", company.watchlist_category || "UNASSIGNED");
+    setText("tx-cs-cat", `${company.market_category || "A"} / ${company.settlement_type || "PUBLIC"}`);
+
+    if (!pts.length) {
+      hostEl.innerHTML = `<div class="loading-cell">No live price points available for ${company.symbol} yet.</div>`;
+      return;
+    }
+
+    const W = 760;
+    const H = 290;
+    const padL = 48;
+    const padR = 16;
+    const padT = 18;
+    const padB = 28;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const minV = Math.min(...pts, buyCeil || pts[0]) * 0.985;
+    const maxV = Math.max(...pts, sellTarget || pts[0]) * 1.015;
+    const span = Math.max(0.05, maxV - minV);
+    const xOf = (i) => padL + (pts.length === 1 ? plotW / 2 : (i / (pts.length - 1)) * plotW);
+    const yOf = (v) => padT + ((maxV - v) / span) * plotH;
+
+    const p15 = q(0.15) || minV;
+    const p40 = q(0.40) || buyCeil;
+    const p75 = q(0.75) || sellTarget;
+    const p95 = q(0.95) || high30;
+
+    const buyTop = yOf(Math.max(p15, p40));
+    const buyBot = yOf(Math.min(p15, p40));
+    const sellTop = yOf(Math.max(p75, p95));
+    const sellBot = yOf(Math.min(p75, p95));
+
+    const linePts = pts.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(" ");
+    const areaPts = `${xOf(0).toFixed(1)},${(padT + plotH).toFixed(1)} ${linePts} ${xOf(pts.length - 1).toFixed(1)},${(padT + plotH).toFixed(1)}`;
+
+    let gridLines = "";
+    for (let g = 0; g <= 4; g += 1) {
+      const val = minV + (span * g) / 4;
+      const y = yOf(val);
+      gridLines += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3 3"/>`;
+      gridLines += `<text x="${padL - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${val.toFixed(1)}</text>`;
+    }
+
+    const dots = pts
+      .map(
+        (v, i) =>
+          `<circle class="tx-chart-dot" data-idx="${i}" data-val="${v.toFixed(2)}" cx="${xOf(i).toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="3.5" fill="#0b4a3c" stroke="#ffffff" stroke-width="1.2"><title>Session ${i + 1}: ৳${v.toFixed(2)}</title></circle>`
+      )
+      .join("");
+
+    hostEl.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" class="tx-tech-chart-svg" role="img" aria-label="${company.symbol} 30-day technical price curve">
+        ${gridLines}
+        <rect x="${padL}" y="${sellTop.toFixed(1)}" width="${plotW}" height="${Math.max(4, sellBot - sellTop).toFixed(1)}" fill="rgba(5, 150, 105, 0.13)"/>
+        <rect x="${padL}" y="${buyTop.toFixed(1)}" width="${plotW}" height="${Math.max(4, buyBot - buyTop).toFixed(1)}" fill="rgba(234, 88, 12, 0.13)"/>
+        <line x1="${padL}" y1="${yOf(buyCeil).toFixed(1)}" x2="${W - padR}" y2="${yOf(buyCeil).toFixed(1)}" stroke="#ea580c" stroke-width="1.1" stroke-dasharray="4 3"/>
+        <line x1="${padL}" y1="${yOf(sellTarget).toFixed(1)}" x2="${W - padR}" y2="${yOf(sellTarget).toFixed(1)}" stroke="#059669" stroke-width="1.1" stroke-dasharray="4 3"/>
+        <polygon points="${areaPts}" fill="rgba(11, 74, 60, 0.09)"/>
+        <polyline points="${linePts}" fill="none" stroke="#0b4a3c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        ${dots}
+        <text x="${padL}" y="${H - 8}" font-size="10" fill="#64748b">Start (T-${Math.max(1, pts.length - 1)})</text>
+        <text x="${W - padR}" y="${H - 8}" text-anchor="end" font-size="10" fill="#0b4a3c" font-weight="700">Latest: ৳${pts[pts.length - 1].toFixed(2)}</text>
+      </svg>
+    `;
+  }
+
   // Expose global controller
   window.TradeXpressUI = window.tradexpressUI = {
     init,
@@ -2083,6 +2445,8 @@
     loadLearningSummary,
     loadFeedStatus,
     updateFromSnapshot,
+    renderTopStocksView,
+    renderChartView,
     toTradeXpressSymbol,
     getWatchlistColumns,
     bindWatchlistHeaderSpreadsheet,

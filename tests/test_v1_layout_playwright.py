@@ -240,9 +240,11 @@ def test_tradexpress_v1_layout_and_interactions(cockpit_server):
         restored_sidebar = page.locator("#hermes-sidebar").bounding_box()
         assert restored_sidebar["width"] >= 300, f"Sidebar failed to restore: {restored_sidebar['width']}"
 
-        # 4. Top Navigation View Switching (zero overlap)
+        # 4. Top Navigation View Switching (zero overlap, includes Top Stocks & Chart)
         views_to_test = [
+            ("tx-nav-topstocks", "tx-topstocks-view"),
             ("tx-nav-heatmap", "view-heatmap-wrap"),
+            ("tx-nav-chart", "tx-chart-view"),
             ("tx-nav-rules", "view-rules-wrap"),
             ("tx-nav-ledger", "view-ledger-wrap"),
             ("tx-nav-learning", "tx-learning-view"),
@@ -678,6 +680,69 @@ def test_tradexpress_sprint5i_operator_workflows(cockpit_server):
             return getComputedStyle(el).backgroundColor;
         }""")
         assert "15, 23, 42" not in dec_bg, f"Decisions view remained dark in Light Mode: {dec_bg}"
+
+        # 12. Verify Sprint 8I Polish: Calendar Single-Day White Pill, White Passive Mirror Text,
+        # Curve Button, Filled Account Pie Chart, Hermes Active Green + Unsquashed Changes Cards, Top Stocks & Chart
+        page.click("#tx-nav-trade")
+        time.sleep(0.3)
+
+        # Single-day white pill & DD MMM YY format
+        assert not page.locator("#market-status-dot").is_visible(), "Market status dot before DSE CLOSED must be hidden!"
+        cal_day = page.locator("#tx-hdr-cal-day").inner_text().strip()
+        cal_date = page.locator("#tx-hdr-cal-date").inner_text().strip()
+        assert len(cal_day) == 3 and cal_day.isupper(), f"Expected 3-letter uppercase weekday pill, got {cal_day!r}"
+        assert len(cal_date.split()) == 3, f"Expected 'DD MMM YY' calendar date format, got {cal_date!r}"
+
+        # Passive Mirror button crisp white text & zero status dot
+        assert page.locator("#tx-spy-status-dot").count() == 0, "Extra dot inside Passive Mirror must be removed!"
+        spy_color = page.evaluate("""() => getComputedStyle(document.getElementById('tx-passive-spy-label')).color""")
+        assert spy_color == "rgb(255, 255, 255)", f"Passive Mirror text must be crisp white, got {spy_color}"
+
+        # Curve button trendline icon + label
+        assert page.locator("#tx-sync-history-btn svg").count() >= 1, "Sync Curve button missing trendline SVG!"
+        assert "Curve" in page.locator("#tx-sync-curve-label").inner_text(), "Expected 'Curve' label inside sync button!"
+
+        # Buy button uses theme green #0b4a3c (rgb(11, 74, 60))
+        buy_bg = page.evaluate("""() => getComputedStyle(document.getElementById('tx-side-buy-btn')).backgroundColor""")
+        assert buy_bg == "rgb(11, 74, 60)", f"Buy toggle should use theme green rgb(11, 74, 60), got {buy_bg}"
+
+        # Filled Account Pie Chart
+        page.click("#tx-tab-account-summary")
+        time.sleep(0.25)
+        assert page.locator("#tx-account-donut svg.tx-pie-svg").count() == 1, "Filled TradeXpress Pie Chart SVG missing!"
+        page.screenshot(path="scratch/verify_pie_bottom.png")
+
+        # Hermes active green highlight & unsquashed Changes pane cards
+        hermes_tab_border = page.evaluate("""() => getComputedStyle(document.getElementById('tab-hermes-chat')).borderBottomColor""")
+        assert hermes_tab_border == "rgb(11, 74, 60)", f"Active Hermes tab underline must be green rgb(11, 74, 60), got {hermes_tab_border}"
+        page.click("#tab-hermes-changes")
+        time.sleep(0.35)
+        card_count = page.locator("#changes-diff-list .diff-card").count()
+        if card_count > 0:
+            first_card_box = page.locator("#changes-diff-list .diff-card").first.bounding_box()
+            assert first_card_box and first_card_box["height"] >= 45, (
+                f"Diff card in Changes pane must not squash vertically, got height={first_card_box}"
+            )
+        page.screenshot(path="scratch/verify_changes_tab.png")
+        page.click("#tab-hermes-chat")
+        time.sleep(0.2)
+
+        # Top Stocks & Chart Views screenshots + rendering checks
+        page.click("#tx-nav-topstocks")
+        time.sleep(0.3)
+        assert page.locator("#tx-top-gainers-table").is_visible(), "Top Gainers table missing!"
+        assert page.locator("#tx-top-losers-table").is_visible(), "Top Losers table missing!"
+        assert page.locator("#tx-active-turnover-table").is_visible(), "Most Active By Turnover table missing!"
+        page.screenshot(path="scratch/verify_topstocks.png")
+
+        page.click("#tx-nav-chart")
+        time.sleep(0.3)
+        assert page.locator("#tx-chart-svg-host svg").count() == 1, "Interactive technical chart SVG missing!"
+        page.screenshot(path="scratch/verify_chart.png")
+
+        page.click("#tx-nav-trade")
+        time.sleep(0.25)
+        page.screenshot(path="scratch/verify_v1_light.png")
 
         browser.close()
 

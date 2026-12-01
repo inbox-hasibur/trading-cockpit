@@ -101,10 +101,11 @@ function setPnl(id, value, asPercentage = false) {
 
 function tone(action) {
   if (/CRASH|BLOCKED|INVALID|KILL_SWITCH|NOT_AUTHENTICATED|SCHEMA_CHANGED/.test(action)) return "negative";
+  if (/MID_RANGE|AVERAGE/.test(action)) return "mid";
   if (/PREVIEW_BUY|PREVIEW_SELL|PREVIEW|MASTER_OFF|CAPS|LOCK|LOSS|DISABLED|ODD|STALE/.test(action)) return "amber";
   if (/BUY_ZONE|^BUY$|LIVE/.test(action)) return "buy";
   if (/SELL_ZONE|^SELL$|SELL_TIER|RECOVERY|PULLBACK|RUNNER/.test(action)) return "sell";
-  if (/WAIT|MID_RANGE|NO_CHURN|BUDGET|MARKET_CLOSED|NO_SESSION|NO_DATA|LAST_CLOSE/.test(action)) return "neutral";
+  if (/WAIT|NO_CHURN|BUDGET|MARKET_CLOSED|NO_SESSION|NO_DATA|LAST_CLOSE/.test(action)) return "neutral";
   if (/MATURE/.test(action)) return "positive";
   return "neutral";
 }
@@ -1460,15 +1461,6 @@ function tickMarketClock() {
   const pillBtn = $("topbar-clock-widget");
   const tmodeBadge = $("topbar-tmode-badge");
 
-  const app = (state.snapshot && state.snapshot.app) || {};
-  const tradingMode = app.trading_mode || (state.snapshot && state.snapshot.trading_mode) || "LIVE_HOURS";
-  const isTestMode = tradingMode === "TEST_OFFHOURS";
-
-  if (tmodeBadge) {
-    tmodeBadge.textContent = isTestMode ? "Test Mode" : "Live Hours";
-    tmodeBadge.className = `topbar-tmode-badge ${isTestMode ? "badge-test" : "badge-live"}`;
-  }
-
   const now = new Date();
   const dhakaStr = now.toLocaleString("en-US", { timeZone: "Asia/Dhaka" });
   const dhakaDate = new Date(dhakaStr);
@@ -1479,12 +1471,49 @@ function tickMarketClock() {
   const seconds = dhakaDate.getSeconds();
   const totalMinutes = hours * 60 + minutes;
 
+  // DSE continuous + post-closing session is Sun-Thu 10:00–14:10 BST
   const openMinutes = 10 * 60;
-  const closeMinutes = 14 * 60 + 30;
-
+  const closeMinutes = 14 * 60 + 10;
   const isTradingDay = dayOfWeek >= 0 && dayOfWeek <= 4;
+  const isMarketLiveNow = isTradingDay && totalMinutes >= openMinutes && totalMinutes < closeMinutes;
 
-  if (isTradingDay && totalMinutes >= openMinutes && totalMinutes < closeMinutes) {
+  if (tmodeBadge) {
+    if (isMarketLiveNow) {
+      tmodeBadge.textContent = "LIVE";
+      tmodeBadge.className = "topbar-tmode-badge badge-live is-live-now";
+      tmodeBadge.hidden = false;
+      tmodeBadge.style.display = "inline-flex";
+    } else {
+      tmodeBadge.textContent = "LIVE";
+      tmodeBadge.hidden = true;
+      tmodeBadge.style.display = "none";
+    }
+  }
+
+  const timerValEl = $("tx-hdr-clock-val");
+  if (timerValEl) {
+    const hh = String(hours).padStart(2, "0");
+    const mm = String(minutes).padStart(2, "0");
+    const ss = String(seconds).padStart(2, "0");
+    timerValEl.textContent = `${hh}:${mm}:${ss}`;
+  }
+
+  const calDayEl = $("tx-hdr-cal-day");
+  if (calDayEl) {
+    const dayNames = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    calDayEl.textContent = dayNames[dayOfWeek] || "DAY";
+  }
+
+  const calDateEl = $("tx-hdr-cal-date");
+  if (calDateEl) {
+    const monthShort = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    const dNum = String(dhakaDate.getDate()).padStart(2, "0");
+    const mStr = monthShort[dhakaDate.getMonth()] || "JAN";
+    const yStr = String(dhakaDate.getFullYear()).slice(-2);
+    calDateEl.textContent = `${dNum} ${mStr} ${yStr}`;
+  }
+
+  if (isMarketLiveNow) {
     if (dot) dot.className = "status-dot clock-dot open";
     if (statusTxt) statusTxt.textContent = "DSE OPEN";
     const diffSec = (closeMinutes * 60) - (totalMinutes * 60 + seconds);

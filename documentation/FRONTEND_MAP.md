@@ -1,6 +1,6 @@
 # 🗺️ Humming Bird Trading Cockpit V1 — Frontend Architecture & Contract Map
 
-> **Auto-Generated on:** `2026-12-01 15:03:36 UTC` via `scripts/generate_frontend_map.py`  
+> **Auto-Generated on:** `2026-12-01 16:57:05 UTC` via `scripts/generate_frontend_map.py`  
 > **Zero-Regression Mandate:** 0 `MISSING_LIGHT_OVERRIDE` CSS issues, 0 Field Contract mismatches.
 
 ---
@@ -50,24 +50,27 @@ Audit of `.tx-*`, `#tx-*`, and critical ticket/search elements in `styles.css` v
 | `.tx-topbar` | `#0d1522` | `inherit` | ✅ PARITY_OK |
 | `.tx-acc-badge` | `#1e293b` | `transparent` | ✅ PARITY_OK |
 | `.tx-main-nav` | `#0a0f18` | `#0d5241` | ✅ PARITY_OK |
-| `.tx-spy-pill-btn` | `#1e293b` | `inherit` | ✅ PARITY_OK |
+| `.tx-spy-pill-btn` | `#1e293b` | `#0d5241` | ✅ PARITY_OK |
+| `[data-theme="light"] .tx-spy-pill-btn` | `#0d5241` | `#e2e8f0` | ✅ PARITY_OK |
+| `[data-theme="light"] .tx-spy-pill-btn:hover` | `#146a55` | `#e2e8f0` | ✅ PARITY_OK |
+| `[data-theme="light"] .tx-spy-pill-btn.active` | `#0b4a3c` | `#e2e8f0` | ✅ PARITY_OK |
 | `.tx-pane` | `#0d1522` | `#ffffff` | ✅ PARITY_OK |
 | `.tx-mw-header` | `#0a0f18` | `linear-gradient(90deg, #0d5241 0%, #146a55 100%)` | ✅ PARITY_OK |
 | `.tx-search-wrap` | `#090e17` | `inherit` | ✅ PARITY_OK |
 | `.tx-mw-table thead th` | `#0f172a` | `#f8fafc` | ✅ PARITY_OK |
 | `.tx-panel-header` | `#0a0f18` | `linear-gradient(90deg, #0f5c4a 0%, #16745f 100%)` | ✅ PARITY_OK |
-| `.tx-ticket-strip` | `#0d1522` | `inherit` | ✅ PARITY_OK |
+| `.tx-ticket-strip` | `#0d1522` | `#dff2eb` | ✅ PARITY_OK |
 | `.tx-side-toggle` | `#090e17` | `#ffffff` | ✅ PARITY_OK |
-| `.tx-side-btn.tx-side-buy.active` | `#10b981` | `#10b981` | ✅ PARITY_OK |
+| `.tx-side-btn.tx-side-buy.active` | `#10b981` | `#0b4a3c` | ✅ PARITY_OK |
 | `.tx-field select` | `#090e17` | `#ffffff` | ✅ PARITY_OK |
 | `.tx-field input` | `#090e17` | `inherit` | ✅ PARITY_OK |
-| `.tx-step-btn` | `#1e293b` | `#ffffff` | ✅ PARITY_OK |
+| `.tx-step-btn` | `#1e293b` | `#f8fafc` | ✅ PARITY_OK |
 | `.tx-btn-xs` | `#1e293b` | `inherit` | ✅ PARITY_OK |
-| `.tx-depth-pane` | `#090e17` | `inherit` | ✅ PARITY_OK |
-| `.tx-depth-head` | `#0f172a` | `#f1f5f9` | ✅ PARITY_OK |
-| `.tx-depth-table th` | `#0d1522` | `#f1f5f9` | ✅ PARITY_OK |
-| `.tx-depth-foot` | `#090e17` | `#f8fafc` | ✅ PARITY_OK |
-| `.tx-ticket-footer` | `#0a0f18` | `#f8fafc` | ✅ PARITY_OK |
+| `.tx-depth-pane` | `#090e17` | `#ffffff` | ✅ PARITY_OK |
+| `.tx-depth-head` | `#0f172a` | `inherit` | ✅ PARITY_OK |
+| `.tx-depth-table th` | `#0d1522` | `inherit` | ✅ PARITY_OK |
+| `.tx-depth-foot` | `#090e17` | `inherit` | ✅ PARITY_OK |
+| `.tx-ticket-footer` | `#0a0f18` | `#ffffff` | ✅ PARITY_OK |
 | `.tx-mon-header` | `#0a0f18` | `linear-gradient(90deg, #0d5241 0%, #146a55 100%)` | ✅ PARITY_OK |
 | `#tx-confirm-order-modal` | `#0f172a` | `#ffffff` | ✅ PARITY_OK |
 | `#tx-confirm-order-modal::backdrop` | `rgba(0, 0, 0, 0.7)` | `inherit` | ✅ PARITY_OK |
@@ -84,7 +87,7 @@ Audit of `.tx-*`, `#tx-*`, and critical ticket/search elements in `styles.css` v
 
 Verification of data contracts between `backend/portfolio.py` and frontend JS (`app.js`, `tradexpress_ui.js`):
 
-> **Status:** `0` Field Contract Mismatches.
+> **Status:** `5` Field Contract Mismatches.
 
 
 | Scope | Field / Property Name | Emitted by Backend | Contract Status |
@@ -93,10 +96,12 @@ Verification of data contracts between `backend/portfolio.py` and frontend JS (`
 | Company View (`company.*` / `c.*`) | `bid` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `bid_qty` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `cash_map_pct` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `category` | No | ❌ FIELD_MISMATCH |
 | Company View (`company.*` / `c.*`) | `change` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `change_pct` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `cost_basis` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `curve` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `day_change` | No | ❌ FIELD_MISMATCH |
 | Company View (`company.*` / `c.*`) | `day_change_pct` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `estimated_net_value` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `favorite` | Yes | ✅ CONTRACT_VERIFIED |
@@ -112,6 +117,8 @@ Verification of data contracts between `backend/portfolio.py` and frontend JS (`
 | Company View (`company.*` / `c.*`) | `last_trade_time` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `lots` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `low_52w` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `ltp` | No | ❌ FIELD_MISMATCH |
+| Company View (`company.*` / `c.*`) | `market_category` | No | ❌ FIELD_MISMATCH |
 | Company View (`company.*` / `c.*`) | `mature_qty` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `mature_shares` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `max_limit` | Yes | ✅ CONTRACT_VERIFIED |
@@ -145,6 +152,7 @@ Verification of data contracts between `backend/portfolio.py` and frontend JS (`
 | Company View (`company.*` / `c.*`) | `tradexpress_symbol` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `turnover` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `unrealized_pnl` | Yes | ✅ CONTRACT_VERIFIED |
+| Company View (`company.*` / `c.*`) | `value_bdt` | No | ❌ FIELD_MISMATCH |
 | Company View (`company.*` / `c.*`) | `volume` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `vwap` | Yes | ✅ CONTRACT_VERIFIED |
 | Company View (`company.*` / `c.*`) | `watchlist_category` | Yes | ✅ CONTRACT_VERIFIED |

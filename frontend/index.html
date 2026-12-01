@@ -7,12 +7,12 @@
   <meta name="description" content="Humming Bird: TradeXpress 2.0 Terminal & real-time market telemetry cockpit for DSE workflows.">
   <title>Humming Bird · TradeXpress Cockpit V1</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/assets/styles.css?v=8h">
-  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8h">
-  <script src="/assets/charts.js?v=8h" defer></script>
-  <script src="/assets/hermes_ui.js?v=8h" defer></script>
-  <script src="/assets/app.js?v=8h" defer></script>
-  <script src="/assets/tradexpress_ui.js?v=8h" defer></script>
+  <link rel="stylesheet" href="/assets/styles.css?v=8j">
+  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8j">
+  <script src="/assets/charts.js?v=8j" defer></script>
+  <script src="/assets/hermes_ui.js?v=8j" defer></script>
+  <script src="/assets/app.js?v=8j" defer></script>
+  <script src="/assets/tradexpress_ui.js?v=8j" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to trade terminal</a>
@@ -77,14 +77,27 @@
         </div>
 
         <div class="topbar-right tx-topbar-telemetry">
-          <!-- Market Status Clock Widget -->
-          <button class="topbar-market-pill" id="topbar-clock-widget" type="button" title="DSE Trading Session & Trading Mode (Click to open Settings)">
-            <span class="status-dot clock-dot" id="market-status-dot"></span>
-            <span class="market-pill-status" id="market-status-text">DSE CLOSED</span>
-            <span class="market-pill-sep">·</span>
-            <span class="market-pill-countdown" id="market-countdown-text">next in ...</span>
-            <span class="topbar-tmode-badge badge-live" id="topbar-tmode-badge">Live Hours</span>
+          <!-- Stacked Borderless Market Status Clock Widget (matches left KPI look) -->
+          <button class="topbar-market-pill tx-tele-clock-btn" id="topbar-clock-widget" type="button" title="DSE Trading Session & Trading Mode (Click to open Settings)">
+            <span class="tx-tele-label tx-clock-eyebrow">
+              <span class="status-dot clock-dot" id="market-status-dot" style="display:none !important;" aria-hidden="true"></span>
+              <span class="market-pill-status" id="market-status-text">DSE CLOSED</span>
+              <span class="topbar-tmode-badge badge-live" id="topbar-tmode-badge" hidden style="display:none;">LIVE</span>
+            </span>
+            <span class="tx-tele-val tabular-nums market-pill-countdown" id="market-countdown-text">next in ...</span>
           </button>
+
+          <!-- Extra Feature 1: Live Dhaka Session Timer -->
+          <div class="tx-tele-item tx-tele-timer" id="tx-hdr-clock-widget" title="Live DSE Exchange Clock (Asia/Dhaka BST)">
+            <span class="tx-tele-label">DSE TIMER</span>
+            <span class="tx-tele-val tabular-nums" id="tx-hdr-clock-val">--:--:--</span>
+          </div>
+
+          <!-- Extra Feature 2: Compact Single-Day Calendar (White Day Badge + DD MMM YY) -->
+          <div class="tx-tele-item tx-tele-calendar" id="tx-hdr-cal-widget" title="DSE Trading Calendar (Asia/Dhaka BST · Sun–Thu 10:00–14:10)">
+            <span class="tx-tele-label tx-cal-label-row">CALENDAR <span class="tx-cal-day-pill" id="tx-hdr-cal-day">TUE</span></span>
+            <span class="tx-tele-val tabular-nums tx-cal-date-val" id="tx-hdr-cal-date">01 DEC 26</span>
+          </div>
 
           <!-- Labelled switch "Auto-Trade" ON / OFF -->
           <div class="topbar-automation-control" id="topbar-automation-control">
@@ -96,11 +109,11 @@
             <span class="topbar-automation-state" id="topbar-automation-state">OFF</span>
           </div>
 
-          <!-- Dedicated Decision button matching Figma brain icon -->
-          <button class="button primary tx-hdr-analyze-btn" id="tx-analyze-decide-btn" type="button" title="Analyze real TradeXpress quotes + 30d DSE curves and open Today's Decision Table"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.04Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.04Z"/></svg>Decision</button>
+          <!-- Dedicated Decision button with crisp wireframe Figma brain icon -->
+          <button class="tx-hdr-pill-btn tx-hdr-analyze-btn" id="tx-analyze-decide-btn" type="button" title="Analyze real TradeXpress quotes + 30d DSE curves and open Today's Decision Table"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.04Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.04Z"/><path d="M9 8.5c-1 .4-1.5 1.2-1.5 2"/><path d="M15 8.5c1 .4 1.5 1.2 1.5 2"/><path d="M9 14c-1 .2-1.8.8-2 1.6"/><path d="M15 14c1 .2 1.8.8 2 1.6"/></svg>Decision</button>
 
-          <!-- Passive Mirror button matching overlapping windows icon -->
-          <button type="button" class="tx-spy-pill-btn" id="tx-passive-spy-btn" title="TradeXpress Passive Mirror Status & Settings"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="tx-passive-spy-label">Passive Mirror</span></button>
+          <!-- Passive Mirror button with overlapping rounded windows icon matching Figma -->
+          <button type="button" class="tx-hdr-pill-btn tx-spy-pill-btn" id="tx-passive-spy-btn" title="TradeXpress Passive Mirror Status &amp; Settings"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg><span id="tx-passive-spy-label">Passive Mirror</span></button>
         </div>
       </header>
 
@@ -204,7 +217,9 @@
       <nav class="tx-main-nav" id="tx-main-nav" role="tablist" aria-label="TradeXpress Navigation">
         <button type="button" class="tx-nav-tab active" id="tx-nav-trade" data-tx-view="trade">Trade</button>
         <button type="button" class="tx-nav-tab" id="tx-nav-decisions" data-tx-view="decisions">Decisions</button>
+        <button type="button" class="tx-nav-tab" id="tx-nav-topstocks" data-tx-view="topstocks">Top Stocks</button>
         <button type="button" class="tx-nav-tab" id="tx-nav-heatmap" data-tx-view="heatmap">Heat Map</button>
+        <button type="button" class="tx-nav-tab" id="tx-nav-chart" data-tx-view="chart">Chart</button>
         <button type="button" class="tx-nav-tab" id="tx-nav-rules" data-tx-view="rules">Auto Rules &amp; T+2</button>
         <button type="button" class="tx-nav-tab" id="tx-nav-ledger" data-tx-view="ledger">Ledger</button>
         <button type="button" class="tx-nav-tab" id="tx-nav-learning" data-tx-view="learning">Learning</button>
@@ -326,7 +341,7 @@
             <div class="tx-mw-filters">
               <label class="tx-search-wrap">
                 <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m12 12 5 5"/></svg>
-                <input type="search" id="company-search" placeholder="Filter" aria-label="Filter symbol">
+                <input type="search" id="company-search" placeholder="Search" aria-label="Filter symbol">
               </label>
               <select class="tx-mw-select" id="tx-mw-board-select" aria-label="Market Board">
                 <option value="MAIN">Main</option>
@@ -335,35 +350,33 @@
               </select>
               <div class="tx-mw-inst-pills" id="tx-mw-inst-pills" role="group" aria-label="Instrument Type">
                 <button type="button" class="tx-mw-inst-btn active" data-inst="ALL">All</button>
-                <button type="button" class="tx-mw-inst-btn" data-inst="MUTUAL_FUND">Mutual Funds</button>
+                <button type="button" class="tx-mw-inst-btn" data-inst="MUTUAL_FUND">MF</button>
                 <button type="button" class="tx-mw-inst-btn" data-inst="EQUITY">Equity</button>
-                <button type="button" class="tx-mw-inst-btn" data-inst="BOND">Corp Bonds</button>
-                <button type="button" class="tx-mw-inst-btn" data-inst="DEBENTURE">DEBENTURE</button>
+                <button type="button" class="tx-mw-inst-btn" data-inst="BOND">Bonds</button>
                 <button type="button" class="tx-mw-inst-btn" data-inst="INDICES">Indices</button>
-                <button type="button" class="tx-mw-inst-btn" data-inst="GOV_BOND">Gov Bond</button>
               </div>
               <select class="tx-mw-select" id="tx-mw-sector-select" aria-label="Filter by Sector">
                 <option value="ALL">All Sectors</option>
               </select>
               <select class="tx-mw-select" id="tx-mw-settlement-select" aria-label="Settlement Board">
-                <option value="ALL" selected>Public Board</option>
-                <option value="PUBLIC">PUBLIC Only</option>
-                <option value="SPOT">SPOT Only</option>
+                <option value="ALL" selected>Public</option>
+                <option value="PUBLIC">PUBLIC</option>
+                <option value="SPOT">SPOT</option>
               </select>
               <label class="tx-check-filter" title="Hide Z-Category and SPOT Settlement stocks">
                 <input type="checkbox" id="filter-hide-z-spot"> Hide Z/SPOT
               </label>
               <label class="tx-check-filter" title="Show only stocks currently held in portfolio">
-                <input type="checkbox" id="filter-held-only"> Held Only
+                <input type="checkbox" id="filter-held-only"> Held
               </label>
             </div>
             <div class="tx-mw-toolbar-right">
               <label class="tx-check-filter" title="Show only symbols with positive turnover/volume today">
-                <input type="checkbox" id="filter-today-traded"> Today Traded
+                <input type="checkbox" id="filter-today-traded"> Traded
               </label>
-              <button type="button" class="button tiny secondary tx-sync-history-btn" id="tx-sync-history-btn" title="Fetch real 30-day DSE daily candles for Watchlist symbols">📈 Sync 30d Curves</button>
+              <button type="button" class="button tiny secondary tx-sync-history-btn" id="tx-sync-history-btn" title="Sync 30-day DSE daily curves when available"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> <span id="tx-sync-curve-label">Curve</span></button>
               <div class="tx-more-cols-wrap">
-                <button type="button" class="tx-more-cols-btn" id="tx-mw-more-cols-btn" title="Show, hide, or reset spreadsheet columns">More Columns &#9662;</button>
+                <button type="button" class="tx-more-cols-btn" id="tx-mw-more-cols-btn" title="Show, hide, or reset spreadsheet columns">Columns &#9662;</button>
                 <div class="tx-mw-cols-menu" id="tx-mw-columns-menu" hidden></div>
               </div>
             </div>
@@ -617,8 +630,15 @@
                 </div>
               </div>
 
-              <!-- Pane 3: Account Summary (Single Real H9210 Live Mirror + Donut) -->
+              <!-- Pane 3: Account Summary (Single Real H9210 Live Mirror + Pie) -->
               <div class="tx-mon-subpane" id="tx-pane-account-summary" hidden>
+                <div class="tx-acc-top-strip">
+                  <span>Portfolio</span>
+                  <strong class="tx-acc-chip">H9210 ▾</strong>
+                  <span>Currency</span>
+                  <strong class="tx-acc-chip">BDT ▾</strong>
+                  <span>Buying Power <strong id="tx-acc-strip-bp" class="positive tabular-nums">—</strong></span>
+                </div>
                 <div class="tx-acc-summary-split">
                   <div class="tx-acc-summary-table-wrap">
                     <table class="tx-acc-kv-table">
@@ -728,6 +748,106 @@
         </div>
       </section>
 
+      <!-- VIEW 1.7: TOP STOCKS LEADERBOARDS (TradeXpress Parity) -->
+      <section id="tx-topstocks-view" class="workspace-view view-hidden tx-topstocks-section" hidden>
+        <div class="tx-topstocks-top-grid">
+          <article class="tx-leader-card">
+            <header class="tx-leader-head">
+              <div class="tx-leader-title-row">
+                <strong class="tx-leader-title">Top Gainers</strong>
+                <div class="tx-leader-mode-tabs">
+                  <button type="button" class="tx-leader-pill active" id="tx-gainer-pct-btn" data-gainer-mode="pct">By Change %</button>
+                  <button type="button" class="tx-leader-pill" id="tx-gainer-chg-btn" data-gainer-mode="chg">By Change</button>
+                </div>
+              </div>
+              <div class="tx-leader-filters">
+                <span class="tx-leader-badge">DSE</span>
+                <span class="tx-leader-badge muted-badge">Main</span>
+              </div>
+            </header>
+            <div class="table-scroll tx-leader-scroll">
+              <table class="tx-table tx-leader-table" id="tx-top-gainers-table">
+                <thead>
+                  <tr><th>Symbol</th><th>Cat</th><th class="align-right">Last Traded</th><th class="align-right">Chg</th><th class="align-right">% Chg</th><th class="align-right">Volume</th><th class="align-right">Trades</th><th class="align-right">Turnover</th></tr>
+                </thead>
+                <tbody id="tx-top-gainers-body"><tr><td colspan="8" class="loading-cell">Waiting for DSE market quotes…</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="tx-leader-card">
+            <header class="tx-leader-head">
+              <div class="tx-leader-title-row">
+                <strong class="tx-leader-title">Top Losers</strong>
+                <div class="tx-leader-mode-tabs">
+                  <button type="button" class="tx-leader-pill active" id="tx-loser-pct-btn" data-loser-mode="pct">By Change %</button>
+                  <button type="button" class="tx-leader-pill" id="tx-loser-chg-btn" data-loser-mode="chg">By Change</button>
+                </div>
+              </div>
+              <div class="tx-leader-filters">
+                <span class="tx-leader-badge">DSE</span>
+                <span class="tx-leader-badge muted-badge">Main</span>
+              </div>
+            </header>
+            <div class="table-scroll tx-leader-scroll">
+              <table class="tx-table tx-leader-table" id="tx-top-losers-table">
+                <thead>
+                  <tr><th>Symbol</th><th>Cat</th><th class="align-right">Last Traded</th><th class="align-right">Chg</th><th class="align-right">% Chg</th><th class="align-right">Volume</th><th class="align-right">Trades</th><th class="align-right">Turnover</th></tr>
+                </thead>
+                <tbody id="tx-top-losers-body"><tr><td colspan="8" class="loading-cell">Waiting for DSE market quotes…</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <div class="tx-topstocks-bottom-grid">
+          <article class="tx-leader-card">
+            <header class="tx-leader-head">
+              <strong class="tx-leader-title">Most Active By Volume</strong>
+              <div class="tx-leader-filters"><span class="tx-leader-badge">DSE</span></div>
+            </header>
+            <div class="table-scroll tx-leader-scroll">
+              <table class="tx-table tx-leader-table" id="tx-active-vol-table">
+                <thead>
+                  <tr><th>Symbol</th><th>Cat</th><th class="align-right">Last Traded</th><th class="align-right">Chg</th><th class="align-right">% Chg</th><th class="align-right">Volume</th></tr>
+                </thead>
+                <tbody id="tx-active-vol-body"><tr><td colspan="6" class="loading-cell">Waiting for quotes…</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="tx-leader-card">
+            <header class="tx-leader-head">
+              <strong class="tx-leader-title">Most Active By Trades</strong>
+              <div class="tx-leader-filters"><span class="tx-leader-badge">DSE</span></div>
+            </header>
+            <div class="table-scroll tx-leader-scroll">
+              <table class="tx-table tx-leader-table" id="tx-active-trades-table">
+                <thead>
+                  <tr><th>Symbol</th><th>Cat</th><th class="align-right">Last Traded</th><th class="align-right">Chg</th><th class="align-right">% Chg</th><th class="align-right">Trades</th></tr>
+                </thead>
+                <tbody id="tx-active-trades-body"><tr><td colspan="6" class="loading-cell">Waiting for quotes…</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="tx-leader-card">
+            <header class="tx-leader-head">
+              <strong class="tx-leader-title">Most Active By Turnover</strong>
+              <div class="tx-leader-filters"><span class="tx-leader-badge">DSE</span></div>
+            </header>
+            <div class="table-scroll tx-leader-scroll">
+              <table class="tx-table tx-leader-table" id="tx-active-turnover-table">
+                <thead>
+                  <tr><th>Symbol</th><th>Cat</th><th class="align-right">Last Traded</th><th class="align-right">Chg</th><th class="align-right">% Chg</th><th class="align-right">Turnover</th></tr>
+                </thead>
+                <tbody id="tx-active-turnover-body"><tr><td colspan="6" class="loading-cell">Waiting for quotes…</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
       <!-- VIEW 2: HEAT MAP -->
       <div id="view-heatmap-wrap" class="workspace-view view-hidden" hidden>
         <section class="panel market-map-panel section-anchor" id="market-map" style="margin-top: 18px;">
@@ -785,6 +905,48 @@
         </section>
 
       </div>
+
+      <!-- VIEW 2.5: INTERACTIVE TECHNICAL CHART -->
+      <section id="tx-chart-view" class="workspace-view view-hidden tx-chart-section" hidden>
+        <div class="tx-chart-toolbar">
+          <div class="tx-chart-sym-pick">
+            <label for="tx-chart-symbol-select" class="tx-chart-lbl">Symbol</label>
+            <select id="tx-chart-symbol-select" class="tx-mw-select tx-chart-select" aria-label="Select symbol for technical chart"></select>
+            <span class="tx-chart-ltp tabular-nums" id="tx-chart-ltp">—</span>
+            <span class="tx-chart-chg tabular-nums" id="tx-chart-chg">—</span>
+            <span id="tx-chart-signal-slot"></span>
+          </div>
+          <div class="tx-chart-actions">
+            <span class="outline-badge" id="tx-chart-curve-meta">No 30d curve yet</span>
+            <button type="button" class="button tiny primary" id="tx-chart-trade-btn">Trade Selected</button>
+          </div>
+        </div>
+        <div class="tx-chart-main-grid">
+          <div class="tx-chart-canvas-card">
+            <div class="tx-chart-legend-strip">
+              <span class="tx-cl-item"><i style="background:#0b4a3c;"></i> Price Curve</span>
+              <span class="tx-cl-item"><i style="background:#ea580c;"></i> Buy Zone (P15–P40)</span>
+              <span class="tx-cl-item"><i style="background:#059669;"></i> Sell Zone (P75–P95)</span>
+              <span class="tx-cl-item"><i style="background:#2563eb;"></i> Support / Resistance</span>
+            </div>
+            <div id="tx-chart-svg-host" class="tx-chart-svg-host">
+              <div class="loading-cell">Select a symbol with 30d curve data to inspect price action and trade zones.</div>
+            </div>
+          </div>
+          <aside class="tx-chart-stats-card" id="tx-chart-stats-card">
+            <h4>Technical Range Stats</h4>
+            <div class="tx-chart-kv-list" id="tx-chart-kv-list">
+              <div class="tx-chart-kv"><span>Last Traded (LTP)</span><strong id="tx-cs-ltp">—</strong></div>
+              <div class="tx-chart-kv"><span>30d Low / High</span><strong id="tx-cs-range">—</strong></div>
+              <div class="tx-chart-kv"><span>Buy Zone Ceil (P35)</span><strong id="tx-cs-buy">—</strong></div>
+              <div class="tx-chart-kv"><span>Sell Target (P80)</span><strong id="tx-cs-sell">—</strong></div>
+              <div class="tx-chart-kv"><span>Net Gain Room (after 1% fee)</span><strong id="tx-cs-room">—</strong></div>
+              <div class="tx-chart-kv"><span>Watchlist Tier</span><strong id="tx-cs-tier">—</strong></div>
+              <div class="tx-chart-kv"><span>Settlement / Category</span><strong id="tx-cs-cat">—</strong></div>
+            </div>
+          </aside>
+        </div>
+      </section>
 
       <!-- VIEW 3: AUTO RULES & T+2 -->
       <div id="view-rules-wrap" class="workspace-view view-hidden" hidden>
@@ -1425,13 +1587,13 @@
             <div class="chat-composer-toolbar">
               <div class="chat-composer-left">
                 <button type="button" class="hermes-compose-circle-btn" id="hermes-compose-plus-btn" title="Quick Prompts &amp; Shortcuts" aria-label="Open shortcuts">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                 </button>
                 <div class="model-picker-wrap bottom-model-picker">
                   <button type="button" class="bottom-model-btn hermes-figma-model-pill" id="hermes-model-trigger" title="Switch Hermes AI Brain Model" aria-haspopup="true" aria-expanded="false">
                     <span class="hermes-model-caret" aria-hidden="true">&#9652;</span>
                     <span class="hermes-provider-glyph" id="hermes-provider-glyph" aria-hidden="true">
-                      <svg width="13" height="13" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+                      <svg width="15" height="15" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
                     </span>
                     <span class="muted-label" id="provider-prefix-label" style="display:none;">GOOGLE ·</span>
                     <strong id="hermes-active-model-name">gemini-3.1-flash-lite</strong>
@@ -1446,10 +1608,10 @@
               </div>
               <div class="chat-composer-right">
                 <button type="button" class="hermes-compose-circle-btn" id="hermes-voice-btn" title="Voice input" aria-label="Voice dictation">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
                 </button>
                 <button type="submit" class="hermes-compose-send-btn" id="chat-send" aria-label="Send message" title="Send message">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                 </button>
               </div>
             </div>

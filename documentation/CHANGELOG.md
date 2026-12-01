@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B, 8C, 8D, 8E, 8F, 8G, 8H)
+## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B, 8C, 8D, 8E, 8F, 8G, 8H, 8I)
 
 ### Added
+- **Sprint 8I: UI Polish, Signal Color Semiotics, Filled Pie Chart, Hermes Tab Fixes, Top Stocks & Technical Chart Views:**
+  - `frontend/index.html`, `frontend/app.js`, `frontend/theme_light_hermes.css`, `frontend/styles.css`: Compacted `#tx-top-header` to fit cleanly on one horizontal row at `1440px`, hid `#market-status-dot` before `DSE CLOSED`, restricted red `LIVE` badge (`#topbar-tmode-badge`) to live DSE trading hours (`10:00–14:10` Sun–Thu BST), replaced 5-day calendar strip with `#tx-hdr-cal-day` (`TUE` white pill) + `#tx-hdr-cal-date` (`DD MMM YY`), removed extra `#tx-spy-status-dot` while enforcing crisp white `#ffffff` text on `#tx-passive-spy-btn`, and synchronized bottom-left Buy active/submit styling to `#0b4a3c`.
+  - `frontend/index.html`, `frontend/tradexpress_ui.js`, `frontend/theme_light_hermes.css`: Replaced `↻ Sync Curves` with trendline curve icon + dynamic `"Curve N"` count (`#tx-sync-curve-label`), enforced uniform `26px` control height across `.tx-mw-toolbar`, added relevant zone semiotics for compact `.signal-badge` pills (`MID_RANGE` blue, `SELL_ZONE` emerald green, `BUY_ZONE` red-orange, `CRASH_QUARANTINE` crimson), upgraded Account Summary with top strip (`H9210` / `BDT` / `Buying Power`) and filled TradeXpress SVG Pie Chart (`renderAccountDonut`), and added interactive `#tx-topstocks-view` (5 TradeXpress leaderboards) and `#tx-chart-view` (30-session curve with P15–P40 Buy / P75–P95 Sell zone overlays).
+  - `frontend/index.html`, `frontend/theme_light_hermes.css`: Updated Hermes active tab styling to `#0b4a3c` + `rgba(11, 74, 60, 0.10)`, enlarged composer/shortcut icons (`+`, `▲`, provider glyph, mic, send), and fixed vertical `.diff-card` squashing in `#pane-hermes-changes` alongside light-theme readability across Topics, Changes, and Skills panes.
+  - `tests/test_v1_layout_playwright.py`: Added Playwright assertions covering single-day white calendar pill, white Passive Mirror text, Curve icon/label, `#0b4a3c` Buy toggle, filled Account Pie Chart, green Hermes tab, unsquashed diff cards, Top Stocks leaderboards, and Technical Chart rendering.
+
 - **Sprint 8H: Left-Aligned DSE Category/Dots, Watchlist Tab Order (`All DSE` First) & Separate `Signal` Column:**
   - `frontend/app.js`, `frontend/theme_light_hermes.css`: Moved DSE Category pill (`.tx-cat-pill`: `A`/`B`/`N`/`Z`/`G`) to the far-left edge of `buildSymbolCell()`, placed `.tx-cat-dots` colored list indicators to the left of the symbol name so only `▲`/`▼` sits cleanly on the right without visual overlap.
   - `frontend/index.html`, `frontend/tradexpress_ui.js`, `frontend/app.js`: Reordered `#category-tabs` to `All DSE -> My Favorites -> GSC -> L1 -> L2`, promoted dedicated `"Signal"` column (`#col-curve-signal`) to index 3 right after `Last Traded` (removing duplicate `Cat /` prefix and `A/B/Z` badge from `buildSignalCell()`), and bumped `GRID_STORAGE_PREFIX` to `hb_grid_v3_`.

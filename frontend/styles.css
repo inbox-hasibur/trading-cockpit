@@ -1861,20 +1861,28 @@ tbody tr:last-child td {
 .signal-badge {
   display: inline-block;
   border-radius: 4px;
-  padding: 4px 6px;
-  font-size: var(--fs-xs, 11px);
-  font-weight: 600;
-  letter-spacing: .25px;
+  padding: 2px 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
   white-space: nowrap;
   background: #1d2b3a;
   color: #9bb2cd;
   border: 1px solid #2b3c50;
 }
 
-.signal-badge.tone-positive {
-  background: var(--green-bg);
-  color: var(--green);
+.signal-badge.tone-positive,
+.signal-badge.tone-sell {
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
   border-color: rgba(52, 211, 153, 0.35);
+}
+
+.signal-badge.tone-mid {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  border-color: rgba(96, 165, 250, 0.38);
 }
 
 .signal-badge.tone-negative {
@@ -1883,17 +1891,16 @@ tbody tr:last-child td {
   border-color: rgba(248, 113, 113, 0.35);
 }
 
-.signal-badge.tone-amber,
-.signal-badge.tone-sell {
+.signal-badge.tone-amber {
   background: var(--sell-bg);
   color: var(--sell);
   border-color: rgba(251, 191, 36, 0.35);
 }
 
 .signal-badge.tone-buy {
-  background: var(--buy-bg);
-  color: var(--buy);
-  border-color: rgba(96, 165, 250, 0.35);
+  background: rgba(234, 88, 12, 0.16);
+  color: #fb923c;
+  border-color: rgba(251, 146, 60, 0.42);
 }
 
 .signal-badge.tone-neutral {
@@ -7975,20 +7982,21 @@ button.local-avatar:hover {
 }
 
 [data-theme="light"] .tx-spy-pill-btn {
-  background: #f1f5f9;
-  color: #475569;
-  border-color: #cbd5e1;
+  background: #0d5241;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.72);
 }
 
 [data-theme="light"] .tx-spy-pill-btn:hover {
-  border-color: #0284c7;
-  color: #0f172a;
+  background: #146a55;
+  border-color: #ffffff;
+  color: #ffffff;
 }
 
 [data-theme="light"] .tx-spy-pill-btn.active {
-  background: rgba(16, 185, 129, 0.12);
-  color: #059669;
-  border-color: rgba(16, 185, 129, 0.4);
+  background: #0b4a3c;
+  color: #ffffff;
+  border-color: #ffffff;
 }
 
 .tx-feed-bridge-ctrl {
@@ -8086,15 +8094,15 @@ button.local-avatar:hover {
 .tx-top-header,
 .tx-topbar {
   margin: 0 !important;
-  padding: 6px 12px !important;
-  min-height: 48px !important;
+  padding: 5px 10px !important;
+  min-height: 44px !important;
   max-height: none !important;
   border-bottom: 1px solid #1e293b !important;
   background: #0a0f18 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 8px 12px !important;
+  gap: 5px 8px !important;
   flex-shrink: 0 !important;
   flex-wrap: wrap !important;
   overflow: visible !important;
@@ -8108,15 +8116,15 @@ button.local-avatar:hover {
 .tx-topbar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
 .tx-topbar-telemetry {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: nowrap;
+  gap: 5px;
+  flex-wrap: wrap;
   flex-shrink: 1;
   min-width: 0;
   justify-content: flex-end;
