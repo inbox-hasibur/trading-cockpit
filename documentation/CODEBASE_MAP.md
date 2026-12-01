@@ -1,6 +1,6 @@
 # 🗺️ Codebase AST Knowledge Graph & Architecture Radar
 
-> Auto-generated via `scripts/generate_code_map.py` (Zero-dependency stdlib AST inspection) on **2026-12-01 14:52:46 UTC**.
+> Auto-generated via `scripts/generate_code_map.py` (Zero-dependency stdlib AST inspection) on **2026-12-01 15:03:36 UTC**.
 > **Core Strategy Invariants:**
 > - **Strict No-Loss Guarantee:** Never sell at net loss (< 0% net P/L after round-trip 1.00% fees).
 > - **Sequential No-Regret Selling:** 25% / 25% / 25% profit tiers (+1.5%, +3.5%, +6.0% net) + 25% runner.
@@ -223,9 +223,9 @@ trading-cockpit/
 
 | Extension / Type | File Count | Total Lines of Code | Description |
 | :--- | :--- | :--- | :--- |
-| `.py` | 104 | 34,719 | Python Core Kernel, Engine, Tests & Plugins |
-| `.css` | 2 | 14,911 | Custom Dark / Light / Terminal Design System |
-| `.js` | 8 | 9,280 | Vanilla ES6+ Reactive Terminal Controller & UI |
+| `.py` | 104 | 34,728 | Python Core Kernel, Engine, Tests & Plugins |
+| `.css` | 2 | 14,955 | Custom Dark / Light / Terminal Design System |
+| `.js` | 8 | 9,282 | Vanilla ES6+ Reactive Terminal Controller & UI |
 | `.md` | 15 | 6,674 | Architecture & Strategy Documentation |
 | `.json` | 15 | 5,998 | Fixtures & Configuration |
 | `.html` | 2 | 1,929 | Single Page Application DOM Structure |
@@ -236,7 +236,7 @@ trading-cockpit/
 | `.txt` | 2 | 11 | Dependency Specifications |
 | `.sh` | 1 | 9 | Shell Scripts |
 | *other* | 18 | 339,860 | Other Configuration, Assets & Dotfiles |
-| **TOTAL** | **174** | **413,735** | *Entire Humming Bird Repository* |
+| **TOTAL** | **174** | **413,790** | *Entire Humming Bird Repository* |
 
 ---
 
@@ -2629,19 +2629,19 @@ Indexed **32** Pydantic contract and request/response models across `backend/` a
 | `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4347) | `L4347` | — | — | — | `rgba(16, 185, 129, 0.22) !important` | — |
 | `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4354) | `L4354` | — | — | — | `rgba(245, 158, 11, 0.24) !important` | — |
 | `.tx-bottom-split` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4831) | `L4831` | — | — | — | — | — |
-| `.chat-messages` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5206) | `L5206` | — | — | — | `#ffffff !important` | — |
-| `.model-dropup-menu` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5610) | `L5610` | — | — | — | `#ffffff !important` | — |
-| `.tx-topbar` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5691) | `L5691` | — | — | — | — | `wrap !important` |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5692) | `L5692` | — | — | — | — | `wrap !important` |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5740) | `L5740` | — | — | — | — | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5741) | `L5741` | — | — | — | — | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5748) | `L5748` | — | — | — | — | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5749) | `L5749` | — | — | — | — | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5750) | `L5750` | — | — | — | — | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5751) | `L5751` | — | — | — | — | — |
-| `.tx-bottom-split` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5790) | `L5790` | — | — | — | — | — |
-| `.app-shell` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5811) | `L5811` | — | `minmax(0, 1fr) !important` | — | — | — |
-| `.tx-mw-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5818) | `L5818` | — | — | — | — | — |
+| `.chat-messages` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5250) | `L5250` | — | — | — | `#ffffff !important` | — |
+| `.model-dropup-menu` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5654) | `L5654` | — | — | — | `#ffffff !important` | — |
+| `.tx-topbar` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5735) | `L5735` | — | — | — | — | `wrap !important` |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5736) | `L5736` | — | — | — | — | `wrap !important` |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5784) | `L5784` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5785) | `L5785` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5792) | `L5792` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5793) | `L5793` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5794) | `L5794` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5795) | `L5795` | — | — | — | — | — |
+| `.tx-bottom-split` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5834) | `L5834` | — | — | — | — | — |
+| `.app-shell` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5855) | `L5855` | — | `minmax(0, 1fr) !important` | — | — | — |
+| `.tx-mw-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5862) | `L5862` | — | — | — | — | — |
 
 
 ### 6.3 DOM Identifiers Index (`frontend/index.html`)
@@ -2790,11 +2790,11 @@ Complete catalog of all **516** distinct element IDs in `frontend/index.html` fo
 | `#tx-trade-workspace` | `<div>` | [`frontend/index.html#L307`](/frontend/index.html#L307) |
 | `#tx-market-watch` | `<section>` | [`frontend/index.html#L309`](/frontend/index.html#L309) |
 | `#category-tabs` | `<div>` | [`frontend/index.html#L313`](/frontend/index.html#L313) |
-| `#cat-all-count` | `<span>` | [`frontend/index.html#L314`](/frontend/index.html#L314) |
-| `#cat-gsc-count` | `<span>` | [`frontend/index.html#L315`](/frontend/index.html#L315) |
-| `#cat-l1-count` | `<span>` | [`frontend/index.html#L316`](/frontend/index.html#L316) |
-| `#cat-l2-count` | `<span>` | [`frontend/index.html#L317`](/frontend/index.html#L317) |
-| `#cat-dse-count` | `<span>` | [`frontend/index.html#L318`](/frontend/index.html#L318) |
+| `#cat-dse-count` | `<span>` | [`frontend/index.html#L314`](/frontend/index.html#L314) |
+| `#cat-all-count` | `<span>` | [`frontend/index.html#L315`](/frontend/index.html#L315) |
+| `#cat-gsc-count` | `<span>` | [`frontend/index.html#L316`](/frontend/index.html#L316) |
+| `#cat-l1-count` | `<span>` | [`frontend/index.html#L317`](/frontend/index.html#L317) |
+| `#cat-l2-count` | `<span>` | [`frontend/index.html#L318`](/frontend/index.html#L318) |
 | `#company-count` | `<span>` | [`frontend/index.html#L322`](/frontend/index.html#L322) |
 | `#company-search` | `<input>` | [`frontend/index.html#L329`](/frontend/index.html#L329) |
 | `#tx-mw-board-select` | `<select>` | [`frontend/index.html#L331`](/frontend/index.html#L331) |
@@ -2809,7 +2809,7 @@ Complete catalog of all **516** distinct element IDs in `frontend/index.html` fo
 | `#tx-mw-columns-menu` | `<div>` | [`frontend/index.html#L367`](/frontend/index.html#L367) |
 | `#watchlist` | `<table>` | [`frontend/index.html#L374`](/frontend/index.html#L374) |
 | `#watchlist-thead` | `<thead>` | [`frontend/index.html#L375`](/frontend/index.html#L375) |
-| `#col-curve-signal` | `<th>` | [`frontend/index.html#L401`](/frontend/index.html#L401) |
+| `#col-curve-signal` | `<th>` | [`frontend/index.html#L380`](/frontend/index.html#L380) |
 | `#col-held-mature` | `<th>` | [`frontend/index.html#L403`](/frontend/index.html#L403) |
 | `#col-buy-cap` | `<th>` | [`frontend/index.html#L405`](/frontend/index.html#L405) |
 | `#watchlist-body` | `<tbody>` | [`frontend/index.html#L408`](/frontend/index.html#L408) |
@@ -3202,34 +3202,34 @@ Complete index of all **185** JavaScript controller and rendering functions:
 | `formatCompactNumber()` | [`frontend/app.js`](/frontend/app.js#L646) | `L646` | Formatter / Utility |
 | `renderWatchlist()` | [`frontend/app.js`](/frontend/app.js#L654) | `L654` | DOM Renderer |
 | `buildSymbolCell()` | [`frontend/app.js`](/frontend/app.js#L788) | `L788` | UI Controller |
-| `buildCurveCell()` | [`frontend/app.js`](/frontend/app.js#L821) | `L821` | Canvas / Chart Geometry |
-| `buildSignalCell()` | [`frontend/app.js`](/frontend/app.js#L837) | `L837` | UI Controller |
-| `renderCanaryTheses()` | [`frontend/app.js`](/frontend/app.js#L991) | `L991` | DOM Renderer |
-| `renderInspector()` | [`frontend/app.js`](/frontend/app.js#L1025) | `L1025` | DOM Renderer |
-| `isBuyDecision()` | [`frontend/app.js`](/frontend/app.js#L1064) | `L1064` | UI Controller |
-| `isSellDecision()` | [`frontend/app.js`](/frontend/app.js#L1070) | `L1070` | UI Controller |
-| `isLockDecision()` | [`frontend/app.js`](/frontend/app.js#L1076) | `L1076` | UI Controller |
-| `isBlockedDecision()` | [`frontend/app.js`](/frontend/app.js#L1093) | `L1093` | UI Controller |
-| `renderDecisions()` | [`frontend/app.js`](/frontend/app.js#L1116) | `L1116` | DOM Renderer |
-| `renderLedger()` | [`frontend/app.js`](/frontend/app.js#L1204) | `L1204` | DOM Renderer |
-| `initMarketMapResizeObserver()` | [`frontend/app.js`](/frontend/app.js#L1408) | `L1408` | UI Controller |
-| `initTheme()` | [`frontend/app.js`](/frontend/app.js#L1434) | `L1434` | UI Controller |
-| `setTheme()` | [`frontend/app.js`](/frontend/app.js#L1438) | `L1438` | DOM Updater / State Sync |
-| `toggleTheme()` | [`frontend/app.js`](/frontend/app.js#L1449) | `L1449` | Event Handler / State Transition |
-| `tickMarketClock()` | [`frontend/app.js`](/frontend/app.js#L1454) | `L1454` | UI Controller |
-| `tickClock()` | [`frontend/app.js`](/frontend/app.js#L1536) | `L1536` | UI Controller |
-| `renderAutomationControlBar()` | [`frontend/app.js`](/frontend/app.js#L1545) | `L1545` | DOM Renderer |
-| `setAutomationConfig()` | [`frontend/app.js`](/frontend/app.js#L1886) | `L1886` | DOM Updater / State Sync |
-| `setHandoffPendingState()` | [`frontend/app.js`](/frontend/app.js#L2009) | `L2009` | DOM Updater / State Sync |
-| `executeRunModeHandoff()` | [`frontend/app.js`](/frontend/app.js#L2027) | `L2027` | UI Controller |
-| `executeHandoff()` | [`frontend/app.js`](/frontend/app.js#L2052) | `L2052` | UI Controller |
-| `switchToLiveHours()` | [`frontend/app.js`](/frontend/app.js#L2153) | `L2153` | Event Handler / State Transition |
-| `switchToTestMode()` | [`frontend/app.js`](/frontend/app.js#L2162) | `L2162` | Event Handler / State Transition |
-| `initRealtimeStream()` | [`frontend/app.js`](/frontend/app.js#L2214) | `L2214` | UI Controller |
-| `switchView()` | [`frontend/app.js`](/frontend/app.js#L2240) | `L2240` | Event Handler / State Transition |
-| `initViewRouter()` | [`frontend/app.js`](/frontend/app.js#L2313) | `L2313` | UI Controller |
-| `initScrollSpy()` | [`frontend/app.js`](/frontend/app.js#L2345) | `L2345` | UI Controller |
-| `updateActiveNav()` | [`frontend/app.js`](/frontend/app.js#L2358) | `L2358` | DOM Updater / State Sync |
+| `buildCurveCell()` | [`frontend/app.js`](/frontend/app.js#L827) | `L827` | Canvas / Chart Geometry |
+| `buildSignalCell()` | [`frontend/app.js`](/frontend/app.js#L843) | `L843` | UI Controller |
+| `renderCanaryTheses()` | [`frontend/app.js`](/frontend/app.js#L993) | `L993` | DOM Renderer |
+| `renderInspector()` | [`frontend/app.js`](/frontend/app.js#L1027) | `L1027` | DOM Renderer |
+| `isBuyDecision()` | [`frontend/app.js`](/frontend/app.js#L1066) | `L1066` | UI Controller |
+| `isSellDecision()` | [`frontend/app.js`](/frontend/app.js#L1072) | `L1072` | UI Controller |
+| `isLockDecision()` | [`frontend/app.js`](/frontend/app.js#L1078) | `L1078` | UI Controller |
+| `isBlockedDecision()` | [`frontend/app.js`](/frontend/app.js#L1095) | `L1095` | UI Controller |
+| `renderDecisions()` | [`frontend/app.js`](/frontend/app.js#L1118) | `L1118` | DOM Renderer |
+| `renderLedger()` | [`frontend/app.js`](/frontend/app.js#L1206) | `L1206` | DOM Renderer |
+| `initMarketMapResizeObserver()` | [`frontend/app.js`](/frontend/app.js#L1410) | `L1410` | UI Controller |
+| `initTheme()` | [`frontend/app.js`](/frontend/app.js#L1436) | `L1436` | UI Controller |
+| `setTheme()` | [`frontend/app.js`](/frontend/app.js#L1440) | `L1440` | DOM Updater / State Sync |
+| `toggleTheme()` | [`frontend/app.js`](/frontend/app.js#L1451) | `L1451` | Event Handler / State Transition |
+| `tickMarketClock()` | [`frontend/app.js`](/frontend/app.js#L1456) | `L1456` | UI Controller |
+| `tickClock()` | [`frontend/app.js`](/frontend/app.js#L1538) | `L1538` | UI Controller |
+| `renderAutomationControlBar()` | [`frontend/app.js`](/frontend/app.js#L1547) | `L1547` | DOM Renderer |
+| `setAutomationConfig()` | [`frontend/app.js`](/frontend/app.js#L1888) | `L1888` | DOM Updater / State Sync |
+| `setHandoffPendingState()` | [`frontend/app.js`](/frontend/app.js#L2011) | `L2011` | DOM Updater / State Sync |
+| `executeRunModeHandoff()` | [`frontend/app.js`](/frontend/app.js#L2029) | `L2029` | UI Controller |
+| `executeHandoff()` | [`frontend/app.js`](/frontend/app.js#L2054) | `L2054` | UI Controller |
+| `switchToLiveHours()` | [`frontend/app.js`](/frontend/app.js#L2155) | `L2155` | Event Handler / State Transition |
+| `switchToTestMode()` | [`frontend/app.js`](/frontend/app.js#L2164) | `L2164` | Event Handler / State Transition |
+| `initRealtimeStream()` | [`frontend/app.js`](/frontend/app.js#L2216) | `L2216` | UI Controller |
+| `switchView()` | [`frontend/app.js`](/frontend/app.js#L2242) | `L2242` | Event Handler / State Transition |
+| `initViewRouter()` | [`frontend/app.js`](/frontend/app.js#L2315) | `L2315` | UI Controller |
+| `initScrollSpy()` | [`frontend/app.js`](/frontend/app.js#L2347) | `L2347` | UI Controller |
+| `updateActiveNav()` | [`frontend/app.js`](/frontend/app.js#L2360) | `L2360` | DOM Updater / State Sync |
 | `smoothCurvePath()` | [`frontend/charts.js`](/frontend/charts.js#L8) | `L8` | Canvas / Chart Geometry |
 | `getBezierPointAtContinuousIndex()` | [`frontend/charts.js`](/frontend/charts.js#L31) | `L31` | Canvas / Chart Geometry |
 | `renderMainChart()` | [`frontend/charts.js`](/frontend/charts.js#L63) | `L63` | DOM Renderer |
@@ -3399,7 +3399,7 @@ Complete catalog of all **25** registered Hermes tools powering chat commands an
 | Stylesheet File | Lines | Purpose |
 | :--- | :--- | :--- |
 | `styles.css` | 9084 | Core design tokens, layout & widgets |
-| `theme_light_hermes.css` | 5827 | Daylight overrides & Hermes IDE sidebar |
+| `theme_light_hermes.css` | 5871 | Daylight overrides & Hermes IDE sidebar |
 
 
 ### 6.7 Frontend API Contract Invocations (`frontend/*.js`)
@@ -3674,4 +3674,4 @@ Functions requiring architectural attention (> 70 lines or nesting depth >= 4):
 | `scripts/verify_chat_card.py` | `main` | 121 | 3 | Decompose into sub-functions |
 
 
-> **Knowledge Graph Summary:** 63 Python modules inspected, 68 FastAPI endpoints registered, 19 SQLAlchemy tables mapped, 32 Pydantic contracts indexed, 25 Hermes tools bound to skills, 185 JS functions mapped, 516 DOM IDs indexed, 413,735 total LOC indexed across 174 repository files.
+> **Knowledge Graph Summary:** 63 Python modules inspected, 68 FastAPI endpoints registered, 19 SQLAlchemy tables mapped, 32 Pydantic contracts indexed, 25 Hermes tools bound to skills, 185 JS functions mapped, 516 DOM IDs indexed, 413,790 total LOC indexed across 174 repository files.

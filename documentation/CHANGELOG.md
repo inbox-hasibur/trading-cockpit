@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B, 8C, 8D, 8E, 8F, 8G)
+## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B, 8C, 8D, 8E, 8F, 8G, 8H)
 
 ### Added
+- **Sprint 8H: Left-Aligned DSE Category/Dots, Watchlist Tab Order (`All DSE` First) & Separate `Signal` Column:**
+  - `frontend/app.js`, `frontend/theme_light_hermes.css`: Moved DSE Category pill (`.tx-cat-pill`: `A`/`B`/`N`/`Z`/`G`) to the far-left edge of `buildSymbolCell()`, placed `.tx-cat-dots` colored list indicators to the left of the symbol name so only `▲`/`▼` sits cleanly on the right without visual overlap.
+  - `frontend/index.html`, `frontend/tradexpress_ui.js`, `frontend/app.js`: Reordered `#category-tabs` to `All DSE -> My Favorites -> GSC -> L1 -> L2`, promoted dedicated `"Signal"` column (`#col-curve-signal`) to index 3 right after `Last Traded` (removing duplicate `Cat /` prefix and `A/B/Z` badge from `buildSignalCell()`), and bumped `GRID_STORAGE_PREFIX` to `hb_grid_v3_`.
+  - `tests/test_v1_layout_playwright.py`: Verified category tab order, far-left category pill & left-side dots (`0` right-side dots), dedicated `"Signal"` column at index 3, `0 field mismatches`, and `297 passed, 1 skipped` full suite.
+
 - **Sprint 8G: DirectFN TradeXpress DSE White Banner, Animated RTL Ticker Marquee & Circular Ring Gauges:**
   - `frontend/index.html`, `frontend/theme_light_hermes.css`: Rebuilt `#tx-dse-breadth-strip` to match the TradeXpress DirectFN header band: `DSE ▾ / Close / Date`, `DSEX ▾` area-filled SVG curve (`10:00 11:24 12:48`) + emerald/crimson pill delta (`#tx-banner-dsex-chg`), full-width pale-slate ticker strip, stacked `Volume` / `Turnover` / `Trades` / `YTD %` + vertical divider + `Symbols Traded` + 3-bar vertical histogram (`#tx-breadth-vbars`), SVG ring gauges (`Cash Map%`, `Net Cash%`), and Passive Mirror TradeXpress emblem.
   - `frontend/tradexpress_ui.js`, `frontend/theme_light_hermes.css`: Implemented continuous right-to-left scrolling marquee (`@keyframes tx-ticker-rtl`, seamless duplicated track `#tx-ticker-marquee-track`, pause-on-hover, signature caching to avoid jitter) showing clickable symbols with `▲/▼` deltas (`c.change`), plus SVG `strokeDashoffset` progress rings and proportional vertical histogram bar heights.

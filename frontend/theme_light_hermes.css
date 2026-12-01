@@ -5107,6 +5107,50 @@ body.is-resizing-hermes .app-shell {
   min-width: 0;
 }
 
+[data-theme="light"] .tx-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+}
+
+[data-theme="light"] .tx-cat-pill.cat-a {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+
+[data-theme="light"] .tx-cat-pill.cat-b {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+
+[data-theme="light"] .tx-cat-pill.cat-n {
+  background: #fffbeb;
+  color: #b45309;
+  border-color: #fde68a;
+}
+
+[data-theme="light"] .tx-cat-pill.cat-z {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+[data-theme="light"] .tx-cat-pill.cat-g {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #cbd5e1;
+}
+
 [data-theme="light"] .tx-sym-chev {
   color: #94a3b8;
   font-size: 12px;

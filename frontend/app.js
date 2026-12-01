@@ -695,10 +695,10 @@ function renderWatchlist() {
       { key: "symbol", label: "Symbol", className: "tx-sticky-col" },
       { key: "curve", label: "Curve" },
       { key: "ltp", label: "Last Traded", className: "align-right" },
+      { key: "signal", label: "Signal", id: "col-curve-signal", className: "align-center" },
       { key: "pct_chg", label: "% Chg", className: "align-right" },
       { key: "vwap", label: "VWAP", className: "align-right" },
       { key: "turnover", label: "Turnover", className: "align-right" },
-      { key: "signal", label: "Cat / Signal", id: "col-curve-signal", className: "align-center" },
       { key: "day", label: "Day", className: "align-center" },
       { key: "matured_qty", label: "Matured / Qty", id: "col-held-mature", className: "align-right" },
       { key: "bought_avg", label: "Bought Avg", className: "align-right" },
@@ -790,17 +790,16 @@ function renderWatchlist() {
       const button = element("button", "company-button tx-sym-row-btn");
       button.type = "button";
       const catCode = company.watchlist_category || "GSC";
+      const symCat = (company.symbol_category || "A").toUpperCase();
       const tierText = catLabels[catCode] || catCode;
       button.setAttribute("aria-label", `Inspect ${company.symbol}`);
-      button.title = `${company.name || company.symbol} · ${tierText}${company.favorite ? " · My Favorites" : ""} · Cat ${company.symbol_category || "A"}`;
+      button.title = `${company.name || company.symbol} · Cat ${symCat} · ${tierText}${company.favorite ? " · My Favorites" : ""}`;
 
       const leftGroup = element("span", "tx-sym-left");
-      leftGroup.append(element("span", "tx-sym-chev", "›"));
-      const symText = company.tradexpress_symbol || `${company.symbol}\`PB`;
-      const symColor = pctVal > 0 ? "positive" : (pctVal < 0 ? "negative" : "tx-sym-flat");
-      leftGroup.append(element("span", `company-symbol ${symColor}`, symText));
+      const catTag = element("span", `tx-cat-pill cat-${symCat.toLowerCase()}`, symCat);
+      catTag.title = `DSE Category ${symCat}`;
+      leftGroup.append(catTag);
 
-      const rightGroup = element("span", "tx-sym-right");
       const dots = element("span", "tx-cat-dots");
       dots.title = `${company.favorite ? "My Favorites · " : ""}${tierText}`;
       if (company.favorite === true) dots.append(element("span", "tx-cdot dot-fav"));
@@ -808,7 +807,14 @@ function renderWatchlist() {
       else if (catCode === "GSC_L1") dots.append(element("span", "tx-cdot dot-l1"));
       else if (catCode === "GSC_L2") dots.append(element("span", "tx-cdot dot-l2"));
       else dots.append(element("span", "tx-cdot dot-dse"));
-      rightGroup.append(dots);
+      leftGroup.append(dots);
+
+      leftGroup.append(element("span", "tx-sym-chev", "›"));
+      const symText = company.tradexpress_symbol || `${company.symbol}\`PB`;
+      const symColor = pctVal > 0 ? "positive" : (pctVal < 0 ? "negative" : "tx-sym-flat");
+      leftGroup.append(element("span", `company-symbol ${symColor}`, symText));
+
+      const rightGroup = element("span", "tx-sym-right");
       if (company.hit_52w_high) rightGroup.append(element("span", "badge-52", "52"));
       if (company.hit_upper_circuit) rightGroup.append(element("span", "badge-circuit", "▲Max"));
       rightGroup.append(element("span", `tx-sym-dir ${pctVal > 0 ? "positive" : (pctVal < 0 ? "negative" : "muted")}`, pctVal > 0 ? "▲" : (pctVal < 0 ? "▼" : "•")));
@@ -874,16 +880,12 @@ function renderWatchlist() {
       td.title = tooltipReason;
 
       const wrap = element("div", "signal-cell-wrap");
-      const catLetter = company.symbol_category || "A";
-      const catBadge = element("span", `cat-badge cat-${catLetter.toLowerCase()}`, catLetter);
-      catBadge.title = `Exchange Category ${catLetter}`;
-      wrap.append(catBadge);
+      wrap.append(sigBadge);
       if (company.settlement_type === "SPOT") {
         const spotBadge = element("span", "spot-badge", "SPOT");
         spotBadge.title = "SPOT Settlement - T+0 Cash Only";
         wrap.append(spotBadge);
       }
-      wrap.append(sigBadge);
       td.append(wrap);
       return td;
     };

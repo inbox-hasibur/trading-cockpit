@@ -1408,11 +1408,12 @@
   }
 
   // --- 11. Spreadsheet Resizable & Reorderable Columns + Figma Toolbar ---
-  const GRID_STORAGE_PREFIX = "hb_grid_v2_";
+  const GRID_STORAGE_PREFIX = "hb_grid_v3_";
   const WATCHLIST_COLUMNS = [
-    { key: "symbol", label: "Symbol", sticky: true, className: "tx-sticky-col", width: 148 },
+    { key: "symbol", label: "Symbol", sticky: true, className: "tx-sticky-col", width: 174 },
     { key: "curve", label: "Curve", width: 92 },
     { key: "ltp", label: "Last Traded", className: "align-right", width: 78 },
+    { key: "signal", label: "Signal", id: "col-curve-signal", className: "align-center", width: 98 },
     { key: "last_qty", label: "Last Qty", className: "align-right", width: 68 },
     { key: "pct_open", label: "%Open", className: "align-right", width: 62 },
     { key: "vwap", label: "VWAP", className: "align-right", width: 64 },
@@ -1434,7 +1435,6 @@
     { key: "low", label: "Low", className: "align-right", width: 60 },
     { key: "settlement", label: "Settlement Type", className: "align-center", width: 98 },
     { key: "category", label: "Symbol Category", className: "align-center", width: 98 },
-    { key: "signal", label: "Cat / Signal", id: "col-curve-signal", className: "align-center", width: 108 },
     { key: "day", label: "Day", className: "align-center", width: 54 },
     { key: "matured_qty", label: "Matured / Qty", id: "col-held-mature", className: "align-right", width: 88 },
     { key: "bought_avg", label: "Bought Avg", className: "align-right", width: 76 },

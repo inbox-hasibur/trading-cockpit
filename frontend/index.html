@@ -7,12 +7,12 @@
   <meta name="description" content="Humming Bird: TradeXpress 2.0 Terminal & real-time market telemetry cockpit for DSE workflows.">
   <title>Humming Bird · TradeXpress Cockpit V1</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/assets/styles.css?v=8g">
-  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8g">
-  <script src="/assets/charts.js?v=8g" defer></script>
-  <script src="/assets/hermes_ui.js?v=8g" defer></script>
-  <script src="/assets/app.js?v=8g" defer></script>
-  <script src="/assets/tradexpress_ui.js?v=8g" defer></script>
+  <link rel="stylesheet" href="/assets/styles.css?v=8h">
+  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8h">
+  <script src="/assets/charts.js?v=8h" defer></script>
+  <script src="/assets/hermes_ui.js?v=8h" defer></script>
+  <script src="/assets/app.js?v=8h" defer></script>
+  <script src="/assets/tradexpress_ui.js?v=8h" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to trade terminal</a>
@@ -311,11 +311,11 @@
             <div class="tx-mw-header-left">
               <span class="tx-mw-title">MARKET WATCH</span>
               <div class="category-tabs" id="category-tabs" role="group" aria-label="Watchlist Category Filters">
+                <button data-cat="ALL_DSE" type="button" title="All 470+ Dhaka Stock Exchange Listed Companies" class="all-dse-tab-btn">All DSE (<span id="cat-dse-count">473</span>)</button>
                 <button class="active" data-cat="ALL" type="button">My Favorites (<span id="cat-all-count">11</span>)</button>
                 <button data-cat="GSC" type="button" title="Big Giant Stable Companies">GSC (<span id="cat-gsc-count">9</span>)</button>
                 <button data-cat="GSC_L1" type="button" title="GSC Upper Trends L1 (Long-term Comeback)">L1 (<span id="cat-l1-count">2</span>)</button>
                 <button data-cat="GSC_L2" type="button" title="GSC Upper Trends L2 (Short-term Fluctuation Scalp)">L2 (<span id="cat-l2-count">1</span>)</button>
-                <button data-cat="ALL_DSE" type="button" title="All 470+ Dhaka Stock Exchange Listed Companies" class="all-dse-tab-btn">All DSE (<span id="cat-dse-count">473</span>)</button>
               </div>
             </div>
             <div class="tx-mw-header-right">
@@ -377,6 +377,7 @@
                   <th scope="col" data-col-key="symbol" class="tx-sticky-col">Symbol</th>
                   <th scope="col" data-col-key="curve">Curve</th>
                   <th scope="col" data-col-key="ltp" class="align-right">Last Traded</th>
+                  <th scope="col" data-col-key="signal" class="align-center" id="col-curve-signal">Signal</th>
                   <th scope="col" data-col-key="last_qty" class="align-right">Last Qty</th>
                   <th scope="col" data-col-key="pct_open" class="align-right">%Open</th>
                   <th scope="col" data-col-key="vwap" class="align-right">VWAP</th>
@@ -398,7 +399,6 @@
                   <th scope="col" data-col-key="low" class="align-right">Low</th>
                   <th scope="col" data-col-key="settlement" class="align-center">Settlement Type</th>
                   <th scope="col" data-col-key="category" class="align-center">Symbol Category</th>
-                  <th scope="col" data-col-key="signal" class="align-center" id="col-curve-signal">Cat / Signal</th>
                   <th scope="col" data-col-key="day" class="align-center">Day</th>
                   <th scope="col" data-col-key="matured_qty" class="align-right" id="col-held-mature">Matured / Qty</th>
                   <th scope="col" data-col-key="bought_avg" class="align-right">Bought Avg</th>

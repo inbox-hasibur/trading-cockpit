@@ -641,9 +641,18 @@ def test_tradexpress_sprint5i_operator_workflows(cockpit_server):
         time.sleep(0.25)
         assert page.locator("#tx-order-ticket").is_visible(), "Floating New Order pill should bring Order Ticket back!"
 
-        # 10. Verify Figma Market Watch Column Order (Curve right before Last Traded), Resizer & More Columns
+        # 10. Verify Category Order (All DSE -> My Favorites -> GSC -> L1 -> L2), Left Category/Dots & Dedicated Signal Column
+        cat_order = page.evaluate("""() => Array.from(document.querySelectorAll('#category-tabs button')).map(b => b.dataset.cat)""")
+        assert cat_order == ["ALL_DSE", "ALL", "GSC", "GSC_L1", "GSC_L2"], f"Expected All DSE first tab order, got: {cat_order}"
+        assert page.locator("#watchlist-body .tx-sym-left .tx-cat-pill").count() >= 5, "Far-left DSE Category pill (A/B/Z) missing!"
+        assert page.locator("#watchlist-body .tx-sym-left .tx-cat-dots .tx-cdot").count() >= 5, "Watchlist color dots should be on the left!"
+        assert page.locator("#watchlist-body .tx-sym-right .tx-cat-dots").count() == 0, "Watchlist color dots must not mix with right up/down arrows!"
+
         hdr_keys = page.evaluate("""() => Array.from(document.querySelectorAll('#watchlist-thead th')).map(th => th.dataset.colKey)""")
-        assert hdr_keys[:3] == ["symbol", "curve", "ltp"], f"Expected Curve right before Last Traded, got: {hdr_keys[:5]}"
+        assert hdr_keys[:4] == ["symbol", "curve", "ltp", "signal"], f"Expected Symbol, Curve, Last Traded, Signal, got: {hdr_keys[:5]}"
+        sig_hdr_txt = page.locator("#col-curve-signal").inner_text().strip()
+        assert sig_hdr_txt == "Signal", f"Expected separate 'Signal' column header, got: {sig_hdr_txt!r}"
+        assert page.locator("#watchlist-body .signal-cell-wrap .cat-badge").count() == 0, "Signal column should not duplicate A/B/Z badge!"
         assert page.locator("#watchlist-thead th .tx-col-resizer").count() >= 5, "Spreadsheet column resizers missing!"
         page.click("#tx-mw-more-cols-btn")
         time.sleep(0.2)
