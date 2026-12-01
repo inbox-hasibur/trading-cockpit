@@ -679,22 +679,23 @@
     const isExtLive = data.bridge_connected && data.bridge_source === "EDGE_EXTENSION_PASSIVE";
 
     if (spyBtn) {
+      const spyLabel = document.getElementById("tx-passive-spy-label") || spyBtn;
       if (isExtLive) {
-        spyBtn.textContent = `🟢 Passive Mirror: LIVE (Edge Ext · ${data.active_tab || "MW"})`;
+        spyLabel.textContent = `Passive Mirror · LIVE`;
         spyBtn.classList.add("active");
-        spyBtn.title = `Edge Extension Passive Mirror active (${data.active_tab || "market_watch"}). Click to toggle CDP fallback.`;
+        spyBtn.title = `Edge Extension Passive Mirror active (${data.active_tab || "market_watch"}). Click to view feed settings.`;
       } else if (isSpyLive) {
-        spyBtn.textContent = "📡 Passive Spy: LIVE";
+        spyLabel.textContent = "Passive Mirror · CDP";
         spyBtn.classList.add("active");
         spyBtn.title = `CDP Connected (${daemon.active_tab || "TradeXpress"}). Click to detach.`;
       } else if (daemon.running) {
-        spyBtn.textContent = "📡 Passive Spy: CONNECTING";
+        spyLabel.textContent = "Passive Mirror · Sync";
         spyBtn.classList.remove("active");
         spyBtn.title = "Attempting to connect to CDP port 9222... Click to detach.";
       } else {
-        spyBtn.textContent = "📡 Passive Spy: OFF";
+        spyLabel.textContent = "Passive Mirror";
         spyBtn.classList.remove("active");
-        spyBtn.title = "Click to attach read-only passive CDP spy (port 9222)";
+        spyBtn.title = "TradeXpress Passive Mirror Status & Settings";
       }
     }
 
@@ -962,11 +963,12 @@
   }
 
   function updateBottomDockSummary() {
-    const el = document.getElementById("tx-bottom-dock-summary");
-    if (!el) return;
-    const sym = state.selectedSymbol ? toTradeXpressSymbol(state.selectedSymbol) : "TICKET";
     const ordCount = Array.isArray(state.orders) ? state.orders.length : (document.getElementById("tx-order-count")?.textContent || "0");
-    el.textContent = `${sym} (${state.selectedSide}) · Orders: ${ordCount}`;
+    const sym = state.selectedSymbol ? toTradeXpressSymbol(state.selectedSymbol) : "TICKET";
+    const fMon = document.getElementById("tx-floating-monitor-restore");
+    if (fMon) fMon.textContent = `\u25b4 Orders (${ordCount}) & Portfolio`;
+    const fTick = document.getElementById("tx-floating-ticket-restore");
+    if (fTick) fTick.textContent = `\u25b4 New Order (${sym})`;
   }
 
   // --- 10. Update From Global Snapshot ---
@@ -986,6 +988,7 @@
     const bp = snapshot.buying_power_bdt !== undefined ? snapshot.buying_power_bdt : ((snapshot.metrics && snapshot.metrics.available_cash) || 0);
     setText("tx-hdr-buying-power", formatMoney(bp));
     setText("tx-ticket-bp", formatMoney(bp));
+    setText("tx-acct-opt-bp", `Hasibur Rahman · BP ${formatMoney(bp)}`);
 
     // Gain/Loss in Topbar
     const metrics = snapshot.metrics || {};
@@ -1093,23 +1096,23 @@
     const hSplit = document.getElementById("tx-horizontal-splitter");
     const vSplit = document.getElementById("tx-vertical-splitter");
     const minBtn = document.getElementById("tx-bottom-min-btn");
-    const expBtn = document.getElementById("tx-bottom-expand-btn");
     const ticketMaxBtn = document.getElementById("tx-ticket-max-btn");
     const monitorMaxBtn = document.getElementById("tx-monitor-max-btn");
+    const fBottom = document.getElementById("tx-floating-bottom-restore");
+    const fTicket = document.getElementById("tx-floating-ticket-restore");
+    const fMonitor = document.getElementById("tx-floating-monitor-restore");
     if (!bottomSplit || !ticketPane || !monitorPane) return;
 
     const isNarrow = window.innerWidth <= 1120;
-    bottomSplit.classList.toggle("is-collapsed", Boolean(state.dock.minimized));
-    if (vSplit) vSplit.classList.toggle("is-dock-collapsed", Boolean(state.dock.minimized));
-    if (mwPane) mwPane.classList.toggle("is-expanded-full", Boolean(state.dock.minimized));
+    const isCollapsed = Boolean(state.dock.minimized);
+    bottomSplit.classList.toggle("is-collapsed", isCollapsed);
+    if (vSplit) vSplit.classList.toggle("is-dock-collapsed", isCollapsed);
+    if (mwPane) mwPane.classList.toggle("is-expanded-full", isCollapsed);
 
-    if (!state.dock.minimized && !isNarrow) {
+    if (!isCollapsed && !isNarrow) {
       if (state.dock.bottomHeightPx && ws && ws.clientHeight > 320) {
-        const clampedH = Math.max(150, Math.min(state.dock.bottomHeightPx, ws.clientHeight - 150));
+        const clampedH = Math.max(140, Math.min(state.dock.bottomHeightPx, ws.clientHeight - 140));
         bottomSplit.style.flex = `0 0 ${clampedH}px`;
-      } else if (state.dock.expanded && ws && ws.clientHeight > 320) {
-        const expH = Math.round(ws.clientHeight * 0.58);
-        bottomSplit.style.flex = `0 0 ${expH}px`;
       } else {
         bottomSplit.style.flex = "";
       }
@@ -1124,8 +1127,8 @@
     if (hSplit) hSplit.classList.toggle("is-pane-hidden", hideTicket || hideMonitor || isNarrow);
 
     if (!hideTicket && !hideMonitor && !isNarrow) {
-      const pct = Math.max(28, Math.min(72, Number(state.dock.leftWidthPct) || 50));
-      ticketPane.style.flex = `0 0 calc(${pct}% - 4px)`;
+      const pct = Math.max(25, Math.min(75, Number(state.dock.leftWidthPct) || 50));
+      ticketPane.style.flex = `0 0 calc(${pct}% - 3px)`;
       monitorPane.style.flex = "1 1 0%";
     } else {
       ticketPane.style.flex = "";
@@ -1133,13 +1136,9 @@
     }
 
     if (minBtn) {
-      minBtn.textContent = state.dock.minimized ? "▴ Restore" : "▾ Minimize";
-      minBtn.classList.toggle("is-active", Boolean(state.dock.minimized));
-      minBtn.setAttribute("aria-expanded", state.dock.minimized ? "false" : "true");
-    }
-    if (expBtn) {
-      expBtn.textContent = state.dock.expanded ? "↕ Reset Split" : "↕ Expand";
-      expBtn.classList.toggle("is-active", Boolean(state.dock.expanded));
+      minBtn.textContent = isCollapsed ? "\u25b4" : "\u25be";
+      minBtn.classList.toggle("is-active", isCollapsed);
+      minBtn.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
     }
     if (ticketMaxBtn) {
       ticketMaxBtn.textContent = hideMonitor ? "◱" : "□";
@@ -1150,19 +1149,37 @@
       monitorMaxBtn.title = hideTicket ? "Restore split view" : "Maximize Monitor Panel";
     }
 
-    const restoreBtn = document.getElementById("tx-restore-hidden-pane-btn");
-    if (restoreBtn) {
-      if (hideTicket && !state.dock.minimized) {
-        restoreBtn.hidden = false;
-        restoreBtn.textContent = "+ Buy/Sell";
-      } else if (hideMonitor && !state.dock.minimized) {
-        restoreBtn.hidden = false;
-        restoreBtn.textContent = "+ Monitor";
-      } else {
-        restoreBtn.hidden = true;
-      }
-    }
+    if (fBottom) fBottom.hidden = !isCollapsed;
+    if (fTicket) fTicket.hidden = isCollapsed || !hideTicket;
+    if (fMonitor) fMonitor.hidden = isCollapsed || !hideMonitor;
     updateBottomDockSummary();
+  }
+
+  function initAccountDropdown() {
+    const btn = document.getElementById("tx-acct-dropdown-btn");
+    const menu = document.getElementById("tx-acct-dropdown-menu");
+    if (!btn || !menu) return;
+
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = menu.hidden;
+      menu.hidden = !willOpen;
+      btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+
+    menu.querySelectorAll(".tx-acct-option").forEach((opt) => {
+      opt.addEventListener("click", () => {
+        menu.hidden = true;
+        btn.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.hidden = true;
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
   }
 
   function initDockResizersAndMinimize() {
@@ -1178,15 +1195,31 @@
     const vSplit = document.getElementById("tx-vertical-splitter");
     const hSplit = document.getElementById("tx-horizontal-splitter");
     const minBtn = document.getElementById("tx-bottom-min-btn");
-    const expBtn = document.getElementById("tx-bottom-expand-btn");
-    const restoreBtn = document.getElementById("tx-restore-hidden-pane-btn");
+    const fBottom = document.getElementById("tx-floating-bottom-restore");
+    const fTicket = document.getElementById("tx-floating-ticket-restore");
+    const fMonitor = document.getElementById("tx-floating-monitor-restore");
     const ticketMinBtn = document.getElementById("tx-ticket-min-btn");
     const ticketMaxBtn = document.getElementById("tx-ticket-max-btn");
     const monitorMinBtn = document.getElementById("tx-monitor-min-btn");
     const monitorMaxBtn = document.getElementById("tx-monitor-max-btn");
 
-    if (restoreBtn) {
-      restoreBtn.addEventListener("click", () => {
+    if (fBottom) {
+      fBottom.addEventListener("click", () => {
+        state.dock.minimized = false;
+        applyDockLayout();
+        saveDockLayout();
+      });
+    }
+    if (fTicket) {
+      fTicket.addEventListener("click", () => {
+        state.dock.hiddenPane = null;
+        state.dock.minimized = false;
+        applyDockLayout();
+        saveDockLayout();
+      });
+    }
+    if (fMonitor) {
+      fMonitor.addEventListener("click", () => {
         state.dock.hiddenPane = null;
         state.dock.minimized = false;
         applyDockLayout();
@@ -1197,20 +1230,6 @@
     if (minBtn) {
       minBtn.addEventListener("click", () => {
         state.dock.minimized = !state.dock.minimized;
-        applyDockLayout();
-        saveDockLayout();
-      });
-    }
-
-    if (expBtn) {
-      expBtn.addEventListener("click", () => {
-        if (state.dock.minimized) {
-          state.dock.minimized = false;
-          state.dock.expanded = true;
-        } else {
-          state.dock.expanded = !state.dock.expanded;
-        }
-        state.dock.bottomHeightPx = null;
         applyDockLayout();
         saveDockLayout();
       });
@@ -1267,14 +1286,18 @@
         if (!ws) return;
         e.preventDefault();
         state.dock.minimized = false;
-        state.dock.expanded = false;
         document.body.style.cursor = "ns-resize";
         vSplit.classList.add("is-dragging");
 
         const onMove = (mv) => {
           const wsRect = ws.getBoundingClientRect();
-          const targetH = wsRect.bottom - mv.clientY - 6;
-          state.dock.bottomHeightPx = Math.max(150, Math.min(targetH, wsRect.height - 150));
+          const targetH = wsRect.bottom - mv.clientY - 3;
+          if (targetH < 95) {
+            state.dock.minimized = true;
+          } else {
+            state.dock.minimized = false;
+            state.dock.bottomHeightPx = Math.max(140, Math.min(targetH, wsRect.height - 140));
+          }
           applyDockLayout();
         };
         const onUp = () => {
@@ -1300,8 +1323,20 @@
         const onMove = (mv) => {
           const rect = bottomSplit.getBoundingClientRect();
           if (rect.width <= 0) return;
-          const pct = ((mv.clientX - rect.left) / rect.width) * 100;
-          state.dock.leftWidthPct = Math.max(28, Math.min(72, Math.round(pct)));
+          const offsetLeft = mv.clientX - rect.left;
+          if (offsetLeft < 110) {
+            state.dock.hiddenPane = "ticket";
+            applyDockLayout();
+            return;
+          }
+          if (rect.width - offsetLeft < 110) {
+            state.dock.hiddenPane = "monitor";
+            applyDockLayout();
+            return;
+          }
+          state.dock.hiddenPane = null;
+          const pct = (offsetLeft / rect.width) * 100;
+          state.dock.leftWidthPct = Math.max(25, Math.min(75, Math.round(pct)));
           applyDockLayout();
         };
         const onUp = () => {
@@ -1316,6 +1351,7 @@
       });
     }
 
+    initAccountDropdown();
     window.addEventListener("resize", () => applyDockLayout());
     applyDockLayout();
   }

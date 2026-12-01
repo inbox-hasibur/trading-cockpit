@@ -7,9 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B, 8C)
+## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B, 8C, 8D, 8E)
 
 ### Added
+- **Sprint 8E: Hermes-Style Dock Sliders, Floating Arrow Restore Pills, Vector Icons & H9210 Account Dropdown:**
+  - `frontend/index.html`, `frontend/tradexpress_ui.js`, `frontend/theme_light_hermes.css`: Added interactive `#tx-acct-wrap` / `#tx-acct-dropdown-btn` / `#tx-acct-dropdown-menu` on `▾ H9210` displaying Cash Account details and live Buying Power, plus crisp vector brain (`Decision`) and overlapping-squares (`Passive Mirror`) `<svg>` icons on `#tx-top-header` controls.
+  - `frontend/index.html`, `frontend/tradexpress_ui.js`, `frontend/theme_light_hermes.css`: Replaced bulky bottom splitter bar with a sleek Hermes-style hairline slider (`.tx-v-splitter.tx-hermes-v-slider`, `.tx-slider-line`, `#tx-bottom-min-btn` `▾` notch) + vertical split slider (`.tx-h-splitter`), added edge-snap-to-minimize drag behavior, and added persistent bottom floating rounded arrow pills (`#tx-floating-dock-tray`: `#tx-floating-bottom-restore`, `#tx-floating-ticket-restore`, `#tx-floating-monitor-restore`) so minimized panes never vanish.
+  - `tests/test_v1_layout_playwright.py`: Verified H9210 account dropdown interaction, floating bottom/ticket restore pills, isolated `cockpit_server` passive feed setup, and explicit order/holding wait assertions (`297 passed, 1 skipped` full suite).
+
+- **Sprint 8D: Outlined Right Topbar, Zero-Gap Rounded Watchlist & Color-Dot Symbols:**
+  - `frontend/index.html`, `frontend/theme_light_hermes.css`: Removed visible Daylight toggle button (`#theme-toggle-btn` kept compat-hidden), styled right-side topbar controls (`Auto-Trade`, market clock pill, `Decision`, `Passive Mirror`) as outlined single-row capsules on DirectFN emerald `#0b4a3c` header with zero horizontal collision.
+  - `frontend/app.js`, `frontend/theme_light_hermes.css`: Removed workspace outer padding/gaps and card elevation on `.tx-trade-workspace` and `.tx-pane`, restyled `#category-tabs` buttons as rounded `999px` capsules matching their distinct tier colors (`#8f1d2c`, `#059669`, `#2563eb`, `#c2410c`, `#0b4a3c`), and simplified Market Watch `Symbol` column (`buildSymbolCell`) to compact `› SYMBOL` + `.tx-cat-dots` colored list dots + `▲/▼` without A/B/C avatars.
+
 - **Sprint 8C: Figma Topbar Logo & Telemetry, Market Watch 2-Bar Toolbar, `Curve` Before `Last Traded` & Spreadsheet Resizable/Reorderable Columns:**
   - `frontend/index.html`, `frontend/theme_light_hermes.css`: Updated `#tx-top-header` left brand to `#101b24` square SVG Humming Bird logo + borderless `HUMMING BIRD V1` + white `▾ H9210` account selector pill + flat borderless mint telemetry (`BUYING POWER`, `GAIN / LOSS`, `DSEX`), and styled `#tx-nav-trade.active` as rounded white pill.
   - `frontend/index.html`, `frontend/app.js`, `frontend/theme_light_hermes.css`: Matched Market Watch Bar 1 color-coded category pills (`My Favorites`, `GSC`, `L1`, `L2`, `All DSE`) and Bar 2 Figma filter toolbar (`Filter`, `Main`, `All`/Mutual Funds/Equity/Corp Bonds/DEBENTURE/Indices/Gov Bond, `All Sectors`, `Public Board`, `Hide Z/SPOT`, `Held Only`, `Today Traded`, `Sync 30d Curves`, `More Columns`), moved `Curve` right before `Last Traded`, and styled blue `Last Traded`/`Last Qty`, `Cash Map%` inline progress bar, and rose/mint `%Bid`/`Bid Qty`/`%Offer`/`Offer Qty` cells.

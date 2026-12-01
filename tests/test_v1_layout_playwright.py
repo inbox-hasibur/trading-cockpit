@@ -29,6 +29,10 @@ def find_free_port() -> int:
 def cockpit_server(tmp_path_factory):
     """Start an isolated ephemeral cockpit server for deterministic Playwright tests."""
     import uvicorn
+    import backend.adapters.tradexpress.passive_feed as passive_feed_mod
+
+    prev_feed = passive_feed_mod._GLOBAL_PASSIVE_FEED
+    passive_feed_mod._GLOBAL_PASSIVE_FEED = None
     tmp_dir = tmp_path_factory.mktemp("playwright_db")
     db_file = tmp_dir / "test_hummingbird.db"
     settings = Settings(
@@ -51,8 +55,11 @@ def cockpit_server(tmp_path_factory):
 
     time.sleep(1.2)
     base_url = f"http://127.0.0.1:{port}"
-    yield base_url
-    server.should_exit = True
+    try:
+        yield base_url
+    finally:
+        server.should_exit = True
+        passive_feed_mod._GLOBAL_PASSIVE_FEED = prev_feed
 
 
 def test_tradexpress_v1_layout_and_interactions(cockpit_server):
@@ -99,13 +106,14 @@ def test_tradexpress_v1_layout_and_interactions(cockpit_server):
             rows_count = page.locator("#watchlist-body tr").count()
             assert rows_count >= 5, f"[{theme}] Expected >= 5 market watch rows, got {rows_count}"
 
-            # 5. Topbar right-edge: theme toggle button not clipped
+            # 5. Topbar right-edge: rightmost control (#tx-passive-spy-btn) not clipped; Daylight pill removed
+            assert not page.locator("#theme-toggle-btn").is_visible(), "Daylight toggle pill should not be shown on navbar!"
             ws_box = page.locator(".tx-workspace").bounding_box()
-            theme_btn_box = page.locator("#theme-toggle-btn").bounding_box()
-            assert ws_box is not None and theme_btn_box is not None
-            assert theme_btn_box["x"] + theme_btn_box["width"] <= ws_box["x"] + ws_box["width"] + 2, (
-                f"[{theme}] Theme toggle button clipped outside workspace: "
-                f"btn_right={theme_btn_box['x'] + theme_btn_box['width']}, ws_right={ws_box['x'] + ws_box['width']}"
+            spy_btn_box = page.locator("#tx-passive-spy-btn").bounding_box()
+            assert ws_box is not None and spy_btn_box is not None
+            assert spy_btn_box["x"] + spy_btn_box["width"] <= ws_box["x"] + ws_box["width"] + 2, (
+                f"[{theme}] Passive Mirror button clipped outside workspace: "
+                f"btn_right={spy_btn_box['x'] + spy_btn_box['width']}, ws_right={ws_box['x'] + ws_box['width']}"
             )
 
             # 6. Ticket internal form elements: all-or-none & submit button 100% inside ticket
@@ -238,10 +246,15 @@ def test_tradexpress_v1_layout_and_interactions(cockpit_server):
         page.click("#tx-nav-trade")
         time.sleep(0.3)
 
-        # 6. Light Theme Switcher & Screenshot
-        page.click("#theme-toggle-btn")
+        # 6. Daylight Theme Screenshot & Clean Color Dot Table Gates
+        page.evaluate("() => document.documentElement.setAttribute('data-theme', 'light')")
         time.sleep(0.35)
         page.screenshot(path="scratch/verify_v1_light.png")
+
+        assert page.locator("#watchlist-body .company-icon").count() == 0, "Useless A/B/C letter avatar should be removed!"
+        assert page.locator("#watchlist-body .tx-cat-dots .tx-cdot").count() >= 5, "Color dots missing in Market Watch!"
+        ws_pad = page.evaluate("() => getComputedStyle(document.getElementById('tx-trade-workspace')).paddingTop")
+        assert ws_pad == "0px", f"Expected 0px flush workspace gap, got paddingTop={ws_pad}"
 
         # Visual gates in Light Theme
         assert_strict_visual_gates("light")
@@ -294,10 +307,10 @@ def test_tradexpress_v1_layout_and_interactions(cockpit_server):
                 f"[{vp_width}px] First child of .tx-top-header clipped off-screen left: left={first_child_box['left']}"
             )
 
-            theme_btn_box = page.locator("#theme-toggle-btn").bounding_box()
-            assert theme_btn_box is not None
-            assert theme_btn_box["x"] + theme_btn_box["width"] <= vp_width + 4, (
-                f"[{vp_width}px] Theme toggle button right edge ({theme_btn_box['x'] + theme_btn_box['width']}) clipped beyond viewport {vp_width}px"
+            spy_btn_box = page.locator("#tx-passive-spy-btn").bounding_box()
+            assert spy_btn_box is not None
+            assert spy_btn_box["x"] + spy_btn_box["width"] <= vp_width + 4, (
+                f"[{vp_width}px] Passive Mirror button right edge ({spy_btn_box['x'] + spy_btn_box['width']}) clipped beyond viewport {vp_width}px"
             )
 
         page.set_viewport_size({"width": 1440, "height": 900})
@@ -377,7 +390,7 @@ def test_tradexpress_v1_layout_and_interactions(cockpit_server):
             page.set_viewport_size({"width": vp_w, "height": vp_h})
             time.sleep(0.2)
             overlaps = page.evaluate("""() => {
-                const items = Array.from(document.querySelectorAll('#tx-top-header .tx-brand-pill, #tx-top-header .tx-tele-item, #tx-top-header .topbar-market-pill, #tx-top-header .topbar-automation-control, #tx-top-header #tx-analyze-decide-btn, #tx-top-header #theme-toggle-btn'))
+                const items = Array.from(document.querySelectorAll('#tx-top-header .tx-brand-pill, #tx-top-header .tx-tele-item, #tx-top-header .topbar-market-pill, #tx-top-header .topbar-automation-control, #tx-top-header #tx-analyze-decide-btn, #tx-top-header #tx-passive-spy-btn'))
                   .filter(el => el.offsetParent !== null)
                   .map(el => ({ id: el.id || el.className, r: el.getBoundingClientRect() }))
                   .sort((a, b) => a.r.left - b.r.left);
@@ -528,17 +541,22 @@ def test_tradexpress_sprint5i_operator_workflows(cockpit_server):
 
         # Confirm Step 2
         page.click("#tx-confirm-submit-btn")
-        time.sleep(0.6)
 
         # Check Order List displays FILLED
         page.click("#tx-tab-order-list")
-        time.sleep(0.3)
+        page.wait_for_function(
+            "() => (document.getElementById('tx-orders-body')?.innerText || '').includes('BANKASIA')",
+            timeout=5000,
+        )
         orders_text = page.locator("#tx-orders-body").inner_text()
         assert "FILLED" in orders_text or "BANKASIA" in orders_text, f"Order list missing filled BANKASIA order: {orders_text}"
 
         # Check Portfolio displays BANKASIA qty 10
         page.click("#tx-tab-portfolio")
-        time.sleep(0.3)
+        page.wait_for_function(
+            "() => (document.getElementById('active-holdings-body')?.innerText || '').includes('BANKASIA')",
+            timeout=6000,
+        )
         port_text = page.locator("#active-holdings-body").inner_text()
         assert "BANKASIA" in port_text, f"Portfolio should display BANKASIA holding, got: {port_text}"
         assert "10" in port_text, f"Portfolio should display qty 10, got: {port_text}"
@@ -548,33 +566,43 @@ def test_tradexpress_sprint5i_operator_workflows(cockpit_server):
         time.sleep(0.4)
         assert page.locator("#view-settings").is_visible(), "Clicking Passive Spy pill button should open Settings!"
 
-        # 9. Verify DirectFN DSE Market Banner & Resizable/Minimizable Bottom Dock Controls
+        # 9. Verify H9210 Account Dropdown, DirectFN DSE Market Banner & Hermes-Style Resizable/Floating Bottom Dock Controls
         page.click("#tx-nav-trade")
         time.sleep(0.3)
+        page.click("#tx-acct-dropdown-btn")
+        time.sleep(0.2)
+        assert page.locator("#tx-acct-dropdown-menu").is_visible(), "Account dropdown menu should open when clicking H9210 pill!"
+        acct_menu_txt = page.locator("#tx-acct-dropdown-menu").inner_text()
+        assert "H9210" in acct_menu_txt, f"Account dropdown should list H9210, got: {acct_menu_txt}"
+        page.click("#tx-acct-opt-h9210")
+        time.sleep(0.15)
+        assert not page.locator("#tx-acct-dropdown-menu").is_visible(), "Selecting H9210 should close account dropdown cleanly!"
+
         assert page.locator("#tx-dse-breadth-strip").is_visible(), "DirectFN DSE Market Banner should be visible below topbar!"
         assert page.locator("#tx-banner-dsex").is_visible(), "DSEX stat inside DSE Market Banner should be visible!"
-        assert page.locator("#tx-bottom-min-btn").is_visible(), "Bottom Dock Minimize button should be visible!"
+        assert page.locator("#tx-bottom-min-btn").is_visible(), "Bottom Dock Hermes Slider Arrow Tab should be visible!"
 
         mw_box_before = page.locator("#tx-market-watch").bounding_box()
         page.click("#tx-bottom-min-btn")
         time.sleep(0.25)
         assert not page.locator("#tx-bottom-split").is_visible(), "Clicking Minimize should collapse bottom split!"
+        assert page.locator("#tx-floating-bottom-restore").is_visible(), "Floating bottom arrow pill should appear when bottom dock is minimized!"
         mw_box_after = page.locator("#tx-market-watch").bounding_box()
         assert mw_box_after and mw_box_before and mw_box_after["height"] > mw_box_before["height"], (
             f"Market Watch should expand vertically when bottom split minimized: before={mw_box_before}, after={mw_box_after}"
         )
-        page.click("#tx-bottom-min-btn")
+        page.click("#tx-floating-bottom-restore")
         time.sleep(0.25)
-        assert page.locator("#tx-bottom-split").is_visible(), "Clicking Restore should bring back bottom split!"
+        assert page.locator("#tx-bottom-split").is_visible(), "Clicking Floating Restore pill should bring back bottom split!"
 
         page.click("#tx-ticket-min-btn")
         time.sleep(0.25)
         assert not page.locator("#tx-order-ticket").is_visible(), "Minimizing Order Ticket should hide left pane!"
         assert page.locator("#tx-monitor-panel").is_visible(), "Monitor Panel should remain visible when Order Ticket minimized!"
-        assert page.locator("#tx-restore-hidden-pane-btn").is_visible(), "Restore pill should appear when a bottom pane is minimized!"
-        page.click("#tx-restore-hidden-pane-btn")
+        assert page.locator("#tx-floating-ticket-restore").is_visible(), "Floating New Order arrow pill should appear when Order Ticket is minimized!"
+        page.click("#tx-floating-ticket-restore")
         time.sleep(0.25)
-        assert page.locator("#tx-order-ticket").is_visible(), "Restore pill should bring Order Ticket back!"
+        assert page.locator("#tx-order-ticket").is_visible(), "Floating New Order pill should bring Order Ticket back!"
 
         # 10. Verify Figma Market Watch Column Order (Curve right before Last Traded), Resizer & More Columns
         hdr_keys = page.evaluate("""() => Array.from(document.querySelectorAll('#watchlist-thead th')).map(th => th.dataset.colKey)""")
@@ -596,8 +624,8 @@ def test_tradexpress_sprint5i_operator_workflows(cockpit_server):
         assert page.locator("#tx-decisions-summary-bar").is_visible(), "Decisions summary bar should be visible!"
         assert page.locator("#tx-decisions-table").is_visible(), "Decisions table should be visible!"
 
-        # Switch to Light mode on Decisions View and verify bright background
-        page.click("#theme-toggle-btn")
+        # Verify Daylight bright background on Decisions View (default theme)
+        page.evaluate("() => document.documentElement.setAttribute('data-theme', 'light')")
         time.sleep(0.3)
         dec_bg = page.evaluate("""() => {
             const el = document.getElementById('tx-decisions-view');

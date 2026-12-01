@@ -1,6 +1,6 @@
 # 🗺️ Humming Bird Trading Cockpit V1 — Frontend Architecture & Contract Map
 
-> **Auto-Generated on:** `2026-12-01 12:43:32 UTC` via `scripts/generate_frontend_map.py`  
+> **Auto-Generated on:** `2026-12-01 13:55:17 UTC` via `scripts/generate_frontend_map.py`  
 > **Zero-Regression Mandate:** 0 `MISSING_LIGHT_OVERRIDE` CSS issues, 0 Field Contract mismatches.
 
 ---
@@ -50,7 +50,7 @@ Audit of `.tx-*`, `#tx-*`, and critical ticket/search elements in `styles.css` v
 | `.tx-topbar` | `#0d1522` | `linear-gradient(90deg, #0b4a3c 0%, #0f5847 55%, #126250 100%)` | ✅ PARITY_OK |
 | `.tx-acc-badge` | `#1e293b` | `transparent` | ✅ PARITY_OK |
 | `.tx-main-nav` | `#0a0f18` | `#0d5241` | ✅ PARITY_OK |
-| `.tx-spy-pill-btn` | `#1e293b` | `#ffffff` | ✅ PARITY_OK |
+| `.tx-spy-pill-btn` | `#1e293b` | `#0d5241` | ✅ PARITY_OK |
 | `.tx-pane` | `#0d1522` | `#ffffff` | ✅ PARITY_OK |
 | `.tx-mw-header` | `#0a0f18` | `linear-gradient(90deg, #0d5241 0%, #146a55 100%)` | ✅ PARITY_OK |
 | `.tx-search-wrap` | `#090e17` | `inherit` | ✅ PARITY_OK |

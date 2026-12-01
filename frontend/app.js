@@ -787,22 +787,33 @@ function renderWatchlist() {
 
     const buildSymbolCell = () => {
       const td = cell(undefined, "tx-sticky-col");
-      const button = element("button", "company-button");
+      const button = element("button", "company-button tx-sym-row-btn");
       button.type = "button";
-      button.setAttribute("aria-label", `Inspect ${company.symbol}`);
-      const secClass = (company.sector || "other").toLowerCase().replace(/[^a-z0-9]/g, "_");
-      button.append(element("span", `company-icon sector-${secClass}`, company.symbol[0]));
-      const nameWrap = element("span", "tx-sym-stack");
-      const symText = company.tradexpress_symbol || `${company.symbol}\`PB`;
-      const symSpan = element("span", `company-symbol ${pctVal > 0 ? "positive" : (pctVal < 0 ? "negative" : "")}`, symText);
-      const dirArrow = element("span", `tx-sym-dir ${pctVal > 0 ? "positive" : (pctVal < 0 ? "negative" : "muted")}`, pctVal > 0 ? " ▲" : (pctVal < 0 ? " ▼" : " ="));
-      symSpan.append(dirArrow);
       const catCode = company.watchlist_category || "GSC";
-      symSpan.append(element("span", `cat-tag cat-${catCode.toLowerCase()}`, catLabels[catCode] || catCode));
-      if (company.hit_52w_high) symSpan.append(element("span", "badge-52", "52"));
-      if (company.hit_upper_circuit) symSpan.append(element("span", "badge-circuit", "▲Max"));
-      nameWrap.append(symSpan, element("span", "company-subtitle", (company.name || company.sector || "").slice(0, 22)));
-      button.append(nameWrap);
+      const tierText = catLabels[catCode] || catCode;
+      button.setAttribute("aria-label", `Inspect ${company.symbol}`);
+      button.title = `${company.name || company.symbol} · ${tierText}${company.favorite ? " · My Favorites" : ""} · Cat ${company.symbol_category || "A"}`;
+
+      const leftGroup = element("span", "tx-sym-left");
+      leftGroup.append(element("span", "tx-sym-chev", "›"));
+      const symText = company.tradexpress_symbol || `${company.symbol}\`PB`;
+      const symColor = pctVal > 0 ? "positive" : (pctVal < 0 ? "negative" : "tx-sym-flat");
+      leftGroup.append(element("span", `company-symbol ${symColor}`, symText));
+
+      const rightGroup = element("span", "tx-sym-right");
+      const dots = element("span", "tx-cat-dots");
+      dots.title = `${company.favorite ? "My Favorites · " : ""}${tierText}`;
+      if (company.favorite === true) dots.append(element("span", "tx-cdot dot-fav"));
+      if (catCode === "GSC") dots.append(element("span", "tx-cdot dot-gsc"));
+      else if (catCode === "GSC_L1") dots.append(element("span", "tx-cdot dot-l1"));
+      else if (catCode === "GSC_L2") dots.append(element("span", "tx-cdot dot-l2"));
+      else dots.append(element("span", "tx-cdot dot-dse"));
+      rightGroup.append(dots);
+      if (company.hit_52w_high) rightGroup.append(element("span", "badge-52", "52"));
+      if (company.hit_upper_circuit) rightGroup.append(element("span", "badge-circuit", "▲Max"));
+      rightGroup.append(element("span", `tx-sym-dir ${pctVal > 0 ? "positive" : (pctVal < 0 ? "negative" : "muted")}`, pctVal > 0 ? "▲" : (pctVal < 0 ? "▼" : "•")));
+
+      button.append(leftGroup, rightGroup);
       td.append(button);
       return td;
     };

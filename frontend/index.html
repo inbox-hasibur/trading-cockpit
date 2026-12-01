@@ -7,12 +7,12 @@
   <meta name="description" content="Humming Bird: TradeXpress 2.0 Terminal & real-time market telemetry cockpit for DSE workflows.">
   <title>Humming Bird · TradeXpress Cockpit V1</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/assets/styles.css?v=8c">
-  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8c">
-  <script src="/assets/charts.js?v=8c" defer></script>
-  <script src="/assets/hermes_ui.js?v=8c" defer></script>
-  <script src="/assets/app.js?v=8c" defer></script>
-  <script src="/assets/tradexpress_ui.js?v=8c" defer></script>
+  <link rel="stylesheet" href="/assets/styles.css?v=8e">
+  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8e">
+  <script src="/assets/charts.js?v=8e" defer></script>
+  <script src="/assets/hermes_ui.js?v=8e" defer></script>
+  <script src="/assets/app.js?v=8e" defer></script>
+  <script src="/assets/tradexpress_ui.js?v=8e" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to trade terminal</a>
@@ -44,10 +44,23 @@
               <svg viewBox="0 0 40 40" width="22" height="22"><rect width="40" height="40" rx="9" fill="#101b24"/><path d="m7 28 11-10L9 6l17 10 10-2-8 7-4 13-4-10-13 4Z" fill="#5de4c7"/></svg>
             </span>
             <span class="tx-brand-title">HUMMING BIRD V1</span>
-            <span class="tx-acct-dropdown-pill" title="Active Cash Account">
-              <span class="tx-acct-caret" aria-hidden="true">&#9662;</span>
-              <span class="tx-acc-badge" id="tx-hdr-client-ac">H9210</span>
-            </span>
+            <div class="tx-acct-wrap" id="tx-acct-wrap">
+              <button type="button" class="tx-acct-dropdown-pill" id="tx-acct-dropdown-btn" aria-haspopup="listbox" aria-expanded="false" title="Active Trading Account">
+                <span class="tx-acct-caret" aria-hidden="true">&#9662;</span>
+                <span class="tx-acc-badge" id="tx-hdr-client-ac">H9210</span>
+              </button>
+              <div class="tx-acct-dropdown-menu" id="tx-acct-dropdown-menu" role="listbox" aria-label="Trading Accounts" hidden>
+                <div class="tx-acct-menu-head">Cash Accounts</div>
+                <button type="button" class="tx-acct-option active" id="tx-acct-opt-h9210" role="option" aria-selected="true" data-acct="H9210">
+                  <span class="tx-acct-check">&#10003;</span>
+                  <span class="tx-acct-meta">
+                    <strong>H9210</strong>
+                    <small id="tx-acct-opt-bp">Hasibur Rahman · BP ৳0.00</small>
+                  </span>
+                  <span class="tx-acct-tag">ACTIVE</span>
+                </button>
+              </div>
+            </div>
           </div>
           <div class="tx-tele-item">
             <span class="tx-tele-label">BUYING POWER</span>
@@ -83,16 +96,11 @@
             <span class="topbar-automation-state" id="topbar-automation-state">OFF</span>
           </div>
 
-          <!-- Dedicated plain-text Decision button -->
-          <button class="button primary tx-hdr-analyze-btn" id="tx-analyze-decide-btn" type="button" title="Analyze real TradeXpress quotes + 30d DSE curves and open Today's Decision Table">Decision</button>
+          <!-- Dedicated Decision button matching Figma brain icon -->
+          <button class="button primary tx-hdr-analyze-btn" id="tx-analyze-decide-btn" type="button" title="Analyze real TradeXpress quotes + 30d DSE curves and open Today's Decision Table"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.04Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.04Z"/></svg>Decision</button>
 
-          <!-- Passive Mirror status control neatly housed in DirectFN top bar -->
-          <button type="button" class="tx-spy-pill-btn" id="tx-passive-spy-btn" title="TradeXpress Passive Mirror Status & Settings">📡 Passive Spy: OFF</button>
-
-          <!-- Theme indicator button -->
-          <button class="theme-toggle-btn" id="theme-toggle-btn" type="button" title="Daylight Pro Theme">
-            <span class="theme-icon">◐</span> <span id="theme-name">Daylight</span>
-          </button>
+          <!-- Passive Mirror button matching overlapping windows icon -->
+          <button type="button" class="tx-spy-pill-btn" id="tx-passive-spy-btn" title="TradeXpress Passive Mirror Status & Settings"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="tx-passive-spy-label">Passive Mirror</span></button>
         </div>
       </header>
 
@@ -244,6 +252,7 @@
         <div id="hermes-resize-handle"></div>
         <span id="skills-count"></span>
         <button id="lock-cockpit-btn" type="button"></button>
+        <button class="theme-toggle-btn" id="theme-toggle-btn" type="button" aria-hidden="true"><span id="theme-name">Daylight</span></button>
         <form id="login-form">
           <input id="login-username">
           <input id="login-password">
@@ -369,15 +378,10 @@
           </div>
         </section>
 
-        <!-- VERTICAL RESIZER & BOTTOM DOCK CONTROLS -->
-        <div class="tx-v-splitter" id="tx-vertical-splitter" role="separator" aria-orientation="horizontal" title="Drag up or down to resize Market Watch vs Order Ticket &amp; Monitor">
-          <div class="tx-splitter-summary" id="tx-bottom-dock-summary">Bottom Dock</div>
-          <div class="tx-splitter-grip" aria-hidden="true"><span></span></div>
-          <div class="tx-splitter-actions">
-            <button type="button" class="tx-dock-btn tx-dock-restore-pill" id="tx-restore-hidden-pane-btn" hidden>+ Buy/Sell</button>
-            <button type="button" class="tx-dock-btn" id="tx-bottom-expand-btn" title="Expand bottom section up / reset split">&#8597; Expand</button>
-            <button type="button" class="tx-dock-btn" id="tx-bottom-min-btn" title="Minimize bottom Buy/Sell &amp; Monitor panes">&#9662; Minimize</button>
-          </div>
+        <!-- HERMES-STYLE VERTICAL SLIDER & COLLAPSE NOTCH -->
+        <div class="tx-v-splitter tx-hermes-v-slider" id="tx-vertical-splitter" role="separator" aria-orientation="horizontal" title="Drag up or down to resize Market Watch &amp; Bottom Dock">
+          <div class="tx-slider-line" aria-hidden="true"></div>
+          <button type="button" class="tx-slider-arrow-tab" id="tx-bottom-min-btn" title="Minimize Bottom Buy/Sell &amp; Monitor" aria-expanded="true">&#9662;</button>
         </div>
 
         <!-- BOTTOM SPLIT: Order Ticket (Left) & Monitor Panel (Right) -->
@@ -631,6 +635,13 @@
               </div>
             </div>
           </section>
+        </div>
+
+        <!-- Hermes-Style Bottom Floating Restore Tabs (rounded arrow tabs when any bottom pane is minimized) -->
+        <div class="tx-floating-dock-tray" id="tx-floating-dock-tray" aria-label="Restore Minimized Bottom Panes">
+          <button type="button" class="tx-floating-tab-pill" id="tx-floating-bottom-restore" hidden title="Restore Buy/Sell Order Ticket &amp; Monitor">&#9652; Buy/Sell &amp; Monitor</button>
+          <button type="button" class="tx-floating-tab-pill" id="tx-floating-ticket-restore" hidden title="Restore New Order Ticket">&#9652; New Order</button>
+          <button type="button" class="tx-floating-tab-pill" id="tx-floating-monitor-restore" hidden title="Restore Order List &amp; Portfolio Monitor">&#9652; Orders &amp; Portfolio</button>
         </div>
       </div>
       </div> <!-- /view-dashboard -->
