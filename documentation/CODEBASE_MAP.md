@@ -1,6 +1,6 @@
 # 🗺️ Codebase AST Knowledge Graph & Architecture Radar
 
-> Auto-generated via `scripts/generate_code_map.py` (Zero-dependency stdlib AST inspection) on **2026-12-01 13:55:17 UTC**.
+> Auto-generated via `scripts/generate_code_map.py` (Zero-dependency stdlib AST inspection) on **2026-12-01 14:32:22 UTC**.
 > **Core Strategy Invariants:**
 > - **Strict No-Loss Guarantee:** Never sell at net loss (< 0% net P/L after round-trip 1.00% fees).
 > - **Sequential No-Regret Selling:** 25% / 25% / 25% profit tiers (+1.5%, +3.5%, +6.0% net) + 25% runner.
@@ -223,12 +223,12 @@ trading-cockpit/
 
 | Extension / Type | File Count | Total Lines of Code | Description |
 | :--- | :--- | :--- | :--- |
-| `.py` | 104 | 34,670 | Python Core Kernel, Engine, Tests & Plugins |
-| `.css` | 2 | 14,189 | Custom Dark / Light / Terminal Design System |
-| `.js` | 8 | 9,045 | Vanilla ES6+ Reactive Terminal Controller & UI |
-| `.md` | 15 | 6,611 | Architecture & Strategy Documentation |
+| `.py` | 104 | 34,714 | Python Core Kernel, Engine, Tests & Plugins |
+| `.css` | 2 | 14,703 | Custom Dark / Light / Terminal Design System |
+| `.js` | 8 | 9,229 | Vanilla ES6+ Reactive Terminal Controller & UI |
+| `.md` | 15 | 6,656 | Architecture & Strategy Documentation |
 | `.json` | 15 | 5,998 | Fixtures & Configuration |
-| `.html` | 2 | 1,847 | Single Page Application DOM Structure |
+| `.html` | 2 | 1,890 | Single Page Application DOM Structure |
 | `.ps1` | 2 | 199 | Windows PowerShell Automation |
 | `.bat` | 3 | 97 | Batch Launchers |
 | `.yaml` | 1 | 35 | Manifest & Plugin Configuration |
@@ -236,7 +236,7 @@ trading-cockpit/
 | `.txt` | 2 | 11 | Dependency Specifications |
 | `.sh` | 1 | 9 | Shell Scripts |
 | *other* | 18 | 339,860 | Other Configuration, Assets & Dotfiles |
-| **TOTAL** | **174** | **412,584** | *Entire Humming Bird Repository* |
+| **TOTAL** | **174** | **413,414** | *Entire Humming Bird Repository* |
 
 ---
 
@@ -2607,36 +2607,46 @@ Indexed **32** Pydantic contract and request/response models across `backend/` a
 | `.tx-depth-pane` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L3901) | `L3901` | — | — | — | `#ffffff !important` | — |
 | `#tx-order-ticket` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L3973) | `L3973` | — | — | — | `linear-gradient(90deg, #0f5c4a 0%, #167...` | — |
 | `#tx-order-ticket` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L3974) | `L3974` | — | — | — | `linear-gradient(90deg, #0f5c4a 0%, #167...` | — |
-| `.tx-ticket-strip` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4065) | `L4065` | — | — | — | — | `wrap !important` |
-| `.tx-depth-pane` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4081) | `L4081` | — | — | — | — | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4215) | `L4215` | — | — | — | `linear-gradient(90deg, #0b4a3c 0%, #0f5...` | — |
-| `.tx-topbar` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4216) | `L4216` | — | — | — | `linear-gradient(90deg, #0b4a3c 0%, #0f5...` | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4256) | `L4256` | — | — | — | `transparent !important` | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4272) | `L4272` | — | — | — | `#0d5241 !important` | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4273) | `L4273` | — | — | — | `#0d5241 !important` | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4274) | `L4274` | — | — | — | `#0d5241 !important` | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4287) | `L4287` | — | — | — | `#146a55 !important` | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4288) | `L4288` | — | — | — | `#146a55 !important` | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4293) | `L4293` | — | — | — | — | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4294) | `L4294` | — | — | — | — | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4295) | `L4295` | — | — | — | — | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4296) | `L4296` | — | — | — | — | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4297) | `L4297` | — | — | — | — | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4301) | `L4301` | — | — | — | — | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4306) | `L4306` | — | — | — | `rgba(255, 255, 255, 0.28) !important` | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4311) | `L4311` | — | — | — | `#10b981 !important` | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4316) | `L4316` | — | — | — | `#ffffff !important` | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4320) | `L4320` | — | — | — | `rgba(16, 185, 129, 0.22) !important` | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4327) | `L4327` | — | — | — | `rgba(245, 158, 11, 0.24) !important` | — |
-| `.tx-bottom-split` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4598) | `L4598` | — | — | — | — | — |
-| `.tx-bottom-split` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5068) | `L5068` | — | — | — | — | — |
-| `.app-shell` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5089) | `L5089` | — | `minmax(0, 1fr) !important` | — | — | — |
-| `.tx-mw-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5096) | `L5096` | — | — | — | — | — |
+| `.tx-ticket-strip` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4092) | `L4092` | — | — | — | — | `wrap !important` |
+| `.tx-depth-pane` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4108) | `L4108` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4242) | `L4242` | — | — | — | `linear-gradient(90deg, #0b4a3c 0%, #0f5...` | — |
+| `.tx-topbar` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4243) | `L4243` | — | — | — | `linear-gradient(90deg, #0b4a3c 0%, #0f5...` | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4283) | `L4283` | — | — | — | `transparent !important` | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4299) | `L4299` | — | — | — | `#0d5241 !important` | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4300) | `L4300` | — | — | — | `#0d5241 !important` | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4301) | `L4301` | — | — | — | `#0d5241 !important` | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4314) | `L4314` | — | — | — | `#146a55 !important` | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4315) | `L4315` | — | — | — | `#146a55 !important` | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4320) | `L4320` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4321) | `L4321` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4322) | `L4322` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4323) | `L4323` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4324) | `L4324` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4328) | `L4328` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4333) | `L4333` | — | — | — | `rgba(255, 255, 255, 0.28) !important` | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4338) | `L4338` | — | — | — | `#10b981 !important` | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4343) | `L4343` | — | — | — | `#ffffff !important` | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4347) | `L4347` | — | — | — | `rgba(16, 185, 129, 0.22) !important` | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4354) | `L4354` | — | — | — | `rgba(245, 158, 11, 0.24) !important` | — |
+| `.tx-bottom-split` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4625) | `L4625` | — | — | — | — | — |
+| `.chat-messages` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5000) | `L5000` | — | — | — | `#ffffff !important` | — |
+| `.model-dropup-menu` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5402) | `L5402` | — | — | — | `#ffffff !important` | — |
+| `.tx-topbar` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5483) | `L5483` | — | — | — | — | `wrap !important` |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5484) | `L5484` | — | — | — | — | `wrap !important` |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5532) | `L5532` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5533) | `L5533` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5540) | `L5540` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5541) | `L5541` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5542) | `L5542` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5543) | `L5543` | — | — | — | — | — |
+| `.tx-bottom-split` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5582) | `L5582` | — | — | — | — | — |
+| `.app-shell` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5603) | `L5603` | — | `minmax(0, 1fr) !important` | — | — | — |
+| `.tx-mw-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5610) | `L5610` | — | — | — | — | — |
 
 
 ### 6.3 DOM Identifiers Index (`frontend/index.html`)
 
-Complete catalog of all **499** distinct element IDs in `frontend/index.html` for UI element location:
+Complete catalog of all **510** distinct element IDs in `frontend/index.html` for UI element location:
 
 | DOM Element ID (`id="..."`) | HTML Tag | Line Number |
 | :--- | :--- | :--- |
@@ -3041,8 +3051,8 @@ Complete catalog of all **499** distinct element IDs in `frontend/index.html` fo
 | `#lots-body` | `<tbody>` | [`frontend/index.html#L1297`](/frontend/index.html#L1297) |
 | `#hermes-sidebar` | `<aside>` | [`frontend/index.html#L1301`](/frontend/index.html#L1301) |
 | `#hermes-resizer` | `<div>` | [`frontend/index.html#L1302`](/frontend/index.html#L1302) |
-| `#hermes-collapse-btn` | `<button>` | [`frontend/index.html#L1309`](/frontend/index.html#L1309) |
-| `#active-conv-title` | `<span>` | [`frontend/index.html#L1315`](/frontend/index.html#L1315) |
+| `#hermes-collapse-btn` | `<button>` | [`frontend/index.html#L1311`](/frontend/index.html#L1311) |
+| `#active-conv-title` | `<span>` | [`frontend/index.html#L1317`](/frontend/index.html#L1317) |
 | `#tab-hermes-chat` | `<button>` | [`frontend/index.html#L1320`](/frontend/index.html#L1320) |
 | `#tab-hermes-conversations` | `<button>` | [`frontend/index.html#L1321`](/frontend/index.html#L1321) |
 | `#conversations-badge` | `<span>` | [`frontend/index.html#L1321`](/frontend/index.html#L1321) |
@@ -3054,96 +3064,107 @@ Complete catalog of all **499** distinct element IDs in `frontend/index.html` fo
 | `#chat-messages` | `<div>` | [`frontend/index.html#L1328`](/frontend/index.html#L1328) |
 | `#hermes-welcome-message` | `<article>` | [`frontend/index.html#L1329`](/frontend/index.html#L1329) |
 | `#chat-safety-note` | `<div>` | [`frontend/index.html#L1334`](/frontend/index.html#L1334) |
-| `#welcome-chips-slot` | `<div>` | [`frontend/index.html#L1335`](/frontend/index.html#L1335) |
-| `#bottom-chips-slot` | `<div>` | [`frontend/index.html#L1340`](/frontend/index.html#L1340) |
-| `#chat-quick-prompts` | `<div>` | [`frontend/index.html#L1341`](/frontend/index.html#L1341) |
-| `#chip-passive-sync-guide` | `<button>` | [`frontend/index.html#L1342`](/frontend/index.html#L1342) |
-| `#hermes-model-trigger` | `<button>` | [`frontend/index.html#L1351`](/frontend/index.html#L1351) |
-| `#provider-prefix-label` | `<span>` | [`frontend/index.html#L1352`](/frontend/index.html#L1352) |
-| `#hermes-active-model-name` | `<strong>` | [`frontend/index.html#L1353`](/frontend/index.html#L1353) |
-| `#model-dropup-menu` | `<div>` | [`frontend/index.html#L1356`](/frontend/index.html#L1356) |
-| `#model-dropdown-list` | `<div>` | [`frontend/index.html#L1358`](/frontend/index.html#L1358) |
-| `#chat-form` | `<form>` | [`frontend/index.html#L1364`](/frontend/index.html#L1364) |
-| `#chat-input` | `<textarea>` | [`frontend/index.html#L1366`](/frontend/index.html#L1366) |
-| `#chat-send` | `<button>` | [`frontend/index.html#L1369`](/frontend/index.html#L1369) |
-| `#chat-footer-note` | `<p>` | [`frontend/index.html#L1374`](/frontend/index.html#L1374) |
-| `#pane-hermes-conversations` | `<div>` | [`frontend/index.html#L1379`](/frontend/index.html#L1379) |
-| `#new-conversation-btn` | `<button>` | [`frontend/index.html#L1381`](/frontend/index.html#L1381) |
-| `#conversations-list` | `<div>` | [`frontend/index.html#L1386`](/frontend/index.html#L1386) |
-| `#pane-hermes-changes` | `<div>` | [`frontend/index.html#L1392`](/frontend/index.html#L1392) |
-| `#changes-badge-count` | `<span>` | [`frontend/index.html#L1396`](/frontend/index.html#L1396) |
-| `#rollback-pane-btn` | `<button>` | [`frontend/index.html#L1399`](/frontend/index.html#L1399) |
-| `#refresh-changes-btn` | `<button>` | [`frontend/index.html#L1402`](/frontend/index.html#L1402) |
-| `#changes-diff-list` | `<div>` | [`frontend/index.html#L1406`](/frontend/index.html#L1406) |
-| `#files-changed-list` | `<div>` | [`frontend/index.html#L1410`](/frontend/index.html#L1410) |
-| `#changes-checkpoints-list` | `<div>` | [`frontend/index.html#L1411`](/frontend/index.html#L1411) |
-| `#pane-hermes-skills` | `<div>` | [`frontend/index.html#L1415`](/frontend/index.html#L1415) |
-| `#rollback-skills-btn` | `<button>` | [`frontend/index.html#L1418`](/frontend/index.html#L1418) |
-| `#skills-list` | `<div>` | [`frontend/index.html#L1425`](/frontend/index.html#L1425) |
-| `#btn-add-cron` | `<button>` | [`frontend/index.html#L1430`](/frontend/index.html#L1430) |
-| `#crons-list` | `<div>` | [`frontend/index.html#L1432`](/frontend/index.html#L1432) |
-| `#hermes-memory-preview` | `<div>` | [`frontend/index.html#L1438`](/frontend/index.html#L1438) |
-| `#user-md-preview` | `<div>` | [`frontend/index.html#L1443`](/frontend/index.html#L1443) |
-| `#memory-md-preview` | `<div>` | [`frontend/index.html#L1449`](/frontend/index.html#L1449) |
-| `#durable-facts-list` | `<div>` | [`frontend/index.html#L1455`](/frontend/index.html#L1455) |
-| `#checkpoints-list` | `<div>` | [`frontend/index.html#L1459`](/frontend/index.html#L1459) |
-| `#floating-hermes-open` | `<button>` | [`frontend/index.html#L1466`](/frontend/index.html#L1466) |
-| `#tx-confirm-order-modal` | `<dialog>` | [`frontend/index.html#L1473`](/frontend/index.html#L1473) |
-| `#tx-confirm-banner` | `<div>` | [`frontend/index.html#L1475`](/frontend/index.html#L1475) |
-| `#tx-confirm-banner-title` | `<h3>` | [`frontend/index.html#L1476`](/frontend/index.html#L1476) |
-| `#tx-confirm-subtitle` | `<div>` | [`frontend/index.html#L1478`](/frontend/index.html#L1478) |
-| `#tx-confirm-side` | `<strong>` | [`frontend/index.html#L1483`](/frontend/index.html#L1483) |
-| `#tx-confirm-price` | `<strong>` | [`frontend/index.html#L1487`](/frontend/index.html#L1487) |
-| `#tx-confirm-qty` | `<strong>` | [`frontend/index.html#L1488`](/frontend/index.html#L1488) |
-| `#tx-confirm-fee` | `<strong>` | [`frontend/index.html#L1489`](/frontend/index.html#L1489) |
-| `#tx-confirm-order-val` | `<strong>` | [`frontend/index.html#L1492`](/frontend/index.html#L1492) |
-| `#tx-confirm-net-val` | `<strong>` | [`frontend/index.html#L1493`](/frontend/index.html#L1493) |
-| `#tx-confirm-submit-btn` | `<button>` | [`frontend/index.html#L1497`](/frontend/index.html#L1497) |
-| `#tx-confirm-cancel-btn` | `<button>` | [`frontend/index.html#L1498`](/frontend/index.html#L1498) |
-| `#deep-trend-modal` | `<dialog>` | [`frontend/index.html#L1503`](/frontend/index.html#L1503) |
-| `#modal-backdrop` | `<div>` | [`frontend/index.html#L1504`](/frontend/index.html#L1504) |
-| `#modal-company-sector` | `<span>` | [`frontend/index.html#L1508`](/frontend/index.html#L1508) |
-| `#modal-company-category` | `<span>` | [`frontend/index.html#L1508`](/frontend/index.html#L1508) |
-| `#modal-company-title` | `<h2>` | [`frontend/index.html#L1509`](/frontend/index.html#L1509) |
-| `#modal-company-sub` | `<span>` | [`frontend/index.html#L1509`](/frontend/index.html#L1509) |
-| `#modal-price` | `<span>` | [`frontend/index.html#L1511`](/frontend/index.html#L1511) |
-| `#modal-change` | `<span>` | [`frontend/index.html#L1512`](/frontend/index.html#L1512) |
-| `#modal-signal-tag` | `<span>` | [`frontend/index.html#L1513`](/frontend/index.html#L1513) |
-| `#deep-timeframe-tabs` | `<div>` | [`frontend/index.html#L1517`](/frontend/index.html#L1517) |
-| `#modal-close-btn` | `<button>` | [`frontend/index.html#L1523`](/frontend/index.html#L1523) |
-| `#deep-support-val` | `<strong>` | [`frontend/index.html#L1539`](/frontend/index.html#L1539) |
-| `#deep-resistance-val` | `<strong>` | [`frontend/index.html#L1540`](/frontend/index.html#L1540) |
-| `#deep-chart-container` | `<div>` | [`frontend/index.html#L1543`](/frontend/index.html#L1543) |
-| `#deep-trend-chart-mount` | `<div>` | [`frontend/index.html#L1544`](/frontend/index.html#L1544) |
-| `#deep-chart-tooltip` | `<div>` | [`frontend/index.html#L1545`](/frontend/index.html#L1545) |
-| `#fundamentals-grid` | `<div>` | [`frontend/index.html#L1558`](/frontend/index.html#L1558) |
-| `#fund-pe` | `<strong>` | [`frontend/index.html#L1559`](/frontend/index.html#L1559) |
-| `#fund-eps` | `<strong>` | [`frontend/index.html#L1560`](/frontend/index.html#L1560) |
-| `#fund-nav` | `<strong>` | [`frontend/index.html#L1561`](/frontend/index.html#L1561) |
-| `#fund-mcap` | `<strong>` | [`frontend/index.html#L1562`](/frontend/index.html#L1562) |
-| `#fund-div` | `<strong>` | [`frontend/index.html#L1563`](/frontend/index.html#L1563) |
-| `#fund-paidup` | `<strong>` | [`frontend/index.html#L1564`](/frontend/index.html#L1564) |
-| `#fund-52w` | `<strong>` | [`frontend/index.html#L1565`](/frontend/index.html#L1565) |
-| `#fund-cat` | `<strong>` | [`frontend/index.html#L1566`](/frontend/index.html#L1566) |
-| `#modal-sim-name` | `<span>` | [`frontend/index.html#L1576`](/frontend/index.html#L1576) |
-| `#modal-sim-target-price` | `<strong>` | [`frontend/index.html#L1581`](/frontend/index.html#L1581) |
-| `#modal-sim-target-pct` | `<span>` | [`frontend/index.html#L1582`](/frontend/index.html#L1582) |
-| `#modal-sim-slider` | `<input>` | [`frontend/index.html#L1585`](/frontend/index.html#L1585) |
-| `#modal-sim-gross` | `<strong>` | [`frontend/index.html#L1594`](/frontend/index.html#L1594) |
-| `#modal-sim-fee` | `<strong>` | [`frontend/index.html#L1595`](/frontend/index.html#L1595) |
-| `#modal-sim-net-pnl` | `<strong>` | [`frontend/index.html#L1596`](/frontend/index.html#L1596) |
-| `#modal-sim-return-pct` | `<strong>` | [`frontend/index.html#L1597`](/frontend/index.html#L1597) |
-| `#operator-modal` | `<dialog>` | [`frontend/index.html#L1606`](/frontend/index.html#L1606) |
-| `#op-title` | `<h2>` | [`frontend/index.html#L1609`](/frontend/index.html#L1609) |
-| `#op-close-btn` | `<button>` | [`frontend/index.html#L1610`](/frontend/index.html#L1610) |
-| `#login-gate-overlay` | `<dialog>` | [`frontend/index.html#L1619`](/frontend/index.html#L1619) |
-| `#login-title` | `<h2>` | [`frontend/index.html#L1623`](/frontend/index.html#L1623) |
-| `#toast` | `<div>` | [`frontend/index.html#L1629`](/frontend/index.html#L1629) |
+| `#hermes-shortcuts-popover` | `<div>` | [`frontend/index.html#L1340`](/frontend/index.html#L1340) |
+| `#hermes-shortcuts-close-btn` | `<button>` | [`frontend/index.html#L1343`](/frontend/index.html#L1343) |
+| `#chat-quick-prompts` | `<div>` | [`frontend/index.html#L1345`](/frontend/index.html#L1345) |
+| `#chip-preview-daily-status` | `<button>` | [`frontend/index.html#L1346`](/frontend/index.html#L1346) |
+| `#chip-passive-sync-guide` | `<button>` | [`frontend/index.html#L1347`](/frontend/index.html#L1347) |
+| `#hermes-custom-shortcuts-slot` | `<div>` | [`frontend/index.html#L1353`](/frontend/index.html#L1353) |
+| `#hermes-add-shortcut-popover` | `<div>` | [`frontend/index.html#L1357`](/frontend/index.html#L1357) |
+| `#hermes-add-shortcut-cancel-btn` | `<button>` | [`frontend/index.html#L1360`](/frontend/index.html#L1360) |
+| `#hermes-shortcut-label-input` | `<input>` | [`frontend/index.html#L1363`](/frontend/index.html#L1363) |
+| `#hermes-shortcut-prompt-input` | `<input>` | [`frontend/index.html#L1364`](/frontend/index.html#L1364) |
+| `#hermes-shortcut-save-btn` | `<button>` | [`frontend/index.html#L1366`](/frontend/index.html#L1366) |
+| `#hermes-daily-status-btn` | `<button>` | [`frontend/index.html#L1373`](/frontend/index.html#L1373) |
+| `#hermes-add-shortcut-btn` | `<button>` | [`frontend/index.html#L1377`](/frontend/index.html#L1377) |
+| `#chat-form` | `<form>` | [`frontend/index.html#L1383`](/frontend/index.html#L1383) |
+| `#chat-input` | `<textarea>` | [`frontend/index.html#L1385`](/frontend/index.html#L1385) |
+| `#hermes-compose-plus-btn` | `<button>` | [`frontend/index.html#L1388`](/frontend/index.html#L1388) |
+| `#hermes-model-trigger` | `<button>` | [`frontend/index.html#L1392`](/frontend/index.html#L1392) |
+| `#hermes-provider-glyph` | `<span>` | [`frontend/index.html#L1394`](/frontend/index.html#L1394) |
+| `#provider-prefix-label` | `<span>` | [`frontend/index.html#L1397`](/frontend/index.html#L1397) |
+| `#hermes-active-model-name` | `<strong>` | [`frontend/index.html#L1398`](/frontend/index.html#L1398) |
+| `#model-dropup-menu` | `<div>` | [`frontend/index.html#L1400`](/frontend/index.html#L1400) |
+| `#model-dropdown-list` | `<div>` | [`frontend/index.html#L1402`](/frontend/index.html#L1402) |
+| `#hermes-voice-btn` | `<button>` | [`frontend/index.html#L1409`](/frontend/index.html#L1409) |
+| `#chat-send` | `<button>` | [`frontend/index.html#L1412`](/frontend/index.html#L1412) |
+| `#pane-hermes-conversations` | `<div>` | [`frontend/index.html#L1422`](/frontend/index.html#L1422) |
+| `#new-conversation-btn` | `<button>` | [`frontend/index.html#L1424`](/frontend/index.html#L1424) |
+| `#conversations-list` | `<div>` | [`frontend/index.html#L1429`](/frontend/index.html#L1429) |
+| `#pane-hermes-changes` | `<div>` | [`frontend/index.html#L1435`](/frontend/index.html#L1435) |
+| `#changes-badge-count` | `<span>` | [`frontend/index.html#L1439`](/frontend/index.html#L1439) |
+| `#rollback-pane-btn` | `<button>` | [`frontend/index.html#L1442`](/frontend/index.html#L1442) |
+| `#refresh-changes-btn` | `<button>` | [`frontend/index.html#L1445`](/frontend/index.html#L1445) |
+| `#changes-diff-list` | `<div>` | [`frontend/index.html#L1449`](/frontend/index.html#L1449) |
+| `#files-changed-list` | `<div>` | [`frontend/index.html#L1453`](/frontend/index.html#L1453) |
+| `#changes-checkpoints-list` | `<div>` | [`frontend/index.html#L1454`](/frontend/index.html#L1454) |
+| `#pane-hermes-skills` | `<div>` | [`frontend/index.html#L1458`](/frontend/index.html#L1458) |
+| `#rollback-skills-btn` | `<button>` | [`frontend/index.html#L1461`](/frontend/index.html#L1461) |
+| `#skills-list` | `<div>` | [`frontend/index.html#L1468`](/frontend/index.html#L1468) |
+| `#btn-add-cron` | `<button>` | [`frontend/index.html#L1473`](/frontend/index.html#L1473) |
+| `#crons-list` | `<div>` | [`frontend/index.html#L1475`](/frontend/index.html#L1475) |
+| `#hermes-memory-preview` | `<div>` | [`frontend/index.html#L1481`](/frontend/index.html#L1481) |
+| `#user-md-preview` | `<div>` | [`frontend/index.html#L1486`](/frontend/index.html#L1486) |
+| `#memory-md-preview` | `<div>` | [`frontend/index.html#L1492`](/frontend/index.html#L1492) |
+| `#durable-facts-list` | `<div>` | [`frontend/index.html#L1498`](/frontend/index.html#L1498) |
+| `#checkpoints-list` | `<div>` | [`frontend/index.html#L1502`](/frontend/index.html#L1502) |
+| `#floating-hermes-open` | `<button>` | [`frontend/index.html#L1509`](/frontend/index.html#L1509) |
+| `#tx-confirm-order-modal` | `<dialog>` | [`frontend/index.html#L1516`](/frontend/index.html#L1516) |
+| `#tx-confirm-banner` | `<div>` | [`frontend/index.html#L1518`](/frontend/index.html#L1518) |
+| `#tx-confirm-banner-title` | `<h3>` | [`frontend/index.html#L1519`](/frontend/index.html#L1519) |
+| `#tx-confirm-subtitle` | `<div>` | [`frontend/index.html#L1521`](/frontend/index.html#L1521) |
+| `#tx-confirm-side` | `<strong>` | [`frontend/index.html#L1526`](/frontend/index.html#L1526) |
+| `#tx-confirm-price` | `<strong>` | [`frontend/index.html#L1530`](/frontend/index.html#L1530) |
+| `#tx-confirm-qty` | `<strong>` | [`frontend/index.html#L1531`](/frontend/index.html#L1531) |
+| `#tx-confirm-fee` | `<strong>` | [`frontend/index.html#L1532`](/frontend/index.html#L1532) |
+| `#tx-confirm-order-val` | `<strong>` | [`frontend/index.html#L1535`](/frontend/index.html#L1535) |
+| `#tx-confirm-net-val` | `<strong>` | [`frontend/index.html#L1536`](/frontend/index.html#L1536) |
+| `#tx-confirm-submit-btn` | `<button>` | [`frontend/index.html#L1540`](/frontend/index.html#L1540) |
+| `#tx-confirm-cancel-btn` | `<button>` | [`frontend/index.html#L1541`](/frontend/index.html#L1541) |
+| `#deep-trend-modal` | `<dialog>` | [`frontend/index.html#L1546`](/frontend/index.html#L1546) |
+| `#modal-backdrop` | `<div>` | [`frontend/index.html#L1547`](/frontend/index.html#L1547) |
+| `#modal-company-sector` | `<span>` | [`frontend/index.html#L1551`](/frontend/index.html#L1551) |
+| `#modal-company-category` | `<span>` | [`frontend/index.html#L1551`](/frontend/index.html#L1551) |
+| `#modal-company-title` | `<h2>` | [`frontend/index.html#L1552`](/frontend/index.html#L1552) |
+| `#modal-company-sub` | `<span>` | [`frontend/index.html#L1552`](/frontend/index.html#L1552) |
+| `#modal-price` | `<span>` | [`frontend/index.html#L1554`](/frontend/index.html#L1554) |
+| `#modal-change` | `<span>` | [`frontend/index.html#L1555`](/frontend/index.html#L1555) |
+| `#modal-signal-tag` | `<span>` | [`frontend/index.html#L1556`](/frontend/index.html#L1556) |
+| `#deep-timeframe-tabs` | `<div>` | [`frontend/index.html#L1560`](/frontend/index.html#L1560) |
+| `#modal-close-btn` | `<button>` | [`frontend/index.html#L1566`](/frontend/index.html#L1566) |
+| `#deep-support-val` | `<strong>` | [`frontend/index.html#L1582`](/frontend/index.html#L1582) |
+| `#deep-resistance-val` | `<strong>` | [`frontend/index.html#L1583`](/frontend/index.html#L1583) |
+| `#deep-chart-container` | `<div>` | [`frontend/index.html#L1586`](/frontend/index.html#L1586) |
+| `#deep-trend-chart-mount` | `<div>` | [`frontend/index.html#L1587`](/frontend/index.html#L1587) |
+| `#deep-chart-tooltip` | `<div>` | [`frontend/index.html#L1588`](/frontend/index.html#L1588) |
+| `#fundamentals-grid` | `<div>` | [`frontend/index.html#L1601`](/frontend/index.html#L1601) |
+| `#fund-pe` | `<strong>` | [`frontend/index.html#L1602`](/frontend/index.html#L1602) |
+| `#fund-eps` | `<strong>` | [`frontend/index.html#L1603`](/frontend/index.html#L1603) |
+| `#fund-nav` | `<strong>` | [`frontend/index.html#L1604`](/frontend/index.html#L1604) |
+| `#fund-mcap` | `<strong>` | [`frontend/index.html#L1605`](/frontend/index.html#L1605) |
+| `#fund-div` | `<strong>` | [`frontend/index.html#L1606`](/frontend/index.html#L1606) |
+| `#fund-paidup` | `<strong>` | [`frontend/index.html#L1607`](/frontend/index.html#L1607) |
+| `#fund-52w` | `<strong>` | [`frontend/index.html#L1608`](/frontend/index.html#L1608) |
+| `#fund-cat` | `<strong>` | [`frontend/index.html#L1609`](/frontend/index.html#L1609) |
+| `#modal-sim-name` | `<span>` | [`frontend/index.html#L1619`](/frontend/index.html#L1619) |
+| `#modal-sim-target-price` | `<strong>` | [`frontend/index.html#L1624`](/frontend/index.html#L1624) |
+| `#modal-sim-target-pct` | `<span>` | [`frontend/index.html#L1625`](/frontend/index.html#L1625) |
+| `#modal-sim-slider` | `<input>` | [`frontend/index.html#L1628`](/frontend/index.html#L1628) |
+| `#modal-sim-gross` | `<strong>` | [`frontend/index.html#L1637`](/frontend/index.html#L1637) |
+| `#modal-sim-fee` | `<strong>` | [`frontend/index.html#L1638`](/frontend/index.html#L1638) |
+| `#modal-sim-net-pnl` | `<strong>` | [`frontend/index.html#L1639`](/frontend/index.html#L1639) |
+| `#modal-sim-return-pct` | `<strong>` | [`frontend/index.html#L1640`](/frontend/index.html#L1640) |
+| `#operator-modal` | `<dialog>` | [`frontend/index.html#L1649`](/frontend/index.html#L1649) |
+| `#op-title` | `<h2>` | [`frontend/index.html#L1652`](/frontend/index.html#L1652) |
+| `#op-close-btn` | `<button>` | [`frontend/index.html#L1653`](/frontend/index.html#L1653) |
+| `#login-gate-overlay` | `<dialog>` | [`frontend/index.html#L1662`](/frontend/index.html#L1662) |
+| `#login-title` | `<h2>` | [`frontend/index.html#L1666`](/frontend/index.html#L1666) |
+| `#toast` | `<div>` | [`frontend/index.html#L1672`](/frontend/index.html#L1672) |
 
 
 ### 6.4 JavaScript Controllers & UI Functions (`frontend/app.js`, `charts.js`, `hermes_ui.js`)
 
-Complete index of all **175** JavaScript controller and rendering functions:
+Complete index of all **183** JavaScript controller and rendering functions:
 
 | Function | Module File | Line | Role / Category |
 | :--- | :--- | :--- | :--- |
@@ -3228,28 +3249,29 @@ Complete index of all **175** JavaScript controller and rendering functions:
 | `renderHermesSkills()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L8) | `L8` | DOM Renderer |
 | `createCard()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L23) | `L23` | UI Controller |
 | `loadHermesOSState()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L83) | `L83` | API Client / Ingestion |
-| `renderSkillCardHtml()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L121) | `L121` | DOM Renderer |
-| `renderHermesBrainCard()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L184) | `L184` | DOM Renderer |
-| `renderHermesCronJobs()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L234) | `L234` | DOM Renderer |
-| `formatChatMarkdown()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L302) | `L302` | Formatter / Utility |
-| `syncQuickPromptsPlacement()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L343) | `L343` | Event Handler / State Transition |
-| `addMessage()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L363) | `L363` | Hermes Copilot / Chat UI |
-| `isOrderPreview()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L384) | `L384` | Hermes Copilot / Chat UI |
-| `renderOrderPreviewCard()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L394) | `L394` | DOM Renderer |
-| `sendChat()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L613) | `L613` | Hermes Copilot / Chat UI |
-| `initHermesSidebar()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L848) | `L848` | Hermes Copilot / Chat UI |
-| `applyWidth()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L856) | `L856` | UI Controller |
-| `onMouseMove()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L890) | `L890` | UI Controller |
-| `onMouseUp()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L896) | `L896` | UI Controller |
-| `loadConversations()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L993) | `L993` | API Client / Ingestion |
-| `switchConversation()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1027) | `L1027` | Event Handler / State Transition |
-| `createNewConversation()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1056) | `L1056` | UI Controller |
-| `formatRelativeTime()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1083) | `L1083` | Formatter / Utility |
-| `escapeHtml()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1097) | `L1097` | UI Controller |
-| `executeRollback()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1107) | `L1107` | UI Controller |
-| `_hermesProviderMeta()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1162) | `L1162` | Hermes Copilot / Chat UI |
-| `loadHermesModels()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1185) | `L1185` | API Client / Ingestion |
-| `switchHermesModel()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1244) | `L1244` | Hermes Copilot / Chat UI |
+| `renderSkillCardHtml()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L122) | `L122` | DOM Renderer |
+| `renderHermesBrainCard()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L185) | `L185` | DOM Renderer |
+| `renderHermesCronJobs()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L235) | `L235` | DOM Renderer |
+| `formatChatMarkdown()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L303) | `L303` | Formatter / Utility |
+| `syncQuickPromptsPlacement()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L344) | `L344` | Event Handler / State Transition |
+| `addMessage()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L349) | `L349` | Hermes Copilot / Chat UI |
+| `isOrderPreview()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L370) | `L370` | Hermes Copilot / Chat UI |
+| `renderOrderPreviewCard()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L380) | `L380` | DOM Renderer |
+| `sendChat()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L599) | `L599` | Hermes Copilot / Chat UI |
+| `initHermesSidebar()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L834) | `L834` | Hermes Copilot / Chat UI |
+| `applyWidth()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L842) | `L842` | UI Controller |
+| `onMouseMove()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L876) | `L876` | UI Controller |
+| `onMouseUp()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L882) | `L882` | UI Controller |
+| `loadConversations()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L979) | `L979` | API Client / Ingestion |
+| `switchConversation()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1013) | `L1013` | Event Handler / State Transition |
+| `createNewConversation()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1042) | `L1042` | UI Controller |
+| `formatRelativeTime()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1069) | `L1069` | Formatter / Utility |
+| `escapeHtml()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1083) | `L1083` | UI Controller |
+| `executeRollback()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1093) | `L1093` | UI Controller |
+| `updateProviderGlyph()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1148) | `L1148` | DOM Updater / State Sync |
+| `_hermesProviderMeta()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1161) | `L1161` | Hermes Copilot / Chat UI |
+| `loadHermesModels()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1184) | `L1184` | API Client / Ingestion |
+| `switchHermesModel()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1243) | `L1243` | Hermes Copilot / Chat UI |
 | `loadRiskCapsSettings()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1268) | `L1268` | API Client / Ingestion |
 | `saveRiskCapsSettings()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1302) | `L1302` | DOM Updater / State Sync |
 | `loadApiKeysSettings()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1369) | `L1369` | API Client / Ingestion |
@@ -3262,10 +3284,17 @@ Complete index of all **175** JavaScript controller and rendering functions:
 | `markKeysDirty()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1500) | `L1500` | UI Controller |
 | `initAuthAndSettings()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1510) | `L1510` | DOM Updater / State Sync |
 | `loadSystemChanges()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1608) | `L1608` | API Client / Ingestion |
-| `initHermesChatListeners()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1697) | `L1697` | Hermes Copilot / Chat UI |
-| `setStockNowBusy()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1743) | `L1743` | DOM Updater / State Sync |
-| `updateSourceBadgeToLive()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1748) | `L1748` | DOM Updater / State Sync |
-| `runBridgeAction()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1756) | `L1756` | UI Controller |
+| `loadCustomShortcuts()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1698) | `L1698` | API Client / Ingestion |
+| `saveCustomShortcuts()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1708) | `L1708` | UI Controller |
+| `renderCustomShortcuts()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1716) | `L1716` | DOM Renderer |
+| `initHermesChatListeners()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1747) | `L1747` | Hermes Copilot / Chat UI |
+| `closeAllShortcutPopovers()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1759) | `L1759` | UI Controller |
+| `runPromptAndClose()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1765) | `L1765` | UI Controller |
+| `toggleShortcutsPopover()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1775) | `L1775` | Event Handler / State Transition |
+| `syncSendReady()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1848) | `L1848` | Event Handler / State Transition |
+| `setStockNowBusy()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1927) | `L1927` | DOM Updater / State Sync |
+| `updateSourceBadgeToLive()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1932) | `L1932` | DOM Updater / State Sync |
+| `runBridgeAction()` | [`frontend/hermes_ui.js`](/frontend/hermes_ui.js#L1940) | `L1940` | UI Controller |
 | `toTradeXpressSymbol()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L34) | `L34` | UI Controller |
 | `cleanSymbol()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L40) | `L40` | UI Controller |
 | `calcBrokerFee()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L45) | `L45` | UI Controller |
@@ -3362,7 +3391,7 @@ Complete catalog of all **25** registered Hermes tools powering chat commands an
 | Stylesheet File | Lines | Purpose |
 | :--- | :--- | :--- |
 | `styles.css` | 9084 | Core design tokens, layout & widgets |
-| `theme_light_hermes.css` | 5105 | Daylight overrides & Hermes IDE sidebar |
+| `theme_light_hermes.css` | 5619 | Daylight overrides & Hermes IDE sidebar |
 
 
 ### 6.7 Frontend API Contract Invocations (`frontend/*.js`)
@@ -3400,11 +3429,11 @@ Complete catalog of all **25** registered Hermes tools powering chat commands an
 Automated verification of dynamic DOM queries (`$(...)` and `getElementById(...)`) against `frontend/index.html`:
 
 
-- **Total JS Element Queries:** 326
+- **Total JS Element Queries:** 333
 
-- **Total HTML Declared IDs:** 499
+- **Total HTML Declared IDs:** 510
 
-- **Matched Dynamic Bindings:** 326 (100% resolution)
+- **Matched Dynamic Bindings:** 333 (100% resolution)
 
 - **Orphan Critical IDs:** 0
 
@@ -3637,4 +3666,4 @@ Functions requiring architectural attention (> 70 lines or nesting depth >= 4):
 | `scripts/verify_chat_card.py` | `main` | 121 | 3 | Decompose into sub-functions |
 
 
-> **Knowledge Graph Summary:** 63 Python modules inspected, 68 FastAPI endpoints registered, 19 SQLAlchemy tables mapped, 32 Pydantic contracts indexed, 25 Hermes tools bound to skills, 175 JS functions mapped, 499 DOM IDs indexed, 412,584 total LOC indexed across 174 repository files.
+> **Knowledge Graph Summary:** 63 Python modules inspected, 68 FastAPI endpoints registered, 19 SQLAlchemy tables mapped, 32 Pydantic contracts indexed, 25 Hermes tools bound to skills, 183 JS functions mapped, 510 DOM IDs indexed, 413,414 total LOC indexed across 174 repository files.

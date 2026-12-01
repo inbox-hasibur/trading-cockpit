@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B, 8C, 8D, 8E)
+## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B, 8C, 8D, 8E, 8F)
 
 ### Added
+- **Sprint 8F: Figma Hermes Trading Agent Sidebar, Shortcut Popovers & Unified Composer:**
+  - `frontend/index.html`, `frontend/theme_light_hermes.css`: Replaced stacked right-sidebar header/sub-bar with single emerald `#0b4a3c` bar (`✦ Hermes Trading Agent` + `→|` collapse button aligned at `42px` with topbar), white bordered count tabs with `#f36f21` orange active indicator, and `#f5f7fb` rounded welcome card (`#chat-safety-note` cleanly integrated without left border).
+  - `frontend/index.html`, `frontend/hermes_ui.js`, `frontend/theme_light_hermes.css`: Added `[▲ Preview Daily Status]` quick-action popover (`#hermes-shortcuts-popover`) and `[+ Add Shortcuts]` persistent `localStorage` custom shortcut builder (`#hermes-add-shortcut-popover`), plus unified Figma composer (`#chat-form` with circle `+`, Google/provider glyph model pill `#hermes-model-trigger`, voice dictation `#hermes-voice-btn`, and circular send arrow `#chat-send`).
+  - `tests/test_v1_layout_playwright.py`: Verified Figma Hermes header title, shortcuts/custom-shortcut popovers, integrated model dropdown, DOM audit (`0 missing light overrides, 0 field mismatches`), and full `pytest -q` (`297 passed, 1 skipped`).
+
 - **Sprint 8E: Hermes-Style Dock Sliders, Floating Arrow Restore Pills, Vector Icons & H9210 Account Dropdown:**
   - `frontend/index.html`, `frontend/tradexpress_ui.js`, `frontend/theme_light_hermes.css`: Added interactive `#tx-acct-wrap` / `#tx-acct-dropdown-btn` / `#tx-acct-dropdown-menu` on `▾ H9210` displaying Cash Account details and live Buying Power, plus crisp vector brain (`Decision`) and overlapping-squares (`Passive Mirror`) `<svg>` icons on `#tx-top-header` controls.
   - `frontend/index.html`, `frontend/tradexpress_ui.js`, `frontend/theme_light_hermes.css`: Replaced bulky bottom splitter bar with a sleek Hermes-style hairline slider (`.tx-v-splitter.tx-hermes-v-slider`, `.tx-slider-line`, `#tx-bottom-min-btn` `▾` notch) + vertical split slider (`.tx-h-splitter`), added edge-snap-to-minimize drag behavior, and added persistent bottom floating rounded arrow pills (`#tx-floating-dock-tray`: `#tx-floating-bottom-restore`, `#tx-floating-ticket-restore`, `#tx-floating-monitor-restore`) so minimized panes never vanish.

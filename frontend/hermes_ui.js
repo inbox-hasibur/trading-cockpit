@@ -99,7 +99,8 @@ async function loadHermesOSState() {
         provDesc = "Direct Google Gemini API";
       }
       setText("provider-prefix-label", prefixLabel);
-      const modelTrigger = $("hermes-model-trigger") || $("hermes-model-display");
+      updateProviderGlyph(rawProv || (modelLower.includes("gemini") ? "gemini" : "openrouter"));
+      const modelTrigger = $("hermes-model-trigger");
       if (modelTrigger) {
         modelTrigger.title = `Active AI Brain: ${data.model} (${provDesc}) — Click to switch model`;
       }
@@ -341,23 +342,8 @@ function formatChatMarkdown(text) {
 }
 
 function syncQuickPromptsPlacement() {
-  const prompts = $("chat-quick-prompts");
-  const welcomeSlot = $("welcome-chips-slot");
-  const bottomSlot = $("bottom-chips-slot");
-  if (!prompts || !welcomeSlot || !bottomSlot) return;
-
-  const chatContainer = $("chat-messages");
-  const nonWelcomeCount = chatContainer ? chatContainer.querySelectorAll(".chat-message:not(.welcome-message)").length : 0;
-
-  if (nonWelcomeCount > 0) {
-    if (prompts.parentElement !== bottomSlot) {
-      bottomSlot.appendChild(prompts);
-    }
-  } else {
-    if (prompts.parentElement !== welcomeSlot) {
-      welcomeSlot.appendChild(prompts);
-    }
-  }
+  // Quick actions now reside inside #hermes-shortcuts-popover above the composer bar
+  // to keep the initial welcome card sleek and unobstructed.
 }
 
 function addMessage(role, content, provider = null) {
@@ -1159,6 +1145,19 @@ window.selectHermesModelItem = function (e, modelId, provider) {
   switchHermesModel(modelId, provider);
 };
 
+function updateProviderGlyph(provider) {
+  const glyph = $("hermes-provider-glyph");
+  if (!glyph) return;
+  const p = String(provider || "").toLowerCase();
+  if (!p || p.includes("gemini") || p.includes("google")) {
+    glyph.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>';
+    return;
+  }
+  const colorMap = { groq: "#f97316", mistral: "#f59e0b", cerebras: "#ec4899", sambanova: "#14b8a6", cloudflare: "#ea580c" };
+  const dotColor = colorMap[p] || "#8b5cf6";
+  glyph.innerHTML = `<svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="${dotColor}"/></svg>`;
+}
+
 function _hermesProviderMeta(provider) {
   const p = String(provider || "").toLowerCase();
   if (p.includes("gemini") || p.includes("google")) {
@@ -1247,6 +1246,7 @@ async function switchHermesModel(modelId, provider) {
   setText("hermes-active-model-name", short);
   const meta = _hermesProviderMeta(provider || (modelId.toLowerCase().includes("gemini") ? "gemini" : "openrouter"));
   setText("provider-prefix-label", meta.prefix);
+  updateProviderGlyph(provider || (modelId.toLowerCase().includes("gemini") ? "gemini" : "openrouter"));
 
   try {
     const res = await api("/api/hermes/model", {
@@ -1693,31 +1693,215 @@ async function loadSystemChanges() {
   }
 }
 
+const HERMES_CUSTOM_SHORTCUTS_KEY = "hb_hermes_custom_shortcuts";
+
+function loadCustomShortcuts() {
+  try {
+    const raw = localStorage.getItem(HERMES_CUSTOM_SHORTCUTS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x) => x && x.label && x.prompt) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomShortcuts(items) {
+  try {
+    localStorage.setItem(HERMES_CUSTOM_SHORTCUTS_KEY, JSON.stringify(items));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function renderCustomShortcuts(onRunPrompt) {
+  const slot = $("hermes-custom-shortcuts-slot");
+  if (!slot) return;
+  const items = loadCustomShortcuts();
+  if (!items.length) {
+    slot.replaceChildren();
+    return;
+  }
+  const nodes = items.map((item, idx) => {
+    const row = element("div", "hermes-custom-shortcut-row");
+    const runBtn = element("button", "hermes-custom-shortcut-run", `${item.label} ⚡`);
+    runBtn.type = "button";
+    runBtn.title = item.prompt;
+    runBtn.addEventListener("click", () => onRunPrompt(item.prompt));
+    const delBtn = element("button", "hermes-custom-shortcut-del", "×");
+    delBtn.type = "button";
+    delBtn.title = "Remove shortcut";
+    delBtn.setAttribute("aria-label", `Remove ${item.label}`);
+    delBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const next = loadCustomShortcuts().filter((_, i) => i !== idx);
+      saveCustomShortcuts(next);
+      renderCustomShortcuts(onRunPrompt);
+    });
+    row.append(runBtn, delBtn);
+    return row;
+  });
+  slot.replaceChildren(...nodes);
+}
+
 // Chat prompt and form listener wiring
 function initHermesChatListeners() {
+  const shortcutsPopover = $("hermes-shortcuts-popover");
+  const addPopover = $("hermes-add-shortcut-popover");
+  const dailyBtn = $("hermes-daily-status-btn");
+  const addBtn = $("hermes-add-shortcut-btn");
+  const plusBtn = $("hermes-compose-plus-btn");
+  const shortcutsCloseBtn = $("hermes-shortcuts-close-btn");
+  const addCancelBtn = $("hermes-add-shortcut-cancel-btn");
+  const saveShortcutBtn = $("hermes-shortcut-save-btn");
+  const labelInput = $("hermes-shortcut-label-input");
+  const promptInput = $("hermes-shortcut-prompt-input");
+
+  const closeAllShortcutPopovers = () => {
+    if (shortcutsPopover) shortcutsPopover.hidden = true;
+    if (addPopover) addPopover.hidden = true;
+    if (dailyBtn) dailyBtn.setAttribute("aria-expanded", "false");
+  };
+
+  const runPromptAndClose = (promptText) => {
+    closeAllShortcutPopovers();
+    if (promptText && typeof sendChat === "function") sendChat(promptText);
+  };
+
   document.querySelectorAll("[data-prompt]").forEach((button) => {
-    button.addEventListener("click", () => sendChat(button.dataset.prompt));
+    button.addEventListener("click", () => runPromptAndClose(button.dataset.prompt));
   });
+  renderCustomShortcuts(runPromptAndClose);
+
+  const toggleShortcutsPopover = (e) => {
+    if (e) e.stopPropagation();
+    if (!shortcutsPopover) return;
+    const willOpen = shortcutsPopover.hidden;
+    if (addPopover) addPopover.hidden = true;
+    shortcutsPopover.hidden = !willOpen;
+    if (dailyBtn) dailyBtn.setAttribute("aria-expanded", String(willOpen));
+  };
+
+  if (dailyBtn) dailyBtn.addEventListener("click", toggleShortcutsPopover);
+  if (plusBtn) plusBtn.addEventListener("click", toggleShortcutsPopover);
+  if (shortcutsCloseBtn) {
+    shortcutsCloseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeAllShortcutPopovers();
+    });
+  }
+
+  if (addBtn && addPopover) {
+    addBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = addPopover.hidden;
+      if (shortcutsPopover) shortcutsPopover.hidden = true;
+      if (dailyBtn) dailyBtn.setAttribute("aria-expanded", "false");
+      addPopover.hidden = !willOpen;
+      if (willOpen && labelInput) labelInput.focus();
+    });
+  }
+  if (addCancelBtn && addPopover) {
+    addCancelBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      addPopover.hidden = true;
+    });
+  }
+  if (saveShortcutBtn && labelInput && promptInput) {
+    saveShortcutBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const label = labelInput.value.trim();
+      const prompt = promptInput.value.trim();
+      if (!label || !prompt) {
+        if (typeof notify === "function") notify("Enter both shortcut label and Hermes prompt.");
+        return;
+      }
+      const next = [...loadCustomShortcuts(), { label, prompt }];
+      saveCustomShortcuts(next);
+      renderCustomShortcuts(runPromptAndClose);
+      labelInput.value = "";
+      promptInput.value = "";
+      if (addPopover) addPopover.hidden = true;
+      if (shortcutsPopover) shortcutsPopover.hidden = false;
+      if (dailyBtn) dailyBtn.setAttribute("aria-expanded", "true");
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    if (shortcutsPopover && !shortcutsPopover.hidden) {
+      if (!shortcutsPopover.contains(e.target) && (!dailyBtn || !dailyBtn.contains(e.target)) && (!plusBtn || !plusBtn.contains(e.target))) {
+        shortcutsPopover.hidden = true;
+        if (dailyBtn) dailyBtn.setAttribute("aria-expanded", "false");
+      }
+    }
+    if (addPopover && !addPopover.hidden) {
+      if (!addPopover.contains(e.target) && (!addBtn || !addBtn.contains(e.target))) {
+        addPopover.hidden = true;
+      }
+    }
+  });
+
   const chatForm = $("chat-form");
+  const chatInput = $("chat-input");
+  const chatSend = $("chat-send");
+  const voiceBtn = $("hermes-voice-btn");
+
+  const syncSendReady = () => {
+    if (chatSend && chatInput) {
+      chatSend.classList.toggle("is-ready", Boolean(chatInput.value.trim()));
+    }
+  };
+
   if (chatForm) {
     chatForm.addEventListener("submit", (event) => {
       event.preventDefault();
-      const inp = $("chat-input");
-      if (inp) sendChat(inp.value);
+      if (chatInput) {
+        sendChat(chatInput.value);
+        syncSendReady();
+      }
     });
   }
-  const chatInput = $("chat-input");
   if (chatInput) {
+    chatInput.addEventListener("input", syncSendReady);
     chatInput.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
         event.preventDefault();
         sendChat(chatInput.value);
+        syncSendReady();
+      }
+    });
+  }
+
+  if (voiceBtn && chatInput) {
+    voiceBtn.addEventListener("click", () => {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        if (typeof notify === "function") notify("Voice dictation is unavailable in this browser; please type directly.");
+        chatInput.focus();
+        return;
+      }
+      try {
+        const rec = new SpeechRec();
+        rec.lang = "en-US";
+        rec.interimResults = false;
+        voiceBtn.classList.add("is-listening");
+        rec.onresult = (ev) => {
+          const text = ev?.results?.[0]?.[0]?.transcript || "";
+          if (text) {
+            chatInput.value = (chatInput.value ? `${chatInput.value.trim()} ` : "") + text;
+            syncSendReady();
+          }
+        };
+        rec.onend = () => voiceBtn.classList.remove("is-listening");
+        rec.onerror = () => voiceBtn.classList.remove("is-listening");
+        rec.start();
+      } catch {
+        voiceBtn.classList.remove("is-listening");
       }
     });
   }
 
   // Model display in status bar
-  const modelBtn = $("hermes-model-trigger") || $("hermes-bottom-model-btn") || $("hermes-model-btn");
+  const modelBtn = $("hermes-model-trigger");
   const modelDrop = $("model-dropup-menu");
   if (modelBtn) {
     modelBtn.onclick = (e) => {

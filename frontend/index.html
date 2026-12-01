@@ -7,12 +7,12 @@
   <meta name="description" content="Humming Bird: TradeXpress 2.0 Terminal & real-time market telemetry cockpit for DSE workflows.">
   <title>Humming Bird · TradeXpress Cockpit V1</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/assets/styles.css?v=8e">
-  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8e">
-  <script src="/assets/charts.js?v=8e" defer></script>
-  <script src="/assets/hermes_ui.js?v=8e" defer></script>
-  <script src="/assets/app.js?v=8e" defer></script>
-  <script src="/assets/tradexpress_ui.js?v=8e" defer></script>
+  <link rel="stylesheet" href="/assets/styles.css?v=8f">
+  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8f">
+  <script src="/assets/charts.js?v=8f" defer></script>
+  <script src="/assets/hermes_ui.js?v=8f" defer></script>
+  <script src="/assets/app.js?v=8f" defer></script>
+  <script src="/assets/tradexpress_ui.js?v=8f" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to trade terminal</a>
@@ -1302,19 +1302,19 @@
       <div class="hermes-resize-handle" id="hermes-resizer" title="Drag to resize Hermes sidebar"></div>
       <header class="chat-header">
         <div class="chat-header-title">
-          <div class="copilot-symbol" aria-hidden="true"><svg viewBox="0 0 30 30"><path d="M15 3v24M3 15h24M6.5 6.5l17 17m0-17-17 17"/><circle cx="15" cy="15" r="5"/></svg></div>
-          <div><div class="eyebrow">PORTFOLIO COPILOT</div><h2>Hermes<span class="copilot-spark">✦</span></h2></div>
+          <span class="hermes-hdr-spark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5 14.7 9.3 22.5 12 14.7 14.7 12 22.5 9.3 14.7 1.5 12 9.3 9.3Z"/></svg>
+          </span>
+          <h2>Hermes Trading Agent</h2>
         </div>
         <div class="chat-header-actions">
-          <button type="button" class="panel-ctrl-btn" id="hermes-collapse-btn" title="Minimize / Collapse sidebar" aria-label="Minimize sidebar">⇥</button>
+          <button type="button" class="panel-ctrl-btn" id="hermes-collapse-btn" title="Minimize / Collapse sidebar" aria-label="Minimize sidebar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h11"/><path d="m11 8 4 4-4 4"/><path d="M19 5v14"/></svg>
+          </button>
         </div>
       </header>
 
-      <div class="chat-context">
-        <span class="mini-dot teal"></span>
-        <span id="active-conv-title">Humming Bird</span>
-        <span class="muted">/ Autonomous Share Assistant</span>
-      </div>
+      <span id="active-conv-title" class="test-compat-hidden" style="display:none !important;" hidden>Humming Bird</span>
 
       <nav class="hermes-ide-tabs" role="tablist" aria-label="Hermes Panes">
         <button class="hermes-tab-btn active" id="tab-hermes-chat" data-pane="pane-hermes-chat" role="tab" aria-selected="true" type="button"><span class="tab-icon">💬</span> Chat</button>
@@ -1327,51 +1327,94 @@
       <div class="hermes-pane is-active" id="pane-hermes-chat" role="tabpanel">
         <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation">
           <article class="chat-message assistant welcome-message" id="hermes-welcome-message">
-            <div class="message-author"><span class="assistant-avatar">✦</span> HERMES <span class="muted">· ASSISTANT</span></div>
+            <div class="message-author"><span class="assistant-avatar" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5 14.7 9.3 22.5 12 14.7 14.7 12 22.5 9.3 14.7 1.5 12 9.3 9.3Z"/></svg></span> HERMES <span class="muted">· ASSISTANT</span></div>
             <div class="message-body">
               <strong>A little context. A measured next move.</strong>
               <p>I am your human-like share assistant. I can explain holdings, monitor curves, execute crash quarantines with 90% profit-lock + 10% canary probes, and verify your market theses over time. Bangla, Banglish, or English - ask or command away.</p>
               <div class="chat-safety-note" id="chat-safety-note">TradeXpress Stage 2 Live · H9210 (2-Step Read-Back Confirmation Required)</div>
-              <div class="welcome-chips-container" id="welcome-chips-slot"></div>
             </div>
           </article>
         </div>
         <div class="chat-bottom">
-          <div class="bottom-chips-slot" id="bottom-chips-slot">
-            <div class="quick-prompts" id="chat-quick-prompts">
-              <button type="button" id="chip-passive-sync-guide" data-prompt="Check hb_feed_status and tell me which TradeXpress tabs to click right now">Passive sync guide 📡</button>
+          <!-- Shortcut Popover (toggled by Preview Daily Status or + button) -->
+          <div class="hermes-shortcuts-popover" id="hermes-shortcuts-popover" hidden>
+            <div class="hermes-shortcuts-head">
+              <span>Quick Actions &amp; Daily Shortcuts</span>
+              <button type="button" class="hermes-pop-close" id="hermes-shortcuts-close-btn" aria-label="Close shortcuts">&times;</button>
+            </div>
+            <div class="quick-prompts hermes-shortcut-list" id="chat-quick-prompts">
+              <button type="button" id="chip-preview-daily-status" data-prompt="Ajker daily portfolio status, cash breakdown, ar active positions preview koro">Preview Daily Status <span>📊</span></button>
+              <button type="button" id="chip-passive-sync-guide" data-prompt="Check hb_feed_status and tell me which TradeXpress tabs to click right now">Passive sync guide <span>📡</span></button>
               <button type="button" data-prompt="Portfolio kemon ache?">Portfolio status <span>↗</span></button>
               <button type="button" data-prompt="/preview buy 10 BANKASIA">Preview buy BANKASIA <span>⚡</span></button>
               <button type="button" data-prompt="Ajke SQURPHARMA er khoti hoye geche, 1 month e deulia hoye jabe">Alert bankruptcy threat <span>⚡</span></button>
               <button type="button" data-prompt="SQURPHARMA restore koro">Restore company <span>↺</span></button>
             </div>
+            <div class="hermes-custom-shortcuts-slot" id="hermes-custom-shortcuts-slot"></div>
           </div>
-          <div class="provider-status">
-            <div class="model-picker-wrap bottom-model-picker">
-              <button type="button" class="bottom-model-btn" id="hermes-model-trigger" title="Switch Hermes AI Brain Model" aria-haspopup="true" aria-expanded="false">
-                <span class="muted-label" id="provider-prefix-label">GOOGLE ·</span>
-                <strong id="hermes-active-model-name">gemini-3.1-flash-lite</strong>
-                <span class="badge-caret">▾</span>
-              </button>
-              <div class="model-dropup-menu" id="model-dropup-menu" hidden>
-                <div class="dropup-header" style="padding: 6px 10px; font-size: 10px; font-weight: 700; color: var(--muted, #94a3b8); letter-spacing: 0.05em; border-bottom: 1px solid var(--line, #243547); margin-bottom: 4px;">SELECT AI BRAIN MODEL</div>
-                <div class="dropdown-list" id="model-dropdown-list">
-                  <div class="empty-state-small" style="padding: 8px 10px; font-size: 11px; color: var(--muted, #94a3b8);">Loading models…</div>
-                </div>
+
+          <!-- Inline Custom Shortcut Creator Popover -->
+          <div class="hermes-add-shortcut-popover" id="hermes-add-shortcut-popover" hidden>
+            <div class="hermes-shortcuts-head">
+              <span>Add Custom Shortcut</span>
+              <button type="button" class="hermes-pop-close" id="hermes-add-shortcut-cancel-btn" aria-label="Close add shortcut">&times;</button>
+            </div>
+            <div class="hermes-add-shortcut-fields">
+              <input type="text" id="hermes-shortcut-label-input" maxlength="40" placeholder="Label (e.g. Check L1 Curves)" />
+              <input type="text" id="hermes-shortcut-prompt-input" maxlength="400" placeholder="Prompt sent to Hermes..." />
+              <div class="hermes-add-shortcut-actions">
+                <button type="button" class="hermes-shortcut-save-btn" id="hermes-shortcut-save-btn">Save Shortcut</button>
               </div>
             </div>
           </div>
+
+          <!-- Bottom 2-Pill Shortcut Bar -->
+          <div class="hermes-shortcut-bar">
+            <button type="button" class="hermes-shortcut-trigger-btn" id="hermes-daily-status-btn" aria-haspopup="true" aria-expanded="false" title="Open Daily Status &amp; Hermes Quick Shortcuts">
+              <span class="hermes-tri" aria-hidden="true">&#9652;</span>
+              <span>Preview Daily Status</span>
+            </button>
+            <button type="button" class="hermes-add-shortcut-btn" id="hermes-add-shortcut-btn" title="Create your own Hermes quick shortcut">
+              <span aria-hidden="true">+</span> Add Shortcuts
+            </button>
+          </div>
+
+          <!-- Unified Figma Composer Card -->
           <form id="chat-form" class="chat-form">
             <label for="chat-input" class="sr-only">Message Hermes</label>
-            <textarea id="chat-input" rows="2" maxlength="2000" placeholder="Ask status, alert company threat, or command actions…" required></textarea>
-            <div class="chat-input-bottom">
-              <span>বাংলা / Banglish / English</span>
-              <button type="submit" id="chat-send" aria-label="Send message" title="Send message">
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15V5m-4 4 4-4 4 4"/></svg>
-              </button>
+            <textarea id="chat-input" rows="2" maxlength="2000" placeholder="Ask status, alert company threat, or command actions..." required></textarea>
+            <div class="chat-composer-toolbar">
+              <div class="chat-composer-left">
+                <button type="button" class="hermes-compose-circle-btn" id="hermes-compose-plus-btn" title="Quick Prompts &amp; Shortcuts" aria-label="Open shortcuts">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <div class="model-picker-wrap bottom-model-picker">
+                  <button type="button" class="bottom-model-btn hermes-figma-model-pill" id="hermes-model-trigger" title="Switch Hermes AI Brain Model" aria-haspopup="true" aria-expanded="false">
+                    <span class="hermes-model-caret" aria-hidden="true">&#9652;</span>
+                    <span class="hermes-provider-glyph" id="hermes-provider-glyph" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+                    </span>
+                    <span class="muted-label" id="provider-prefix-label" style="display:none;">GOOGLE ·</span>
+                    <strong id="hermes-active-model-name">gemini-3.1-flash-lite</strong>
+                  </button>
+                  <div class="model-dropup-menu" id="model-dropup-menu" hidden>
+                    <div class="dropup-header" style="padding: 6px 10px; font-size: 10px; font-weight: 700; color: var(--muted, #94a3b8); letter-spacing: 0.05em; border-bottom: 1px solid var(--line, #243547); margin-bottom: 4px;">SELECT AI BRAIN MODEL</div>
+                    <div class="dropdown-list" id="model-dropdown-list">
+                      <div class="empty-state-small" style="padding: 8px 10px; font-size: 11px; color: var(--muted, #94a3b8);">Loading models…</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="chat-composer-right">
+                <button type="button" class="hermes-compose-circle-btn" id="hermes-voice-btn" title="Voice input" aria-label="Voice dictation">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                </button>
+                <button type="submit" class="hermes-compose-send-btn" id="chat-send" aria-label="Send message" title="Send message">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+              </div>
             </div>
           </form>
-          <p class="chat-footer-note" id="chat-footer-note">Hermes can execute emergency quarantines, canary probes, and rule adjustments.</p>
         </div>
       </div>
 

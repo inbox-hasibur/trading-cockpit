@@ -197,6 +197,38 @@ def test_tradexpress_v1_layout_and_interactions(cockpit_server):
         page.click("#tab-hermes-chat")
         page.wait_for_selector("#pane-hermes-chat", state="visible")
 
+        # 2b. Verify Figma Hermes Header, Preview Daily Status, Add Shortcuts & Composer Toolbar
+        hdr_title = page.locator("#hermes-sidebar .chat-header h2").inner_text().strip()
+        assert hdr_title == "Hermes Trading Agent", f"Expected 'Hermes Trading Agent', got: {hdr_title!r}"
+        assert page.locator("#hermes-daily-status-btn").is_visible(), "Preview Daily Status button missing!"
+        assert page.locator("#hermes-add-shortcut-btn").is_visible(), "Add Shortcuts button missing!"
+        assert not page.locator("#hermes-shortcuts-popover").is_visible(), "Shortcuts popover should start collapsed!"
+
+        page.click("#hermes-daily-status-btn")
+        time.sleep(0.15)
+        assert page.locator("#hermes-shortcuts-popover").is_visible(), "Clicking Preview Daily Status should open shortcuts popover!"
+        page.click("#hermes-shortcuts-close-btn")
+        time.sleep(0.15)
+        assert not page.locator("#hermes-shortcuts-popover").is_visible(), "Close button should collapse shortcuts popover!"
+
+        page.click("#hermes-add-shortcut-btn")
+        time.sleep(0.15)
+        assert page.locator("#hermes-add-shortcut-popover").is_visible(), "Add Shortcuts should open shortcut form!"
+        page.fill("#hermes-shortcut-label-input", "L1 Momentum Check")
+        page.fill("#hermes-shortcut-prompt-input", "Check L1 momentum")
+        page.click("#hermes-shortcut-save-btn")
+        time.sleep(0.15)
+        assert page.locator("#hermes-shortcuts-popover").is_visible(), "Saving shortcut should reveal shortcuts list!"
+        assert "L1 Momentum Check" in page.locator("#hermes-custom-shortcuts-slot").inner_text()
+        page.click("#hermes-shortcuts-close-btn")
+        time.sleep(0.15)
+
+        page.click("#hermes-model-trigger")
+        time.sleep(0.2)
+        assert page.locator("#model-dropup-menu").is_visible(), "Model dropdown inside composer should open!"
+        page.click("#hermes-model-trigger")
+        time.sleep(0.15)
+
         # 3. Collapse & Restore Hermes Sidebar
         page.click("#hermes-collapse-btn")
         time.sleep(0.3)
