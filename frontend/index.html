@@ -7,12 +7,12 @@
   <meta name="description" content="Humming Bird: TradeXpress 2.0 Terminal & real-time market telemetry cockpit for DSE workflows.">
   <title>Humming Bird · TradeXpress Cockpit V1</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/assets/styles.css?v=8j">
-  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8j">
-  <script src="/assets/charts.js?v=8j" defer></script>
-  <script src="/assets/hermes_ui.js?v=8j" defer></script>
-  <script src="/assets/app.js?v=8j" defer></script>
-  <script src="/assets/tradexpress_ui.js?v=8j" defer></script>
+  <link rel="stylesheet" href="/assets/styles.css?v=8k">
+  <link rel="stylesheet" href="/assets/theme_light_hermes.css?v=8k">
+  <script src="/assets/charts.js?v=8k" defer></script>
+  <script src="/assets/hermes_ui.js?v=8k" defer></script>
+  <script src="/assets/app.js?v=8k" defer></script>
+  <script src="/assets/tradexpress_ui.js?v=8k" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to trade terminal</a>
@@ -87,16 +87,15 @@
             <span class="tx-tele-val tabular-nums market-pill-countdown" id="market-countdown-text">next in ...</span>
           </button>
 
-          <!-- Extra Feature 1: Live Dhaka Session Timer -->
-          <div class="tx-tele-item tx-tele-timer" id="tx-hdr-clock-widget" title="Live DSE Exchange Clock (Asia/Dhaka BST)">
-            <span class="tx-tele-label">DSE TIMER</span>
-            <span class="tx-tele-val tabular-nums" id="tx-hdr-clock-val">--:--:--</span>
-          </div>
-
-          <!-- Extra Feature 2: Compact Single-Day Calendar (White Day Badge + DD MMM YY) -->
-          <div class="tx-tele-item tx-tele-calendar" id="tx-hdr-cal-widget" title="DSE Trading Calendar (Asia/Dhaka BST · Sun–Thu 10:00–14:10)">
-            <span class="tx-tele-label tx-cal-label-row">CALENDAR <span class="tx-cal-day-pill" id="tx-hdr-cal-day">TUE</span></span>
-            <span class="tx-tele-val tabular-nums tx-cal-date-val" id="tx-hdr-cal-date">01 DEC 26</span>
+          <!-- Extra Feature: Combined Time + Weekday Pill + 4-Digit Date -->
+          <div class="tx-tele-item tx-tele-datetime" id="tx-hdr-clock-widget" title="Live DSE Time &amp; Date (Asia/Dhaka BST)">
+            <div class="tx-cal-label-row">
+              <span class="tx-cal-day-pill" id="tx-hdr-cal-day">TUE</span>
+              <span class="tx-tele-val tabular-nums" id="tx-hdr-clock-val">--:-- PM</span>
+            </div>
+            <div id="tx-hdr-cal-widget" class="tx-cal-date-row">
+              <span class="tx-tele-val tabular-nums tx-cal-date-val" id="tx-hdr-cal-date">01 DEC, 2026</span>
+            </div>
           </div>
 
           <!-- Labelled switch "Auto-Trade" ON / OFF -->
@@ -181,6 +180,25 @@
               <div class="tx-bstat-col"><strong class="tx-breadth-up tabular-nums" id="tx-breadth-up">0</strong><small>Up</small></div>
               <div class="tx-bstat-col"><strong class="tx-breadth-down tabular-nums" id="tx-breadth-down">0</strong><small>Down</small></div>
               <div class="tx-bstat-col"><strong class="tx-breadth-flat tabular-nums" id="tx-breadth-unchanged">0</strong><small>Unchanged</small></div>
+            </div>
+            <div class="tx-banner-sys-bar" id="tx-banner-sys-bar">
+              <div class="tx-sys-login-meta" title="Last passive sync / session timestamp">
+                <span class="tx-sys-lbl">Last Login</span>
+                <strong class="tx-sys-val tabular-nums" id="tx-banner-last-login">—</strong>
+              </div>
+              <div class="tx-sys-vdiv" aria-hidden="true"></div>
+              <div class="tx-sys-dots" title="Live Status: Cockpit Engine &amp; Passive Mirror">
+                <span class="tx-live-dot is-online" id="tx-dot-bridge-srv"></span>
+                <span class="tx-live-dot" id="tx-dot-bridge-spy"></span>
+              </div>
+              <div class="tx-sys-vdiv" aria-hidden="true"></div>
+              <span class="tx-sys-ver" id="tx-banner-ver">Ver. 1.000.05</span>
+              <div class="tx-sys-vdiv" aria-hidden="true"></div>
+              <div class="tx-sys-actions">
+                <button type="button" class="tx-sys-icon-btn" id="tx-banner-settings-btn" title="Open Settings" aria-label="Open Settings"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
+                <button type="button" class="tx-sys-icon-btn" id="tx-banner-fullscreen-btn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
+                <button type="button" class="tx-sys-icon-btn" id="tx-banner-kill-btn" title="Kill Switch / Safe Halt" aria-label="Kill Switch"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></button>
+              </div>
             </div>
           </div>
         </div>

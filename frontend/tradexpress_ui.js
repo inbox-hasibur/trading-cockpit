@@ -687,6 +687,25 @@
     const isSpyLive = daemon.running && daemon.cdp_connected;
     const isExtLive = data.bridge_connected && data.bridge_source === "EDGE_EXTENSION_PASSIVE";
 
+    const spyDotEl = document.getElementById("tx-dot-bridge-spy");
+    if (spyDotEl) {
+      spyDotEl.classList.toggle("is-online", Boolean(isExtLive || isSpyLive));
+    }
+
+    const lastLoginEl = document.getElementById("tx-banner-last-login");
+    const tsRaw = data.last_ingest_at || daemon.last_sync_at || "";
+    if (lastLoginEl && tsRaw) {
+      try {
+        const dt = new Date(tsRaw);
+        if (!Number.isNaN(dt.getTime())) {
+          const dd = String(dt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka", day: "2-digit" }));
+          const mm = String(dt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka", month: "2-digit" }));
+          const tm = dt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+          lastLoginEl.textContent = `${dd}-${mm} ${tm}`;
+        }
+      } catch (_) {}
+    }
+
     if (spyBtn) {
       const spyLabel = document.getElementById("tx-passive-spy-label") || spyBtn;
       spyLabel.textContent = "Passive Mirror";
@@ -1118,12 +1137,38 @@
       }
     }
 
-    // Donut chart
-    renderAccountDonut(
-      metrics.available_cash || 0,
-      snapshot.unsettled_sales_bdt || metrics.unsettled_proceeds || 0,
-      metrics.open_cost_basis || 0
-    );
+    // Pie chart (uses live H9210 cash + broker_holdings value when available, falling back to kernel metrics)
+    const bhList = Array.isArray(snapshot.broker_holdings) ? snapshot.broker_holdings : [];
+    const mirrorHoldingsVal = bhList.reduce((acc, h) => {
+      const mv = Number(h.market_value || 0);
+      const cv = Number(h.cost_value || 0);
+      const qty = Number(h.qty ?? h.total_qty ?? 0);
+      const px = Number(h.market_price ?? h.ltp ?? h.avg_cost ?? 0);
+      return acc + (mv > 0 ? mv : cv > 0 ? cv : qty * px);
+    }, 0);
+    const pieCash = hasMirror
+      ? Number(bm.cash_balance ?? liveBp ?? metrics.available_cash ?? 0)
+      : Number(metrics.available_cash || 0);
+    const pieUnsettled = hasMirror
+      ? Number(bm.unsettled_sales ?? snapshot.unsettled_sales_bdt ?? 0)
+      : Number(snapshot.unsettled_sales_bdt || metrics.unsettled_proceeds || 0);
+    const pieInvested = mirrorHoldingsVal > 0 ? mirrorHoldingsVal : Number(metrics.open_cost_basis || 0);
+    renderAccountDonut(pieCash, pieUnsettled, pieInvested);
+
+    if (hasMirror && bm.last_updated) {
+      const lastLoginEl = document.getElementById("tx-banner-last-login");
+      if (lastLoginEl && (!lastLoginEl.textContent || lastLoginEl.textContent === "—")) {
+        try {
+          const dt = new Date(bm.last_updated);
+          if (!Number.isNaN(dt.getTime())) {
+            const dd = dt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka", day: "2-digit" });
+            const mm = dt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka", month: "2-digit" });
+            const tm = dt.toLocaleString("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+            lastLoginEl.textContent = `${dd}-${mm} ${tm}`;
+          }
+        } catch (_) {}
+      }
+    }
 
     // Auto-select first GSC_L1 or held company if not already selected or valid
     if (snapshot.companies && snapshot.companies.length) {
@@ -2145,6 +2190,30 @@
         const sym = state.chartSymbol || state.selectedSymbol;
         if (sym) selectSymbolForTicket(sym);
         switchNavView("trade");
+      });
+    }
+
+    const bannerSettingsBtn = document.getElementById("tx-banner-settings-btn");
+    if (bannerSettingsBtn) {
+      bannerSettingsBtn.addEventListener("click", () => switchNavView("settings"));
+    }
+
+    const bannerFsBtn = document.getElementById("tx-banner-fullscreen-btn");
+    if (bannerFsBtn) {
+      bannerFsBtn.addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+    }
+
+    const bannerKillBtn = document.getElementById("tx-banner-kill-btn");
+    if (bannerKillBtn) {
+      bannerKillBtn.addEventListener("click", () => {
+        const compatKill = document.getElementById("topbar-kill-btn");
+        if (compatKill) compatKill.click();
       });
     }
   }

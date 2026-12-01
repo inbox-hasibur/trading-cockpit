@@ -3392,37 +3392,39 @@ body.is-resizing-hermes .app-shell {
 
 [data-theme="light"] .tx-mw-header #category-tabs button[data-cat="ALL"] {
   background: #8f1d2c !important;
-  border: 1px solid #f87171 !important;
+  border: 1px solid rgba(255, 255, 255, 0.50) !important;
 }
 
 [data-theme="light"] .tx-mw-header #category-tabs button[data-cat="GSC"] {
   background: #059669 !important;
-  border: 1px solid #34d399 !important;
+  border: 1px solid rgba(255, 255, 255, 0.50) !important;
 }
 
 [data-theme="light"] .tx-mw-header #category-tabs button[data-cat="GSC_L1"] {
   background: #2563eb !important;
-  border: 1px solid #60a5fa !important;
+  border: 1px solid rgba(255, 255, 255, 0.50) !important;
 }
 
 [data-theme="light"] .tx-mw-header #category-tabs button[data-cat="GSC_L2"] {
   background: #c2410c !important;
-  border: 1px solid #fb923c !important;
+  border: 1px solid rgba(255, 255, 255, 0.50) !important;
 }
 
 [data-theme="light"] .tx-mw-header #category-tabs button[data-cat="ALL_DSE"] {
   background: #0b4a3c !important;
-  border: 1px solid #5eead4 !important;
+  border: 1px solid rgba(255, 255, 255, 0.50) !important;
 }
 
 [data-theme="light"] .tx-mw-header #category-tabs button:hover {
   opacity: 1;
+  border-color: rgba(255, 255, 255, 0.78) !important;
 }
 
 [data-theme="light"] .tx-mw-header #category-tabs button.active,
 [data-theme="light"] .tx-mw-header #category-tabs button.all-dse-tab-btn.active {
   opacity: 1 !important;
-  box-shadow: 0 0 0 2px #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.50) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) !important;
 }
 
 [data-theme="light"] .tx-mw-header #category-tabs button span,
@@ -3790,13 +3792,17 @@ body.is-resizing-hermes .app-shell {
   border-bottom: 1px solid #e2e8f0 !important;
 }
 
-[data-theme="light"] .tx-submit-buy {
+[data-theme="light"] .tx-submit-buy,
+[data-theme="light"] #tx-order-submit-btn.tx-submit-buy,
+[data-theme="light"] #tx-order-submit-btn.button.primary.tx-submit-buy {
   background: #0b4a3c !important;
   border-color: #08382d !important;
   color: #ffffff !important;
 }
 
-[data-theme="light"] .tx-submit-buy:hover {
+[data-theme="light"] .tx-submit-buy:hover,
+[data-theme="light"] #tx-order-submit-btn.tx-submit-buy:hover,
+[data-theme="light"] #tx-order-submit-btn.button.primary.tx-submit-buy:hover {
   background: #0f5c4b !important;
   border-color: #08382d !important;
 }
@@ -4666,8 +4672,8 @@ body.is-resizing-hermes .app-shell {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 3px 12px;
+  gap: 5px;
+  padding: 3px 6px;
   min-height: 32px;
   background: #ffffff;
 }
@@ -4675,7 +4681,7 @@ body.is-resizing-hermes .app-shell {
 [data-theme="light"] .tx-breadth-group {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 7px;
   flex-wrap: nowrap;
 }
 
@@ -4756,8 +4762,8 @@ body.is-resizing-hermes .app-shell {
 [data-theme="light"] .tx-dse-gauges-box {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 3px 10px;
+  gap: 6px;
+  padding: 3px 6px;
   border-left: 1px solid #e2e8f0;
   background: #ffffff;
 }
@@ -5902,6 +5908,16 @@ body.is-resizing-hermes .app-shell {
   display: none !important;
 }
 
+[data-theme="light"] .tx-tele-datetime {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  padding: 1px 4px !important;
+  white-space: nowrap !important;
+}
+
 [data-theme="light"] .tx-cal-label-row {
   display: inline-flex !important;
   align-items: center !important;
@@ -5912,17 +5928,106 @@ body.is-resizing-hermes .app-shell {
   background: #ffffff !important;
   color: #0b4a3c !important;
   font-weight: 800 !important;
-  font-size: 8px !important;
-  padding: 0 4px !important;
+  font-size: 8.5px !important;
+  padding: 1px 5px !important;
   border-radius: 3px !important;
-  line-height: 1.3 !important;
+  line-height: 1.2 !important;
   letter-spacing: 0.03em;
 }
 
 [data-theme="light"] .tx-cal-date-val {
-  color: #ffffff !important;
-  font-size: 11px !important;
+  color: #6ee7b7 !important;
+  font-size: 10.5px !important;
   font-weight: 700 !important;
+}
+
+/* DirectFN Second-Bar Right System Strip (Last Login, Status Dots, Ver, Utility Icons) */
+[data-theme="light"] .tx-banner-sys-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #1c6b58;
+  color: #ffffff;
+  font-size: 9.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .tx-sys-login-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+[data-theme="light"] .tx-sys-lbl {
+  color: #d1fae5;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+[data-theme="light"] .tx-sys-val,
+[data-theme="light"] .tx-sys-ver {
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+[data-theme="light"] .tx-sys-vdiv {
+  width: 1px;
+  height: 11px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+[data-theme="light"] .tx-sys-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+[data-theme="light"] .tx-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  display: inline-block;
+}
+
+[data-theme="light"] .tx-live-dot.is-online {
+  background: #34d399;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.3);
+}
+
+[data-theme="light"] .tx-sys-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+[data-theme="light"] .tx-sys-icon-btn {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  padding: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background 0.14s ease;
+}
+
+[data-theme="light"] .tx-sys-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+[data-theme="light"] .tx-sys-icon-btn svg {
+  fill: none !important;
+  stroke: #ffffff !important;
+  width: 11px !important;
+  height: 11px !important;
 }
 
 [data-theme="light"] .tx-top-header .topbar-automation-control {

@@ -7,9 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B, 8C, 8D, 8E, 8F, 8G, 8H, 8I)
+## [v1.0.0-dev] - Unreleased (Trading Cockpit V1 Branch - Sprints 4A, 4B, 4C, 5A, 5B, 5C, 5D, 5E, 5F, 5G, 5H, 5I, 6A, 6B, 6C, 7A, 7B, 8A, 8B, 8C, 8D, 8E, 8F, 8G, 8H, 8I, 8J)
 
 ### Added
+- **Sprint 8J: Combined Time/Date Widget, 50% White Pill Borders, Second-Bar Utility Strip & Live Holdings Pie Chart:**
+  - `frontend/index.html`, `frontend/app.js`, `frontend/theme_light_hermes.css`: Merged `DSE TIMER` and `CALENDAR` into a single compact stacked Figma widget (`#tx-hdr-clock-widget`: white weekday pill `#tx-hdr-cal-day` + 12-hour `hh:mm AM/PM` time + bright mint `DD MMM, YYYY` date `#tx-hdr-cal-date`), and shortened `#market-countdown-text` to compact `XXh XXm`.
+  - `frontend/theme_light_hermes.css`: Updated all 5 Market Watch category pills (`#category-tabs button`) to use a 50% transparent white stroke (`rgba(255, 255, 255, 0.50)`) and raised Buy submit button selector specificity (`#tx-order-submit-btn.button.primary.tx-submit-buy`) so `#tx-order-submit-btn` strictly renders in theme emerald `#0b4a3c`.
+  - `frontend/tradexpress_ui.js`: Updated `updateFromSnapshot()` pie chart inputs to sum live `snapshot.broker_holdings` market/cost value alongside `broker_mirror_account.cash_balance` (falling back to kernel metrics), enabling true multi-slice green/orange TradeXpress allocation percentages when holdings are synced.
+  - `frontend/index.html`, `frontend/tradexpress_ui.js`, `frontend/theme_light_hermes.css`: Placed `#tx-banner-sys-bar` (`Last Login`, server/mirror status dots, `Ver. 1.000.05`, Settings/Fullscreen/Kill action buttons) neatly inside `.tx-breadth-metrics-row` after `Unchanged` with zero horizontal clipping.
+  - `tests/test_v1_layout_playwright.py`: Verified 12h clock + `DD MMM, YYYY` date, 50% white Market Watch pill borders, `#0b4a3c` `#tx-order-submit-btn`, and unclipped `#tx-banner-sys-bar`.
+
 - **Sprint 8I: UI Polish, Signal Color Semiotics, Filled Pie Chart, Hermes Tab Fixes, Top Stocks & Technical Chart Views:**
   - `frontend/index.html`, `frontend/app.js`, `frontend/theme_light_hermes.css`, `frontend/styles.css`: Compacted `#tx-top-header` to fit cleanly on one horizontal row at `1440px`, hid `#market-status-dot` before `DSE CLOSED`, restricted red `LIVE` badge (`#topbar-tmode-badge`) to live DSE trading hours (`10:00–14:10` Sun–Thu BST), replaced 5-day calendar strip with `#tx-hdr-cal-day` (`TUE` white pill) + `#tx-hdr-cal-date` (`DD MMM YY`), removed extra `#tx-spy-status-dot` while enforcing crisp white `#ffffff` text on `#tx-passive-spy-btn`, and synchronized bottom-left Buy active/submit styling to `#0b4a3c`.
   - `frontend/index.html`, `frontend/tradexpress_ui.js`, `frontend/theme_light_hermes.css`: Replaced `↻ Sync Curves` with trendline curve icon + dynamic `"Curve N"` count (`#tx-sync-curve-label`), enforced uniform `26px` control height across `.tx-mw-toolbar`, added relevant zone semiotics for compact `.signal-badge` pills (`MID_RANGE` blue, `SELL_ZONE` emerald green, `BUY_ZONE` red-orange, `CRASH_QUARANTINE` crimson), upgraded Account Summary with top strip (`H9210` / `BDT` / `Buying Power`) and filled TradeXpress SVG Pie Chart (`renderAccountDonut`), and added interactive `#tx-topstocks-view` (5 TradeXpress leaderboards) and `#tx-chart-view` (30-session curve with P15–P40 Buy / P75–P95 Sell zone overlays).

@@ -1492,10 +1492,11 @@ function tickMarketClock() {
 
   const timerValEl = $("tx-hdr-clock-val");
   if (timerValEl) {
-    const hh = String(hours).padStart(2, "0");
+    const h12 = hours % 12 || 12;
+    const ampm = hours >= 12 ? "PM" : "AM";
+    const hh = String(h12).padStart(2, "0");
     const mm = String(minutes).padStart(2, "0");
-    const ss = String(seconds).padStart(2, "0");
-    timerValEl.textContent = `${hh}:${mm}:${ss}`;
+    timerValEl.textContent = `${hh}:${mm} ${ampm}`;
   }
 
   const calDayEl = $("tx-hdr-cal-day");
@@ -1509,8 +1510,8 @@ function tickMarketClock() {
     const monthShort = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
     const dNum = String(dhakaDate.getDate()).padStart(2, "0");
     const mStr = monthShort[dhakaDate.getMonth()] || "JAN";
-    const yStr = String(dhakaDate.getFullYear()).slice(-2);
-    calDateEl.textContent = `${dNum} ${mStr} ${yStr}`;
+    const yStr = String(dhakaDate.getFullYear());
+    calDateEl.textContent = `${dNum} ${mStr}, ${yStr}`;
   }
 
   if (isMarketLiveNow) {
@@ -1521,7 +1522,7 @@ function tickMarketClock() {
     const remM = Math.floor((diffSec % 3600) / 60);
     const hStr = String(remH).padStart(2, "0");
     const mStr = String(remM).padStart(2, "0");
-    if (countdownTxt) countdownTxt.textContent = `closes in ${hStr}h ${mStr}m`;
+    if (countdownTxt) countdownTxt.textContent = `${hStr}h ${mStr}m`;
     if (pillBtn) {
       pillBtn.title = `DSE OPEN · closes in ${hStr}h ${mStr}m · Click to view Settings > Trading Mode`;
     }
@@ -1550,10 +1551,10 @@ function tickMarketClock() {
       const remM = Math.floor((diffSec % 3600) / 60);
       const hStr = String(remH).padStart(2, "0");
       const mStr = String(remM).padStart(2, "0");
-      if (countdownTxt) countdownTxt.textContent = `next in ${hStr}h ${mStr}m`;
+      if (countdownTxt) countdownTxt.textContent = `${hStr}h ${mStr}m`;
       if (pillBtn) pillBtn.title = `DSE CLOSED · next in ${hStr}h ${mStr}m · Click to view Settings > Trading Mode`;
     } else {
-      if (countdownTxt) countdownTxt.textContent = "next in 10:00 AM";
+      if (countdownTxt) countdownTxt.textContent = "10:00 AM";
       if (pillBtn) pillBtn.title = "DSE CLOSED · Click to view Settings > Trading Mode";
     }
   }

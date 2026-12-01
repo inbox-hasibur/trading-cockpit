@@ -686,12 +686,26 @@ def test_tradexpress_sprint5i_operator_workflows(cockpit_server):
         page.click("#tx-nav-trade")
         time.sleep(0.3)
 
-        # Single-day white pill & DD MMM YY format
+        # Single-day white pill, 12h AM/PM time & DD MMM, YYYY format
         assert not page.locator("#market-status-dot").is_visible(), "Market status dot before DSE CLOSED must be hidden!"
         cal_day = page.locator("#tx-hdr-cal-day").inner_text().strip()
+        cal_time = page.locator("#tx-hdr-clock-val").inner_text().strip()
         cal_date = page.locator("#tx-hdr-cal-date").inner_text().strip()
         assert len(cal_day) == 3 and cal_day.isupper(), f"Expected 3-letter uppercase weekday pill, got {cal_day!r}"
-        assert len(cal_date.split()) == 3, f"Expected 'DD MMM YY' calendar date format, got {cal_date!r}"
+        assert ("AM" in cal_time or "PM" in cal_time), f"Expected 12h AM/PM clock time, got {cal_time!r}"
+        assert "," in cal_date and len(cal_date.split()) == 3, f"Expected 'DD MMM, YYYY' calendar date format, got {cal_date!r}"
+
+        # Market Watch category pills use 50% white transparent border
+        mw_tab_border = page.evaluate("""() => getComputedStyle(document.querySelector('#category-tabs button')).borderColor""")
+        assert "255, 255, 255" in mw_tab_border, f"Expected 50% white border on Market Watch option pills, got {mw_tab_border}"
+
+        # Second-bar utility strip (Last Login, status dots, version, action icons) must stay unclipped
+        assert page.locator("#tx-banner-sys-bar").is_visible(), "Second-bar system strip missing after Unchanged!"
+        cbox = page.locator(".tx-dse-center-box").bounding_box()
+        kbox = page.locator("#tx-banner-kill-btn").bounding_box()
+        assert cbox and kbox and (kbox["x"] + kbox["width"] <= cbox["x"] + cbox["width"] + 2), (
+            f"Second-bar utility strip clipped on right: kill={kbox}, center={cbox}"
+        )
 
         # Passive Mirror button crisp white text & zero status dot
         assert page.locator("#tx-spy-status-dot").count() == 0, "Extra dot inside Passive Mirror must be removed!"
@@ -702,9 +716,11 @@ def test_tradexpress_sprint5i_operator_workflows(cockpit_server):
         assert page.locator("#tx-sync-history-btn svg").count() >= 1, "Sync Curve button missing trendline SVG!"
         assert "Curve" in page.locator("#tx-sync-curve-label").inner_text(), "Expected 'Curve' label inside sync button!"
 
-        # Buy button uses theme green #0b4a3c (rgb(11, 74, 60))
+        # Buy toggle AND Buy submit button both use theme green #0b4a3c (rgb(11, 74, 60))
         buy_bg = page.evaluate("""() => getComputedStyle(document.getElementById('tx-side-buy-btn')).backgroundColor""")
         assert buy_bg == "rgb(11, 74, 60)", f"Buy toggle should use theme green rgb(11, 74, 60), got {buy_bg}"
+        buy_submit_bg = page.evaluate("""() => getComputedStyle(document.getElementById('tx-order-submit-btn')).backgroundColor""")
+        assert buy_submit_bg == "rgb(11, 74, 60)", f"Buy submit button should use theme green rgb(11, 74, 60), got {buy_submit_bg}"
 
         # Filled Account Pie Chart
         page.click("#tx-tab-account-summary")
