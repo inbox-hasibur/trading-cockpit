@@ -661,11 +661,17 @@ def test_tradexpress_sprint5i_operator_workflows(cockpit_server):
         page.click("#tx-mw-more-cols-btn")
         time.sleep(0.15)
 
-        # 11. Verify Sprint 6A Analyze & Decide + Sync 30d Curves + Decisions View in Dark & Light
-        assert page.locator("#tx-analyze-decide-btn").is_visible(), "Analyze & Decide button should be visible in topbar!"
+        # 11. Verify Decision button recalculates signals in-place (without leaving Trade view)
+        # while Decisions nav tab opens #tx-decisions-view in Light Mode
+        assert page.locator("#tx-analyze-decide-btn").is_visible(), "Decision button should be visible in topbar!"
         assert page.locator("#tx-sync-history-btn").is_visible(), "Sync 30d Curves button should be visible in Market Watch!"
 
         page.click("#tx-analyze-decide-btn")
+        time.sleep(0.5)
+        assert page.locator("#view-dashboard").is_visible(), "Decision button must recalculate signals without redirecting away from Trade view!"
+        assert not page.locator("#tx-decisions-view").is_visible(), "Decision button must not redirect to Decisions tab!"
+
+        page.click("#tx-nav-decisions")
         page.wait_for_selector("#tx-decisions-view", state="visible", timeout=5000)
         time.sleep(0.4)
         assert page.locator("#tx-decisions-summary-bar").is_visible(), "Decisions summary bar should be visible!"
@@ -680,10 +686,28 @@ def test_tradexpress_sprint5i_operator_workflows(cockpit_server):
         }""")
         assert "15, 23, 42" not in dec_bg, f"Decisions view remained dark in Light Mode: {dec_bg}"
 
-        # 12. Verify Sprint 8I Polish: Calendar Single-Day White Pill, White Passive Mirror Text,
-        # Curve Button, Filled Account Pie Chart, Hermes Active Green + Unsquashed Changes Cards, Top Stocks & Chart
+        # 12. Verify Sprint 8L: No commas on numbers, wider 2nd-bar left spacing, WSQS telemetry & pie sync
         page.click("#tx-nav-trade")
         time.sleep(0.3)
+
+        # No thousand-separator commas on displayed numeric values
+        num_comma_check = page.evaluate("""() => {
+            const ids = ['tx-hdr-buying-power', 'tx-breadth-vol', 'tx-breadth-turnover', 'tx-breadth-trades', 'tx-banner-dsex'];
+            const bad = [];
+            ids.forEach((id) => {
+                const t = (document.getElementById(id)?.innerText || '').trim();
+                if (/\\d,\\d/.test(t)) bad.push(id + '=' + t);
+            });
+            document.querySelectorAll('#watchlist-body td').forEach((td) => {
+                const t = (td.innerText || '').trim();
+                if (/\\d,\\d{3}/.test(t)) bad.push('cell=' + t);
+            });
+            return bad;
+        }""")
+        assert num_comma_check == [], f"Thousand-separator commas must be removed from numeric fields: {num_comma_check}"
+
+        tot_gap = page.evaluate("""() => getComputedStyle(document.querySelector('.tx-breadth-totals-group')).columnGap || getComputedStyle(document.querySelector('.tx-breadth-totals-group')).gap""")
+        assert tot_gap and float(tot_gap.replace('px', '')) >= 16, f"Expected >= 16px spacing on Volume/Turnover/Trades group, got {tot_gap}"
 
         # Single-day white pill, 12h AM/PM time & DD MMM, YYYY format
         assert not page.locator("#market-status-dot").is_visible(), "Market status dot before DSE CLOSED must be hidden!"

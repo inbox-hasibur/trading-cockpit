@@ -50,9 +50,9 @@
       if (!isNaN(v) && v > 0) return v;
     }
 
-    // Tier 2: Top header navbar - find element matching "Buying Power" and grab numeric value in parent/sibling container
+    // Tier 2: Top header navbar / full body text scan fallback
     const headerContainers = document.querySelectorAll(
-      'header, .app-header, #app-header, .top-bar, .tx-topbar, #top-bar, nav, .header, #header'
+      'header, .app-header, #app-header, .top-bar, .tx-topbar, #top-bar, nav, .header, #header, [class*="header"], [class*="toolbar"], [id*="order"], [data-id*="bp"]'
     );
     for (const h of headerContainers) {
       const allDescendants = h.querySelectorAll('*');
@@ -60,7 +60,7 @@
         if (/^Buying\s*Power$/i.test(safeText(el))) {
           const parent = el.parentElement;
           if (parent) {
-            const m = safeText(parent).match(/([0-9,]+(?:\.[0-9]{1,2})?)/);
+            const m = safeText(parent).match(/([0-9,]+\.[0-9]{1,2})/);
             if (m) {
               const num = parseFloat(m[1].replace(/,/g, ''));
               if (!isNaN(num) && num > 0) return num;
@@ -69,11 +69,18 @@
         }
       }
       const text = safeText(h);
-      const bpMatch = text.match(/Buying\s*Power[:\s\t]+(?:BDT|৳)?\s*([0-9,]+(?:\.[0-9]{1,2})?)/i);
+      const bpMatch = text.match(/Buying\s*Power[:\s\t\r\n]+(?:BDT|৳)?\s*([0-9,]+\.[0-9]{1,2})/i);
       if (bpMatch) {
         const v = parseFloat(bpMatch[1].replace(/,/g, ''));
         if (!isNaN(v) && v > 0) return v;
       }
+    }
+
+    const topBodyTxt = document.body ? String(document.body.innerText || '').slice(0, 6000) : '';
+    const bodyBpMatch = topBodyTxt.match(/Buying\s*Power[:\s\t\r\n]+(?:BDT|৳)?\s*([0-9,]+\.[0-9]{2})/i);
+    if (bodyBpMatch) {
+      const v = parseFloat(bodyBpMatch[1].replace(/,/g, ''));
+      if (!isNaN(v) && v > 0) return v;
     }
 
     return null;
@@ -371,21 +378,24 @@
     const unchEl = document.querySelector('.unchanged-count, [data-id="unch-count"], .market-unch');
     if (unchEl) unch = parseInt(cleanNum(safeText(unchEl))) || null;
 
-    // Passive top-band text scan fallback (reads already-rendered DSE ribbon text only)
+    // Passive top-band text scan fallback (reads already-rendered DSE ribbon + Last Login text only)
     const bannerCandidates = Array.from(
-      document.querySelectorAll('header, .app-header, #app-header, .top-bar, .market-summary, .market-ticker, [class*="ticker"], [class*="summary"]')
+      document.querySelectorAll('header, .app-header, #app-header, .top-bar, .market-summary, .market-ticker, [class*="ticker"], [class*="summary"], [class*="header"]')
     ).map((el) => safeText(el)).filter(Boolean);
-    const headerText = (bannerCandidates.join('\n') || (document.body ? document.body.innerText.slice(0, 3500) : ''));
+    const bodyHead = document.body ? String(document.body.innerText || '').slice(0, 6000) : '';
+    const headerText = `${bannerCandidates.join('\n')}\n${bodyHead}`;
 
     if (dsex === null) {
-      const dsexMatch = headerText.match(/DSEX[^\d\r\n]*([0-9,]+\.[0-9]{1,2})/i);
+      const dsexMatch = headerText.match(/DSEX[\s\S]{0,40}?([0-9,]+\.[0-9]{2})/i);
       if (dsexMatch) dsex = parseFloat(dsexMatch[1].replace(/,/g, ''));
     }
-    const chgMatch = headerText.match(/DSEX[^\n\r]*?([+-]?[0-9,]+(?:\.[0-9]{1,2})?)\s*\(?\s*([+-]?[0-9.]+)%/i);
+    const chgMatch = headerText.match(/DSEX[\s\S]{0,80}?([+-]?[0-9,]+(?:\.[0-9]{1,2})?)\s*\(?\s*([+-]?[0-9.]+)%/i);
     if (chgMatch) {
       dsexChg = parseFloat(chgMatch[1].replace(/,/g, ''));
       dsexPct = parseFloat(chgMatch[2]);
     }
+    const lastLoginMatch = headerText.match(/Last\s*Login[:\s]*(\d{2}-\d{2}\s+\d{2}:\d{2}(?::\d{2})?)/i);
+    const lastLogin = lastLoginMatch ? lastLoginMatch[1].trim() : null;
     const volMatch = headerText.match(/([0-9,]{4,})\s*\n?\s*Volume\b/i) || headerText.match(/\bVolume[:\s\t]*([0-9,]{4,})/i);
     if (volMatch) totalVol = parseInt(volMatch[1].replace(/,/g, ''), 10) || null;
     const turnMatch = headerText.match(/([0-9,]{4,})\s*\n?\s*Turnover\b/i) || headerText.match(/\bTurnover[:\s\t]*([0-9,]{4,})/i);
@@ -396,9 +406,9 @@
     if (ytdMatch) ytdPct = ytdMatch[1];
     const symTradedMatch = headerText.match(/(\d+)\s*\n?\s*Symbols?\s*Traded/i);
     if (symTradedMatch) symbolsTraded = parseInt(symTradedMatch[1], 10) || null;
-    const cashMapMatch = headerText.match(/([0-9.]+)%\s*\n?\s*Cash\s*Map%/i);
+    const cashMapMatch = headerText.match(/([0-9.]+)\s*%?\s*\n?\s*Cash\s*Map%/i);
     if (cashMapMatch) cashMapPct = parseFloat(cashMapMatch[1]);
-    const netCashMatch = headerText.match(/([0-9.]+)%\s*\n?\s*Net\s*Cash%/i);
+    const netCashMatch = headerText.match(/([+-]?[0-9.]+)\s*%?\s*\n?\s*Net\s*Cash%/i);
     if (netCashMatch) netCashPct = parseFloat(netCashMatch[1]);
 
     if (up === null) {
@@ -414,11 +424,12 @@
       if (m) unch = parseInt(m[1], 10);
     }
 
-    if (dsex === null && up === null && down === null && unch === null && totalVol === null && totalTurnover === null) return null;
+    if (dsex === null && up === null && down === null && unch === null && totalVol === null && totalTurnover === null && !lastLogin) return null;
     return {
       dsex_value: dsex,
       dsex_chg: dsexChg,
       dsex_pct_chg: dsexPct,
+      last_login: lastLogin,
       up_count: up,
       down_count: down,
       unchanged_count: unch,
@@ -584,15 +595,16 @@
       );
     }
 
-    // 2. Resilient Label-Based Account Summary Extraction
+    // 2. Resilient Label-Based Account Summary + Passive Pie SVG Extraction
     const labelValues = {};
-    const candidateRows = (summaryScope || document).querySelectorAll(
+    const scopeEl = summaryScope || document.querySelector('[container-id*="account"], [id*="accountSummary"], [id*="account-summary"], [class*="account-summary"]');
+    const candidateRows = (scopeEl || document).querySelectorAll(
       'tr, .ember-table-table-row, .account-row, .kv-row, div.row, div'
     );
 
     const patterns = [
       { key: 'customer_number', regex: /Customer\s*Number/i },
-      { key: 'cash_balance', regex: /Cash\s*Balance|Ledger\s*Balance/i },
+      { key: 'cash_balance', regex: /^Cash\s*Balance$|Cash\s*Balance|Ledger\s*Balance/i },
       { key: 'available_cash_balance', regex: /Available\s*Cash(?:\s*Balance)?/i },
       { key: 'blocked_amount', regex: /Blocked\s*Amount/i },
       { key: 'cash_available_for_withdrawal', regex: /Cash\s*Available\s*For\s*Withdrawal/i },
@@ -634,17 +646,82 @@
       });
     });
 
+    // Text block fallback inside Account Summary if rows didn't match DOM cells
+    const summaryText = scopeEl ? String(scopeEl.innerText || '') : (document.body ? String(document.body.innerText || '').slice(-4500) : '');
+    if (labelValues.cash_balance === undefined) {
+      const m = summaryText.match(/Cash\s*Balance\s*[:\s\r\n]+([0-9,]+\.\d{2})/i);
+      if (m) labelValues.cash_balance = parseFloat(m[1].replace(/,/g, ''));
+    }
+    if (labelValues.available_cash_balance === undefined) {
+      const m = summaryText.match(/Available\s*Cash\s*Balance\s*[:\s\r\n]+([0-9,]+\.\d{2})/i);
+      if (m) labelValues.available_cash_balance = parseFloat(m[1].replace(/,/g, ''));
+    }
+    if (labelValues.cash_available_for_withdrawal === undefined) {
+      const m = summaryText.match(/Cash\s*Available\s*For\s*Withdrawal\s*[:\s\r\n]+([0-9,]+\.\d{2})/i);
+      if (m) labelValues.cash_available_for_withdrawal = parseFloat(m[1].replace(/,/g, ''));
+    }
+
+    // Passively read SVG pie % labels inside Account Summary (e.g. 49.5% orange / 50.5% green)
+    let pieCashPct = null;
+    let pieHoldingsPct = null;
+    const pieRoot = scopeEl || document;
+    const svgPies = pieRoot.querySelectorAll('svg');
+    for (const svg of svgPies) {
+      const txtNodes = Array.from(svg.querySelectorAll('text'))
+        .map((t) => safeText(t))
+        .map((s) => {
+          const pm = s.match(/^(\d+(?:\.\d+)?)\s*%$/);
+          return pm ? parseFloat(pm[1]) : null;
+        })
+        .filter((v) => v !== null && v > 0 && v <= 100);
+      if (txtNodes.length >= 2) {
+        const sum2 = txtNodes[0] + txtNodes[1];
+        if (sum2 >= 98 && sum2 <= 102) {
+          const paths = Array.from(svg.querySelectorAll('path'));
+          const orangeLike = (fill) => /(?:eb|ea|ed|ee|ef|f[0-9]|orange|rgb\s*\(\s*2[0-5]\d)/i.test(String(fill || ''));
+          if (paths.length >= 2) {
+            const p0Fill = paths[0].getAttribute('fill') || '';
+            const p1Fill = paths[1].getAttribute('fill') || '';
+            if (orangeLike(p0Fill) && !orangeLike(p1Fill)) {
+              pieHoldingsPct = txtNodes[0];
+              pieCashPct = txtNodes[1];
+            } else if (orangeLike(p1Fill) && !orangeLike(p0Fill)) {
+              pieCashPct = txtNodes[0];
+              pieHoldingsPct = txtNodes[1];
+            }
+          }
+          if (pieCashPct === null) {
+            // Standard DirectFN layout: right/first slice is Cash (green), left/second is Holdings (orange)
+            const texts = Array.from(svg.querySelectorAll('text'));
+            if (texts.length >= 2) {
+              const x0 = parseFloat(texts[0].getAttribute('x') || '0');
+              const x1 = parseFloat(texts[1].getAttribute('x') || '0');
+              if (x0 < x1) {
+                pieHoldingsPct = txtNodes[0];
+                pieCashPct = txtNodes[1];
+              } else {
+                pieCashPct = txtNodes[0];
+                pieHoldingsPct = txtNodes[1];
+              }
+            }
+          }
+          break;
+        }
+      }
+    }
+
     const cash = labelValues.cash_balance !== undefined ? labelValues.cash_balance : 0.0;
     const availCash = labelValues.available_cash_balance !== undefined ? labelValues.available_cash_balance : cash;
     const blocked = labelValues.blocked_amount !== undefined ? labelValues.blocked_amount : 0.0;
     const unsettled = labelValues.unsettled_sales !== undefined ? labelValues.unsettled_sales : 0.0;
     const payable = labelValues.payable_amount !== undefined ? labelValues.payable_amount : 0.0;
     const withdrawable = labelValues.cash_available_for_withdrawal !== undefined ? labelValues.cash_available_for_withdrawal : cash;
+    const globalBpFallback = typeof globalBp !== 'undefined' && globalBp !== null ? globalBp : null;
     const bp = labelValues.buying_power !== undefined && labelValues.buying_power > 0
       ? labelValues.buying_power
-      : (globalBp !== null && globalBp > 0 ? globalBp : (availCash > 0 ? availCash : (cash + unsettled)));
+      : (globalBpFallback !== null && globalBpFallback > 0 ? globalBpFallback : (availCash > 0 ? availCash : (cash + unsettled)));
 
-    if (bp > 0 || cash > 0 || availCash > 0 || unsettled > 0 || blocked > 0 || (globalBp !== null && globalBp > 0)) {
+    if (bp > 0 || cash > 0 || availCash > 0 || unsettled > 0 || blocked > 0 || pieCashPct !== null || (globalBpFallback !== null && globalBpFallback > 0)) {
       result.account_summary = {
         customer_number: labelValues.customer_number || 'H9210',
         cash_balance: cash,
@@ -654,6 +731,8 @@
         unsettled_sales: unsettled,
         payable_amount: payable,
         buying_power: bp,
+        pie_cash_pct: pieCashPct,
+        pie_holdings_pct: pieHoldingsPct,
       };
     }
 
@@ -695,7 +774,7 @@
             acctSummary.buying_power = effectiveBp;
           }
           if ((!acctSummary.cash_balance || acctSummary.cash_balance === 0) && effectiveBp !== null && effectiveBp > 0) {
-            acctSummary.buying_power = effectiveBp;
+            acctSummary.cash_balance = effectiveBp;
           }
         }
 

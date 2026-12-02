@@ -1,6 +1,6 @@
 # 🗺️ Humming Bird Trading Cockpit V1 — Frontend Architecture & Contract Map
 
-> **Auto-Generated on:** `2026-12-01 18:37:31 UTC` via `scripts/generate_frontend_map.py`  
+> **Auto-Generated on:** `2026-12-02 07:21:22 UTC` via `scripts/generate_frontend_map.py`  
 > **Zero-Regression Mandate:** 0 `MISSING_LIGHT_OVERRIDE` CSS issues, 0 Field Contract mismatches.
 
 ---
@@ -236,6 +236,7 @@ Mapping of client functions to active DOM elements and localhost API endpoints:
 - `#order-ticket-landscape-id, [container-id="orderTicket"]`
 - `#portfolioContainer-8-1-2-3, [container-id="portfolio"]`
 - `#table-8-1-1-2-cached, [container-id="marketWatch"]`
+- `[container-id*="account"], [id*="accountSummary"], [id*="account-summary"], [class*="account-summary"]`
 
 ### 5.2 Storage Keys
 

@@ -2012,7 +2012,7 @@ function initHermesChatListeners() {
         updateSourceBadgeToLive(res.result?.portfolio_id || "164580");
         const count = res.result?.synced_holdings_count ?? 0;
         const cash = res.result?.cash_balance ?? 0;
-        notify(`Synchronized Humming Bird portfolio: ${count} holdings, ৳${Number(cash).toLocaleString()} cash.`);
+        notify(`Synchronized Humming Bird portfolio: ${count} holdings, ৳${Number(cash || 0).toFixed(2)} cash.`);
         if (typeof refresh === "function") await refresh();
       } catch (err) {
         showError("Portfolio sync failed: " + err.message);

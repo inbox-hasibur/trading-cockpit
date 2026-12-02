@@ -460,6 +460,8 @@ def build_tradexpress_router(
             symbols=symbols,
             sessions=sessions,
             feed=feed,
+            pace_seconds=0.0,
+            force=bool(req_data.get("force", False)),
         )
 
         if broadcaster:
@@ -492,10 +494,17 @@ def build_tradexpress_router(
         feed = get_global_passive_feed(database)
         sync_res = None
         if req_data.get("sync_history"):
-            sync_res = await sync_watchlist_real_history(database, feed=feed)
+            sync_res = await sync_watchlist_real_history(database, feed=feed, pace_seconds=0.0)
 
         with database.read() as session:
             out = analyze_market_decisions(session, settings, passive_feed=feed)
+        if broadcaster:
+            try:
+                from backend.portfolio import build_snapshot
+
+                broadcaster.publish("portfolio", build_snapshot(database, settings))
+            except Exception as b_err:
+                logger.debug("Failed publishing SSE after decision analysis: %s", b_err)
         if sync_res is not None:
             out["history_sync"] = sync_res
         return out

@@ -1,6 +1,6 @@
 # 🗺️ Codebase AST Knowledge Graph & Architecture Radar
 
-> Auto-generated via `scripts/generate_code_map.py` (Zero-dependency stdlib AST inspection) on **2026-12-01 18:37:31 UTC**.
+> Auto-generated via `scripts/generate_code_map.py` (Zero-dependency stdlib AST inspection) on **2026-12-02 07:21:22 UTC**.
 > **Core Strategy Invariants:**
 > - **Strict No-Loss Guarantee:** Never sell at net loss (< 0% net P/L after round-trip 1.00% fees).
 > - **Sequential No-Regret Selling:** 25% / 25% / 25% profit tiers (+1.5%, +3.5%, +6.0% net) + 25% runner.
@@ -223,10 +223,10 @@ trading-cockpit/
 
 | Extension / Type | File Count | Total Lines of Code | Description |
 | :--- | :--- | :--- | :--- |
-| `.py` | 104 | 34,817 | Python Core Kernel, Engine, Tests & Plugins |
-| `.css` | 2 | 16,065 | Custom Dark / Light / Terminal Design System |
-| `.js` | 8 | 9,749 | Vanilla ES6+ Reactive Terminal Controller & UI |
-| `.md` | 15 | 6,775 | Architecture & Strategy Documentation |
+| `.py` | 104 | 35,153 | Python Core Kernel, Engine, Tests & Plugins |
+| `.css` | 2 | 16,071 | Custom Dark / Light / Terminal Design System |
+| `.js` | 8 | 9,893 | Vanilla ES6+ Reactive Terminal Controller & UI |
+| `.md` | 15 | 6,797 | Architecture & Strategy Documentation |
 | `.json` | 15 | 5,998 | Fixtures & Configuration |
 | `.html` | 2 | 2,106 | Single Page Application DOM Structure |
 | `.ps1` | 2 | 199 | Windows PowerShell Automation |
@@ -236,7 +236,7 @@ trading-cockpit/
 | `.txt` | 2 | 11 | Dependency Specifications |
 | `.sh` | 1 | 9 | Shell Scripts |
 | *other* | 18 | 337,657 | Other Configuration, Assets & Dotfiles |
-| **TOTAL** | **174** | **413,531** | *Entire Humming Bird Repository* |
+| **TOTAL** | **174** | **414,039** | *Entire Humming Bird Repository* |
 
 ---
 
@@ -792,7 +792,8 @@ Shows intra-repo module dependencies within `backend/`, `plugins/`, and `scripts
 | `parse_daily_history_candles` | `L54–L163` | `(raw_payload: Any, sessions: int=30...)` | `list[dict[str, Any]]` | Parses StockNow or TradeXpress OHLCV candle arrays/dicts into sorted daily bars. | `all`, `append`, `date`, `decimal` |
 | `parse_tradexpress_chart_payload` | `L166–L181` | `(payload: Any...)` | `tuple[str | None, list[dict[str, Any]]]` | Extracts (symbol, daily_bars) from a passive TradeXpress /web/chart payload. | `from_tradexpress_symbol`, `get`, `isinstance`, `parse_daily_history_candles` |
 | `fetch_real_daily_history` | `L184–L210` | `(symbol: str, sessions: int=30, clie...)` | `list[dict[str, Any]]` | Fetches real 1D DSE candles from StockNow's public unauthenticated history API. | `AsyncClient`, `format`, `from_tradexpress_symbol`, `get` |
-| `sync_watchlist_real_history` | `L213–L306` | `(db: Database, symbols: list[str] | ...)` | `dict[str, Any]` | Syncs real 30-day DSE daily candles for watchlist symbols (never fabricates data). | `AsyncClient`, `add`, `all`, `append` |
+| `sync_watchlist_real_history` | `L213–L340` | `(db: Database, symbols: list[str] | ...)` | `dict[str, Any]` | Syncs real 30-day DSE daily candles across all watchlist and DSE symbols (never fabricates data). | `AsyncClient`, `Limits`, `Semaphore`, `_fetch_one` |
+| `_fetch_one` | `L275–L280` | `(idx: int, sym: str, client: httpx.A...)` | `tuple[str, list[dict[str, Any]]]` | — | `fetch_real_daily_history`, `len`, `sleep` |
 
 
 ---
@@ -835,66 +836,68 @@ Shows intra-repo module dependencies within `backend/`, `plugins/`, and `scripts
 
 | Class | Line Range | Inherits | Docstring / Purpose | Methods Count |
 | :--- | :--- | :--- | :--- | :--- |
-| `AccountSummary` | `L45–L69` | `object` | Live account balance telemetry from TradeXpress Account Summary tab. | 1 |
-| `TradeXpressPassiveFeed` | `L332–L799` | `MarketFeedAdapter` | Thread-safe in-memory cache and feed adapter for TradeXpress passive market data. | 29 |
+| `AccountSummary` | `L47–L75` | `object` | Live account balance telemetry from TradeXpress Account Summary tab. | 1 |
+| `TradeXpressPassiveFeed` | `L344–L976` | `MarketFeedAdapter` | Thread-safe in-memory cache and feed adapter for TradeXpress passive market data. | 31 |
 
 
 **Methods in `AccountSummary`:**
 
 | Method | Line Range | Signature | Return Type | Docstring | Internal Calls |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `to_dict` | `L58–L69` | `(self...)` | `dict[str, Any]` | — | `float` |
+| `to_dict` | `L62–L75` | `(self...)` | `dict[str, Any]` | — | `float` |
 
 
 **Methods in `TradeXpressPassiveFeed`:**
 
 | Method | Line Range | Signature | Return Type | Docstring | Internal Calls |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `__init__` | `L335–L366` | `(self, database: Database | None=Non...)` | `None` | — | `AccountSummary`, `Path`, `RLock`, `_load_mirror_cache` |
-| `_can_persist_mirror_cache` | `L368–L372` | `(self...)` | `bool` | — | `endswith`, `getattr`, `getenv`, `replace` |
-| `_save_mirror_cache` | `L374–L393` | `(self...)` | `None` | — | `_can_persist_mirror_cache`, `debug`, `dict`, `dumps` |
-| `_load_mirror_cache` | `L395–L415` | `(self...)` | `None` | — | `_can_persist_mirror_cache`, `debug`, `exists`, `get` |
-| `update_broker_order_list` | `L417–L442` | `(self, orders: list[dict[str, Any]]...)` | `None` | — | `_save_mirror_cache`, `append`, `float`, `from_tradexpress_symbol` |
-| `get_broker_order_list` | `L444–L446` | `(self...)` | `list[dict[str, Any]]` | — | `list` |
-| `update_order_ticket_depth` | `L448–L451` | `(self, symbol: str, depth_data: dict...)` | `None` | — | `from_tradexpress_symbol` |
-| `get_order_ticket_depth` | `L453–L456` | `(self, symbol: str...)` | `dict[str, Any] | None` | — | `from_tradexpress_symbol`, `get` |
-| `update_market_index` | `L458–L460` | `(self, index_data: dict[str, Any]...)` | `None` | — | `dict` |
-| `get_market_index` | `L462–L464` | `(self...)` | `dict[str, Any]` | — | `dict` |
-| `set_cdp_connected` | `L466–L468` | `(self, connected: bool...)` | `None` | — | — |
-| `update_ingest_telemetry` | `L470–L486` | `(self, source: str, dse_status: str=...)` | `None` | — | `time`, `utc_now_iso` |
-| `is_bridge_connected` | `L488–L493` | `(self, now_utc: float | None=None...)` | `bool` | — | `time` |
-| `get_telemetry` | `L495–L512` | `(self...)` | `dict[str, Any]` | — | `is_bridge_connected`, `len` |
-| `record_net_tap_events` | `L514–L584` | `(self, events: list[dict[str, Any]]...)` | `dict[str, Any]` | Ingests a batch of passive network tap events, updates stats, and logs to JSONL. | `_try_extract_oms_telemetry`, `add`, `append`, `debug` |
-| `_try_extract_oms_telemetry` | `L586–L667` | `(self, ev: dict[str, Any], endpoint:...)` | `None` | Passively decodes portfolio holdings, account balances, and orders from streaming-api / XHR payloads. | `AccountSummary`, `any`, `decimal`, `float` |
-| `get_net_tap_summary` | `L669–L680` | `(self...)` | `dict[str, Any]` | — | `len`, `list`, `sorted` |
-| `update_tab_timestamp` | `L682–L684` | `(self, tab: str, timestamp: float | ...)` | `None` | — | `lower`, `time` |
-| `update_quotes` | `L686–L713` | `(self, quotes: list[MarketQuote]...)` | `None` | — | `append`, `float`, `len`, `round` |
-| `get_intraday_series` | `L715–L718` | `(self, symbol: str...)` | `list[dict[str, Any]]` | — | `from_tradexpress_symbol`, `get`, `list` |
-| `update_holdings` | `L720–L724` | `(self, holdings: list[PortfolioHoldi...)` | `None` | — | `_save_mirror_cache` |
-| `update_account_summary` | `L726–L729` | `(self, summary: AccountSummary...)` | `None` | — | `_save_mirror_cache` |
-| `get_account_summary` | `L731–L733` | `(self...)` | `AccountSummary` | — | — |
-| `get_all_holdings` | `L735–L737` | `(self...)` | `dict[str, PortfolioHolding]` | — | `dict` |
-| `get_all_quotes` | `L739–L741` | `(self...)` | `dict[str, MarketQuote]` | — | `dict` |
-| `get_cached_quote` | `L743–L746` | `(self, symbol: str...)` | `MarketQuote | None` | — | `from_tradexpress_symbol`, `get` |
-| `get_quote` | `L748–L781` | `(self, symbol: str...)` | `MarketQuote | None` | — | `Decimal`, `MarketQuote`, `from_tradexpress_symbol`, `get` |
-| `get_quotes` | `L783–L789` | `(self, symbols: list[str]...)` | `dict[str, MarketQuote]` | — | `get_quote` |
-| `get_health_and_guidance` | `L791–L799` | `(self, now_utc: float | None=None...)` | `dict[str, Any]` | — | `get_feed_health_and_guidance`, `is_bridge_connected` |
+| `__init__` | `L347–L378` | `(self, database: Database | None=Non...)` | `None` | — | `AccountSummary`, `Path`, `RLock`, `_load_mirror_cache` |
+| `_can_persist_mirror_cache` | `L380–L384` | `(self...)` | `bool` | — | `endswith`, `getattr`, `getenv`, `replace` |
+| `_save_mirror_cache` | `L386–L405` | `(self...)` | `None` | — | `_can_persist_mirror_cache`, `debug`, `dict`, `dumps` |
+| `_load_mirror_cache` | `L407–L427` | `(self...)` | `None` | — | `_can_persist_mirror_cache`, `debug`, `exists`, `get` |
+| `update_broker_order_list` | `L429–L454` | `(self, orders: list[dict[str, Any]]...)` | `None` | — | `_save_mirror_cache`, `append`, `float`, `from_tradexpress_symbol` |
+| `get_broker_order_list` | `L456–L458` | `(self...)` | `list[dict[str, Any]]` | — | `list` |
+| `update_order_ticket_depth` | `L460–L463` | `(self, symbol: str, depth_data: dict...)` | `None` | — | `from_tradexpress_symbol` |
+| `get_order_ticket_depth` | `L465–L468` | `(self, symbol: str...)` | `dict[str, Any] | None` | — | `from_tradexpress_symbol`, `get` |
+| `update_market_index` | `L470–L476` | `(self, index_data: dict[str, Any]...)` | `None` | — | `dict`, `items` |
+| `get_market_index` | `L478–L480` | `(self...)` | `dict[str, Any]` | — | `dict` |
+| `set_cdp_connected` | `L482–L484` | `(self, connected: bool...)` | `None` | — | — |
+| `update_ingest_telemetry` | `L486–L502` | `(self, source: str, dse_status: str=...)` | `None` | — | `time`, `utc_now_iso` |
+| `is_bridge_connected` | `L504–L509` | `(self, now_utc: float | None=None...)` | `bool` | — | `time` |
+| `get_telemetry` | `L511–L528` | `(self...)` | `dict[str, Any]` | — | `is_bridge_connected`, `len` |
+| `record_net_tap_events` | `L530–L600` | `(self, events: list[dict[str, Any]]...)` | `dict[str, Any]` | Ingests a batch of passive network tap events, updates stats, and logs to JSONL. | `_try_extract_oms_telemetry`, `add`, `append`, `debug` |
+| `_format_dhaka_ltt` | `L602–L613` | `(self, raw_hhmmss: Any...)` | `str` | Converts DirectFN UTC HHMMSS (e.g. '070544') to Dhaka BST HH:MM:SS. | `int`, `len`, `str`, `sub` |
+| `_merge_quote` | `L615–L652` | `(self, existing: MarketQuote | None,...)` | `MarketQuote` | Non-destructively merges a newer MarketQuote onto existing cached telemetry. | `MarketQuote` |
+| `_try_extract_oms_telemetry` | `L654–L838` | `(self, ev: dict[str, Any], endpoint:...)` | `None` | Passively decodes DSE quotes, index breadth, holdings, balances, and orders from WS/XHR frames. | `AccountSummary`, `Decimal`, `MarketQuote`, `_format_dhaka_ltt` |
+| `get_net_tap_summary` | `L840–L851` | `(self...)` | `dict[str, Any]` | — | `len`, `list`, `sorted` |
+| `update_tab_timestamp` | `L853–L855` | `(self, tab: str, timestamp: float | ...)` | `None` | — | `lower`, `time` |
+| `update_quotes` | `L857–L885` | `(self, quotes: list[MarketQuote]...)` | `None` | — | `_merge_quote`, `append`, `float`, `get` |
+| `get_intraday_series` | `L887–L890` | `(self, symbol: str...)` | `list[dict[str, Any]]` | — | `from_tradexpress_symbol`, `get`, `list` |
+| `update_holdings` | `L892–L896` | `(self, holdings: list[PortfolioHoldi...)` | `None` | — | `_save_mirror_cache` |
+| `update_account_summary` | `L898–L906` | `(self, summary: AccountSummary...)` | `None` | — | `_save_mirror_cache` |
+| `get_account_summary` | `L908–L910` | `(self...)` | `AccountSummary` | — | — |
+| `get_all_holdings` | `L912–L914` | `(self...)` | `dict[str, PortfolioHolding]` | — | `dict` |
+| `get_all_quotes` | `L916–L918` | `(self...)` | `dict[str, MarketQuote]` | — | `dict` |
+| `get_cached_quote` | `L920–L923` | `(self, symbol: str...)` | `MarketQuote | None` | — | `from_tradexpress_symbol`, `get` |
+| `get_quote` | `L925–L958` | `(self, symbol: str...)` | `MarketQuote | None` | — | `Decimal`, `MarketQuote`, `from_tradexpress_symbol`, `get` |
+| `get_quotes` | `L960–L966` | `(self, symbols: list[str]...)` | `dict[str, MarketQuote]` | — | `get_quote` |
+| `get_health_and_guidance` | `L968–L976` | `(self, now_utc: float | None=None...)` | `dict[str, Any]` | — | `get_feed_health_and_guidance`, `is_bridge_connected` |
 
 
 #### Standalone Functions
 
 | Function | Line Range | Signature | Return Type | Docstring | Internal Calls |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `parse_ember_market_watch_rows` | `L72–L196` | `(rows: list[dict[str, Any]], existin...)` | `list[MarketQuote]` | Pure parser mapping Ember.js dataObj rows to MarketQuote instances. | `MarketQuote`, `_opt_dec`, `_opt_int`, `append` |
-| `_opt_dec` | `L144–L150` | `(val: Any...)` | `Decimal | None` | — | `decimal`, `replace`, `str`, `strip` |
-| `_opt_int` | `L152–L158` | `(val: Any...)` | `int` | — | `float`, `int`, `replace`, `str` |
-| `parse_ember_portfolio_rows` | `L199–L242` | `(rows: list[dict[str, Any]]...)` | `list[PortfolioHolding]` | Pure parser mapping Ember.js portfolio rows to PortfolioHolding instances. | `PortfolioHolding`, `_dec_opt`, `append`, `decimal` |
-| `_dec_opt` | `L217–L223` | `(v: Any...)` | `Decimal | None` | — | `decimal`, `replace`, `str`, `strip` |
-| `parse_account_summary_dict` | `L245–L265` | `(data: dict[str, Any]...)` | `AccountSummary` | Parses raw Account Summary payload into an AccountSummary dataclass. | `AccountSummary`, `decimal`, `get`, `str` |
-| `get_feed_health_and_guidance` | `L268–L329` | `(tab_timestamps: dict[str, float], c...)` | `dict[str, Any]` | Evaluates freshness of CDP/extension connection & each tab, generating operator guidance. | `all`, `append`, `get`, `round` |
-| `cleanup_polluted_gsc_symbols` | `L829–L874` | `(session: Session...)` | `int` | Resets accidental non-GSC symbols to watchlist_category='ALL_DSE' and favorite=False. | `get`, `limit`, `list`, `scalar` |
-| `get_global_passive_feed` | `L877–L884` | `(database: Database | None=None...)` | `TradeXpressPassiveFeed` | Singleton getter for the global passive market feed adapter. | `TradeXpressPassiveFeed` |
-| `ingest_passive_snapshot` | `L887–L1192` | `(db: Database, snapshot_payload: dic...)` | `dict[str, Any]` | Ingests passively sniffed snapshot payload into SQLite and in-memory feed. | `CompanyProfile`, `CustomRule`, `Decimal`, `add` |
+| `parse_ember_market_watch_rows` | `L78–L202` | `(rows: list[dict[str, Any]], existin...)` | `list[MarketQuote]` | Pure parser mapping Ember.js dataObj rows to MarketQuote instances. | `MarketQuote`, `_opt_dec`, `_opt_int`, `append` |
+| `_opt_dec` | `L150–L156` | `(val: Any...)` | `Decimal | None` | — | `decimal`, `replace`, `str`, `strip` |
+| `_opt_int` | `L158–L164` | `(val: Any...)` | `int` | — | `float`, `int`, `replace`, `str` |
+| `parse_ember_portfolio_rows` | `L205–L248` | `(rows: list[dict[str, Any]]...)` | `list[PortfolioHolding]` | Pure parser mapping Ember.js portfolio rows to PortfolioHolding instances. | `PortfolioHolding`, `_dec_opt`, `append`, `decimal` |
+| `_dec_opt` | `L223–L229` | `(v: Any...)` | `Decimal | None` | — | `decimal`, `replace`, `str`, `strip` |
+| `parse_account_summary_dict` | `L251–L277` | `(data: dict[str, Any]...)` | `AccountSummary` | Parses raw Account Summary payload into an AccountSummary dataclass. | `AccountSummary`, `decimal`, `float`, `get` |
+| `get_feed_health_and_guidance` | `L280–L341` | `(tab_timestamps: dict[str, float], c...)` | `dict[str, Any]` | Evaluates freshness of CDP/extension connection & each tab, generating operator guidance. | `all`, `append`, `get`, `round` |
+| `cleanup_polluted_gsc_symbols` | `L1006–L1051` | `(session: Session...)` | `int` | Resets accidental non-GSC symbols to watchlist_category='ALL_DSE' and favorite=False. | `get`, `limit`, `list`, `scalar` |
+| `get_global_passive_feed` | `L1054–L1061` | `(database: Database | None=None...)` | `TradeXpressPassiveFeed` | Singleton getter for the global passive market feed adapter. | `TradeXpressPassiveFeed` |
+| `ingest_passive_snapshot` | `L1064–L1369` | `(db: Database, snapshot_payload: dic...)` | `dict[str, Any]` | Ingests passively sniffed snapshot payload into SQLite and in-memory feed. | `CompanyProfile`, `CustomRule`, `Decimal`, `add` |
 
 
 ---
@@ -905,7 +908,7 @@ Shows intra-repo module dependencies within `backend/`, `plugins/`, and `scripts
 
 | Class | Line Range | Inherits | Docstring / Purpose | Methods Count |
 | :--- | :--- | :--- | :--- | :--- |
-| `TradeXpressShadowSimulator` | `L61–L870` | `BrokerOrderExecutor` | Realistic limit order simulator executing against passive Level-2 order depth. | 9 |
+| `TradeXpressShadowSimulator` | `L61–L871` | `BrokerOrderExecutor` | Realistic limit order simulator executing against passive Level-2 order depth. | 9 |
 
 
 **Methods in `TradeXpressShadowSimulator`:**
@@ -916,11 +919,11 @@ Shows intra-repo module dependencies within `backend/`, `plugins/`, and `scripts
 | `validate_order` | `L75–L120` | `(self, session: Session, *, symbol: ...)` | `tuple[bool, list[str]]` | Validates order against TradeXpress and DSE safety invariants. | `from_tradexpress_symbol`, `get`, `get_all_quotes`, `getattr` |
 | `execute_order` | `L122–L139` | `(self, symbol: str, side: str, quant...)` | `dict[str, Any]` | BrokerOrderExecutor interface entry point. | `submit_shadow_order` |
 | `submit_shadow_order` | `L141–L225` | `(self, *, symbol: str, side: str, qu...)` | `dict[str, Any]` | Submits an order into the shadow simulator with 2-step verification support. | `_execute_shadow_order_in_session`, `calculate_broker_fee_breakdown`, `float`, `from_tradexpress_symbol` |
-| `_execute_shadow_order_in_session` | `L227–L465` | `(self, session: Session, clean_symbo...)` | `dict[str, Any]` | — | `Decimal`, `ShadowOrder`, `TradeLearningLog`, `_process_fill` |
-| `_process_fill` | `L467–L738` | `(self, session: Session, state: Port...)` | `dict[str, Any]` | Executes fill accounting, tax lot adjustments, and trade logs. | `Decimal`, `ShadowOrder`, `TaxLot`, `TradeLearningLog` |
-| `reconcile_queued_orders` | `L740–L815` | `(self, session: Session, quotes: dic...)` | `list[dict[str, Any]]` | Evaluates pending QUEUED orders against fresh quote depth and expires at session close. | `_process_fill`, `append`, `create_checkpoint`, `flush` |
-| `cancel_order` | `L817–L833` | `(self, order_ref: str...)` | `dict[str, Any]` | Cancels a resting QUEUED shadow order. | `flush`, `scalar`, `select`, `where` |
-| `get_orders` | `L835–L870` | `(self, portfolio_id: str='H9210_SHAD...)` | `list[dict[str, Any]]` | Retrieves shadow orders for cockpit display (mirroring TradeXpress Order List). | `desc`, `float`, `isoformat`, `limit` |
+| `_execute_shadow_order_in_session` | `L227–L466` | `(self, session: Session, clean_symbo...)` | `dict[str, Any]` | — | `Decimal`, `ShadowOrder`, `TradeLearningLog`, `_process_fill` |
+| `_process_fill` | `L468–L739` | `(self, session: Session, state: Port...)` | `dict[str, Any]` | Executes fill accounting, tax lot adjustments, and trade logs. | `Decimal`, `ShadowOrder`, `TaxLot`, `TradeLearningLog` |
+| `reconcile_queued_orders` | `L741–L816` | `(self, session: Session, quotes: dic...)` | `list[dict[str, Any]]` | Evaluates pending QUEUED orders against fresh quote depth and expires at session close. | `_process_fill`, `append`, `create_checkpoint`, `flush` |
+| `cancel_order` | `L818–L834` | `(self, order_ref: str...)` | `dict[str, Any]` | Cancels a resting QUEUED shadow order. | `flush`, `scalar`, `select`, `where` |
+| `get_orders` | `L836–L871` | `(self, portfolio_id: str='H9210_SHAD...)` | `list[dict[str, Any]]` | Retrieves shadow orders for cockpit display (mirroring TradeXpress Order List). | `desc`, `float`, `isoformat`, `limit` |
 
 
 ---
@@ -1676,7 +1679,7 @@ Shows intra-repo module dependencies within `backend/`, `plugins/`, and `scripts
 
 | Function | Line Range | Signature | Return Type | Docstring | Internal Calls |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `build_tradexpress_router` | `L64–L503` | `(database: Database, settings: Setti...)` | `APIRouter` | — | `APIRouter` |
+| `build_tradexpress_router` | `L64–L512` | `(database: Database, settings: Setti...)` | `APIRouter` | — | `APIRouter` |
 | `get_tradexpress_status` | `L72–L109` | `(...)` | — | Returns passive feed connection status, tab freshness, Stage 2 CDP readiness, and operator guidance. | `bool`, `float`, `get`, `get_account_summary` |
 | `post_bridge_control` | `L112–L129` | `(req: BridgeControlRequest...)` | — | Controls passive CDP spy daemon: attach, detach, or status. | `HTTPException`, `get_global_passive_daemon`, `get_status`, `lower` |
 | `post_passive_ingest` | `L132–L160` | `(payload: dict[str, Any], request: R...)` | — | Ingests passively sniffed WebSocket / DOM snapshot and reconciles order queue. | `TradeXpressShadowSimulator`, `build_snapshot`, `debug`, `get` |
@@ -1689,9 +1692,9 @@ Shows intra-repo module dependencies within `backend/`, `plugins/`, and `scripts
 | `cancel_shadow_order` | `L292–L298` | `(order_ref: str...)` | — | Cancels a resting QUEUED shadow order. | `HTTPException`, `TradeXpressShadowSimulator`, `cancel_order`, `get` |
 | `post_shadow_reset` | `L301–L392` | `(req: dict[str, Any] | None=None...)` | — | Resets H9210_SHADOW tax lots, orders, trades, and restores initial capital with checkpoint. | `Decimal`, `assert_ledger`, `build_snapshot`, `create_checkpoint` |
 | `get_learning_logs` | `L395–L440` | `(tier: str | None=None, limit: int=5...)` | — | Returns recent TradeLearningLog records and aggregated win-rate telemetry. | `desc`, `float`, `get`, `in_` |
-| `post_sync_history` | `L443–L474` | `(req: dict[str, Any] | None=None...)` | — | Syncs real 30-day DSE daily candles for watchlist symbols. | `HTTPException`, `build_snapshot`, `debug`, `get` |
-| `get_decisions` | `L477–L483` | `(...)` | — | Returns deterministic BUY/SELL/WAIT/BLOCKED decision table from real quotes & curves. | `analyze_market_decisions`, `get`, `get_global_passive_feed`, `read` |
-| `post_decisions_analyze` | `L486–L501` | `(req: dict[str, Any] | None=None...)` | — | Optionally syncs real 30d curves first, then returns full decision table. | `analyze_market_decisions`, `get`, `get_global_passive_feed`, `post` |
+| `post_sync_history` | `L443–L476` | `(req: dict[str, Any] | None=None...)` | — | Syncs real 30-day DSE daily candles for watchlist symbols. | `HTTPException`, `bool`, `build_snapshot`, `debug` |
+| `get_decisions` | `L479–L485` | `(...)` | — | Returns deterministic BUY/SELL/WAIT/BLOCKED decision table from real quotes & curves. | `analyze_market_decisions`, `get`, `get_global_passive_feed`, `read` |
+| `post_decisions_analyze` | `L488–L510` | `(req: dict[str, Any] | None=None...)` | — | Optionally syncs real 30d curves first, then returns full decision table. | `analyze_market_decisions`, `build_snapshot`, `debug`, `get` |
 
 
 ---
@@ -2628,28 +2631,28 @@ Indexed **32** Pydantic contract and request/response models across `backend/` a
 | `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4395) | `L4395` | — | — | — | `#ffffff !important` | — |
 | `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4399) | `L4399` | — | — | — | `rgba(16, 185, 129, 0.22) !important` | — |
 | `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4406) | `L4406` | — | — | — | `rgba(245, 158, 11, 0.24) !important` | — |
-| `.tx-bottom-split` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4887) | `L4887` | — | — | — | — | — |
-| `.chat-messages` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5312) | `L5312` | — | — | — | `#ffffff !important` | — |
-| `.model-dropup-menu` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5727) | `L5727` | — | — | — | `#ffffff !important` | — |
-| `.tx-topbar` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5808) | `L5808` | — | — | — | — | `wrap !important` |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5809) | `L5809` | — | — | — | — | `wrap !important` |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5850) | `L5850` | `inline-flex !important` | — | — | `transparent !important` | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5866) | `L5866` | — | — | — | — | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5871) | `L5871` | — | — | — | `rgba(255, 255, 255, 0.1) !important` | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5890) | `L5890` | — | — | — | — | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5901) | `L5901` | `inline-flex` | — | — | `#dc2626 !important` | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5915) | `L5915` | `none !important` | — | — | — | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6042) | `L6042` | — | — | — | `#0d5241 !important` | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6053) | `L6053` | — | — | — | — | — |
-| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6054) | `L6054` | — | — | — | — | — |
-| `#tx-order-ticket` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6180) | `L6180` | `flex !important` | — | — | — | `nowrap !important` |
-| `#tx-order-ticket` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6261) | `L6261` | — | — | — | `rgba(255, 255, 255, 0.14) !important` | — |
-| `#tx-order-ticket` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6271) | `L6271` | — | — | — | `#fef2f2 !important` | — |
-| `.tx-depth-pane` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6360) | `L6360` | `flex` | — | — | `#ffffff !important` | — |
-| `.diff-card` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6496) | `L6496` | — | — | — | `#ffffff !important` | — |
-| `.tx-bottom-split` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6936) | `L6936` | — | — | — | — | — |
-| `.app-shell` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6957) | `L6957` | — | `minmax(0, 1fr) !important` | — | — | — |
-| `.tx-mw-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6964) | `L6964` | — | — | — | — | — |
+| `.tx-bottom-split` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L4893) | `L4893` | — | — | — | — | — |
+| `.chat-messages` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5318) | `L5318` | — | — | — | `#ffffff !important` | — |
+| `.model-dropup-menu` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5733) | `L5733` | — | — | — | `#ffffff !important` | — |
+| `.tx-topbar` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5814) | `L5814` | — | — | — | — | `wrap !important` |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5815) | `L5815` | — | — | — | — | `wrap !important` |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5856) | `L5856` | `inline-flex !important` | — | — | `transparent !important` | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5872) | `L5872` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5877) | `L5877` | — | — | — | `rgba(255, 255, 255, 0.1) !important` | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5896) | `L5896` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5907) | `L5907` | `inline-flex` | — | — | `#dc2626 !important` | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L5921) | `L5921` | `none !important` | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6048) | `L6048` | — | — | — | `#0d5241 !important` | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6059) | `L6059` | — | — | — | — | — |
+| `.tx-top-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6060) | `L6060` | — | — | — | — | — |
+| `#tx-order-ticket` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6186) | `L6186` | `flex !important` | — | — | — | `nowrap !important` |
+| `#tx-order-ticket` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6267) | `L6267` | — | — | — | `rgba(255, 255, 255, 0.14) !important` | — |
+| `#tx-order-ticket` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6277) | `L6277` | — | — | — | `#fef2f2 !important` | — |
+| `.tx-depth-pane` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6366) | `L6366` | `flex` | — | — | `#ffffff !important` | — |
+| `.diff-card` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6502) | `L6502` | — | — | — | `#ffffff !important` | — |
+| `.tx-bottom-split` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6942) | `L6942` | — | — | — | — | — |
+| `.app-shell` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6963) | `L6963` | — | `minmax(0, 1fr) !important` | — | — | — |
+| `.tx-mw-header` | [`frontend/theme_light_hermes.css`](/frontend/theme_light_hermes.css#L6970) | `L6970` | — | — | — | — | — |
 
 
 ### 6.3 DOM Identifiers Index (`frontend/index.html`)
@@ -3229,66 +3232,67 @@ Complete catalog of all **567** distinct element IDs in `frontend/index.html` fo
 
 ### 6.4 JavaScript Controllers & UI Functions (`frontend/app.js`, `charts.js`, `hermes_ui.js`)
 
-Complete index of all **199** JavaScript controller and rendering functions:
+Complete index of all **202** JavaScript controller and rendering functions:
 
 | Function | Module File | Line | Role / Category |
 | :--- | :--- | :--- | :--- |
 | `$()` | [`frontend/app.js`](/frontend/app.js#L11) | `L11` | UI Controller |
-| `formatTimestamp()` | [`frontend/app.js`](/frontend/app.js#L18) | `L18` | Formatter / Utility |
-| `element()` | [`frontend/app.js`](/frontend/app.js#L60) | `L60` | UI Controller |
-| `svgElement()` | [`frontend/app.js`](/frontend/app.js#L67) | `L67` | UI Controller |
-| `currency()` | [`frontend/app.js`](/frontend/app.js#L73) | `L73` | UI Controller |
-| `percentage()` | [`frontend/app.js`](/frontend/app.js#L80) | `L80` | UI Controller |
-| `sessionDate()` | [`frontend/app.js`](/frontend/app.js#L85) | `L85` | UI Controller |
-| `setText()` | [`frontend/app.js`](/frontend/app.js#L89) | `L89` | DOM Updater / State Sync |
-| `setPnl()` | [`frontend/app.js`](/frontend/app.js#L94) | `L94` | DOM Updater / State Sync |
-| `tone()` | [`frontend/app.js`](/frontend/app.js#L102) | `L102` | UI Controller |
-| `badge()` | [`frontend/app.js`](/frontend/app.js#L113) | `L113` | UI Controller |
-| `notify()` | [`frontend/app.js`](/frontend/app.js#L141) | `L141` | UI Controller |
-| `showError()` | [`frontend/app.js`](/frontend/app.js#L162) | `L162` | UI Controller |
-| `api()` | [`frontend/app.js`](/frontend/app.js#L177) | `L177` | API Client / Ingestion |
-| `updateControls()` | [`frontend/app.js`](/frontend/app.js#L214) | `L214` | DOM Updater / State Sync |
-| `refresh()` | [`frontend/app.js`](/frontend/app.js#L260) | `L260` | UI Controller |
-| `mutate()` | [`frontend/app.js`](/frontend/app.js#L276) | `L276` | UI Controller |
-| `isLiveSource()` | [`frontend/app.js`](/frontend/app.js#L285) | `L285` | UI Controller |
-| `renderPortfolioHeaderBadge()` | [`frontend/app.js`](/frontend/app.js#L297) | `L297` | DOM Renderer |
-| `renderSnapshot()` | [`frontend/app.js`](/frontend/app.js#L364) | `L364` | DOM Renderer |
-| `renderEquitySparkline()` | [`frontend/app.js`](/frontend/app.js#L440) | `L440` | DOM Renderer |
-| `renderActiveHoldings()` | [`frontend/app.js`](/frontend/app.js#L454) | `L454` | DOM Renderer |
-| `renderBuckets()` | [`frontend/app.js`](/frontend/app.js#L605) | `L605` | DOM Renderer |
-| `cell()` | [`frontend/app.js`](/frontend/app.js#L638) | `L638` | UI Controller |
-| `selectCompany()` | [`frontend/app.js`](/frontend/app.js#L640) | `L640` | Event Handler / State Transition |
-| `formatCompactNumber()` | [`frontend/app.js`](/frontend/app.js#L647) | `L647` | Formatter / Utility |
-| `renderWatchlist()` | [`frontend/app.js`](/frontend/app.js#L655) | `L655` | DOM Renderer |
-| `buildSymbolCell()` | [`frontend/app.js`](/frontend/app.js#L789) | `L789` | UI Controller |
-| `buildCurveCell()` | [`frontend/app.js`](/frontend/app.js#L828) | `L828` | Canvas / Chart Geometry |
-| `buildSignalCell()` | [`frontend/app.js`](/frontend/app.js#L844) | `L844` | UI Controller |
-| `renderCanaryTheses()` | [`frontend/app.js`](/frontend/app.js#L994) | `L994` | DOM Renderer |
-| `renderInspector()` | [`frontend/app.js`](/frontend/app.js#L1028) | `L1028` | DOM Renderer |
-| `isBuyDecision()` | [`frontend/app.js`](/frontend/app.js#L1067) | `L1067` | UI Controller |
-| `isSellDecision()` | [`frontend/app.js`](/frontend/app.js#L1073) | `L1073` | UI Controller |
-| `isLockDecision()` | [`frontend/app.js`](/frontend/app.js#L1079) | `L1079` | UI Controller |
-| `isBlockedDecision()` | [`frontend/app.js`](/frontend/app.js#L1096) | `L1096` | UI Controller |
-| `renderDecisions()` | [`frontend/app.js`](/frontend/app.js#L1119) | `L1119` | DOM Renderer |
-| `renderLedger()` | [`frontend/app.js`](/frontend/app.js#L1207) | `L1207` | DOM Renderer |
-| `initMarketMapResizeObserver()` | [`frontend/app.js`](/frontend/app.js#L1411) | `L1411` | UI Controller |
-| `initTheme()` | [`frontend/app.js`](/frontend/app.js#L1437) | `L1437` | UI Controller |
-| `setTheme()` | [`frontend/app.js`](/frontend/app.js#L1441) | `L1441` | DOM Updater / State Sync |
-| `toggleTheme()` | [`frontend/app.js`](/frontend/app.js#L1452) | `L1452` | Event Handler / State Transition |
-| `tickMarketClock()` | [`frontend/app.js`](/frontend/app.js#L1457) | `L1457` | UI Controller |
-| `tickClock()` | [`frontend/app.js`](/frontend/app.js#L1568) | `L1568` | UI Controller |
-| `renderAutomationControlBar()` | [`frontend/app.js`](/frontend/app.js#L1577) | `L1577` | DOM Renderer |
-| `setAutomationConfig()` | [`frontend/app.js`](/frontend/app.js#L1918) | `L1918` | DOM Updater / State Sync |
-| `setHandoffPendingState()` | [`frontend/app.js`](/frontend/app.js#L2041) | `L2041` | DOM Updater / State Sync |
-| `executeRunModeHandoff()` | [`frontend/app.js`](/frontend/app.js#L2059) | `L2059` | UI Controller |
-| `executeHandoff()` | [`frontend/app.js`](/frontend/app.js#L2084) | `L2084` | UI Controller |
-| `switchToLiveHours()` | [`frontend/app.js`](/frontend/app.js#L2185) | `L2185` | Event Handler / State Transition |
-| `switchToTestMode()` | [`frontend/app.js`](/frontend/app.js#L2194) | `L2194` | Event Handler / State Transition |
-| `initRealtimeStream()` | [`frontend/app.js`](/frontend/app.js#L2246) | `L2246` | UI Controller |
-| `switchView()` | [`frontend/app.js`](/frontend/app.js#L2272) | `L2272` | Event Handler / State Transition |
-| `initViewRouter()` | [`frontend/app.js`](/frontend/app.js#L2345) | `L2345` | UI Controller |
-| `initScrollSpy()` | [`frontend/app.js`](/frontend/app.js#L2377) | `L2377` | UI Controller |
-| `updateActiveNav()` | [`frontend/app.js`](/frontend/app.js#L2390) | `L2390` | DOM Updater / State Sync |
+| `plainInt()` | [`frontend/app.js`](/frontend/app.js#L14) | `L14` | UI Controller |
+| `formatTimestamp()` | [`frontend/app.js`](/frontend/app.js#L19) | `L19` | Formatter / Utility |
+| `element()` | [`frontend/app.js`](/frontend/app.js#L61) | `L61` | UI Controller |
+| `svgElement()` | [`frontend/app.js`](/frontend/app.js#L68) | `L68` | UI Controller |
+| `currency()` | [`frontend/app.js`](/frontend/app.js#L74) | `L74` | UI Controller |
+| `percentage()` | [`frontend/app.js`](/frontend/app.js#L81) | `L81` | UI Controller |
+| `sessionDate()` | [`frontend/app.js`](/frontend/app.js#L86) | `L86` | UI Controller |
+| `setText()` | [`frontend/app.js`](/frontend/app.js#L90) | `L90` | DOM Updater / State Sync |
+| `setPnl()` | [`frontend/app.js`](/frontend/app.js#L95) | `L95` | DOM Updater / State Sync |
+| `tone()` | [`frontend/app.js`](/frontend/app.js#L103) | `L103` | UI Controller |
+| `badge()` | [`frontend/app.js`](/frontend/app.js#L114) | `L114` | UI Controller |
+| `notify()` | [`frontend/app.js`](/frontend/app.js#L142) | `L142` | UI Controller |
+| `showError()` | [`frontend/app.js`](/frontend/app.js#L163) | `L163` | UI Controller |
+| `api()` | [`frontend/app.js`](/frontend/app.js#L178) | `L178` | API Client / Ingestion |
+| `updateControls()` | [`frontend/app.js`](/frontend/app.js#L215) | `L215` | DOM Updater / State Sync |
+| `refresh()` | [`frontend/app.js`](/frontend/app.js#L261) | `L261` | UI Controller |
+| `mutate()` | [`frontend/app.js`](/frontend/app.js#L277) | `L277` | UI Controller |
+| `isLiveSource()` | [`frontend/app.js`](/frontend/app.js#L286) | `L286` | UI Controller |
+| `renderPortfolioHeaderBadge()` | [`frontend/app.js`](/frontend/app.js#L298) | `L298` | DOM Renderer |
+| `renderSnapshot()` | [`frontend/app.js`](/frontend/app.js#L365) | `L365` | DOM Renderer |
+| `renderEquitySparkline()` | [`frontend/app.js`](/frontend/app.js#L441) | `L441` | DOM Renderer |
+| `renderActiveHoldings()` | [`frontend/app.js`](/frontend/app.js#L455) | `L455` | DOM Renderer |
+| `renderBuckets()` | [`frontend/app.js`](/frontend/app.js#L606) | `L606` | DOM Renderer |
+| `cell()` | [`frontend/app.js`](/frontend/app.js#L639) | `L639` | UI Controller |
+| `selectCompany()` | [`frontend/app.js`](/frontend/app.js#L641) | `L641` | Event Handler / State Transition |
+| `formatCompactNumber()` | [`frontend/app.js`](/frontend/app.js#L648) | `L648` | Formatter / Utility |
+| `renderWatchlist()` | [`frontend/app.js`](/frontend/app.js#L656) | `L656` | DOM Renderer |
+| `buildSymbolCell()` | [`frontend/app.js`](/frontend/app.js#L790) | `L790` | UI Controller |
+| `buildCurveCell()` | [`frontend/app.js`](/frontend/app.js#L829) | `L829` | Canvas / Chart Geometry |
+| `buildSignalCell()` | [`frontend/app.js`](/frontend/app.js#L845) | `L845` | UI Controller |
+| `renderCanaryTheses()` | [`frontend/app.js`](/frontend/app.js#L995) | `L995` | DOM Renderer |
+| `renderInspector()` | [`frontend/app.js`](/frontend/app.js#L1029) | `L1029` | DOM Renderer |
+| `isBuyDecision()` | [`frontend/app.js`](/frontend/app.js#L1068) | `L1068` | UI Controller |
+| `isSellDecision()` | [`frontend/app.js`](/frontend/app.js#L1074) | `L1074` | UI Controller |
+| `isLockDecision()` | [`frontend/app.js`](/frontend/app.js#L1080) | `L1080` | UI Controller |
+| `isBlockedDecision()` | [`frontend/app.js`](/frontend/app.js#L1097) | `L1097` | UI Controller |
+| `renderDecisions()` | [`frontend/app.js`](/frontend/app.js#L1120) | `L1120` | DOM Renderer |
+| `renderLedger()` | [`frontend/app.js`](/frontend/app.js#L1208) | `L1208` | DOM Renderer |
+| `initMarketMapResizeObserver()` | [`frontend/app.js`](/frontend/app.js#L1412) | `L1412` | UI Controller |
+| `initTheme()` | [`frontend/app.js`](/frontend/app.js#L1438) | `L1438` | UI Controller |
+| `setTheme()` | [`frontend/app.js`](/frontend/app.js#L1442) | `L1442` | DOM Updater / State Sync |
+| `toggleTheme()` | [`frontend/app.js`](/frontend/app.js#L1453) | `L1453` | Event Handler / State Transition |
+| `tickMarketClock()` | [`frontend/app.js`](/frontend/app.js#L1458) | `L1458` | UI Controller |
+| `tickClock()` | [`frontend/app.js`](/frontend/app.js#L1569) | `L1569` | UI Controller |
+| `renderAutomationControlBar()` | [`frontend/app.js`](/frontend/app.js#L1578) | `L1578` | DOM Renderer |
+| `setAutomationConfig()` | [`frontend/app.js`](/frontend/app.js#L1919) | `L1919` | DOM Updater / State Sync |
+| `setHandoffPendingState()` | [`frontend/app.js`](/frontend/app.js#L2042) | `L2042` | DOM Updater / State Sync |
+| `executeRunModeHandoff()` | [`frontend/app.js`](/frontend/app.js#L2060) | `L2060` | UI Controller |
+| `executeHandoff()` | [`frontend/app.js`](/frontend/app.js#L2085) | `L2085` | UI Controller |
+| `switchToLiveHours()` | [`frontend/app.js`](/frontend/app.js#L2186) | `L2186` | Event Handler / State Transition |
+| `switchToTestMode()` | [`frontend/app.js`](/frontend/app.js#L2195) | `L2195` | Event Handler / State Transition |
+| `initRealtimeStream()` | [`frontend/app.js`](/frontend/app.js#L2247) | `L2247` | UI Controller |
+| `switchView()` | [`frontend/app.js`](/frontend/app.js#L2273) | `L2273` | Event Handler / State Transition |
+| `initViewRouter()` | [`frontend/app.js`](/frontend/app.js#L2346) | `L2346` | UI Controller |
+| `initScrollSpy()` | [`frontend/app.js`](/frontend/app.js#L2378) | `L2378` | UI Controller |
+| `updateActiveNav()` | [`frontend/app.js`](/frontend/app.js#L2391) | `L2391` | DOM Updater / State Sync |
 | `smoothCurvePath()` | [`frontend/charts.js`](/frontend/charts.js#L8) | `L8` | Canvas / Chart Geometry |
 | `getBezierPointAtContinuousIndex()` | [`frontend/charts.js`](/frontend/charts.js#L31) | `L31` | Canvas / Chart Geometry |
 | `renderMainChart()` | [`frontend/charts.js`](/frontend/charts.js#L63) | `L63` | DOM Renderer |
@@ -3364,74 +3368,76 @@ Complete index of all **199** JavaScript controller and rendering functions:
 | `cleanSymbol()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L43) | `L43` | UI Controller |
 | `calcBrokerFee()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L48) | `L48` | UI Controller |
 | `formatMoney()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L54) | `L54` | Formatter / Utility |
-| `formatPct()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L59) | `L59` | Formatter / Utility |
-| `switchNavView()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L66) | `L66` | Event Handler / State Transition |
-| `switchMonPane()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L139) | `L139` | Event Handler / State Transition |
-| `updateOrderTicketCalculations()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L163) | `L163` | DOM Updater / State Sync |
-| `selectSymbolForTicket()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L192) | `L192` | Event Handler / State Transition |
-| `setOrderSide()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L278) | `L278` | DOM Updater / State Sync |
-| `quickSell()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L293) | `L293` | UI Controller |
-| `renderMarketDepthTable()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L309) | `L309` | DOM Renderer |
-| `_attachDepthClickToFill()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L375) | `L375` | UI Controller |
-| `_isLiveStage2()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L389) | `L389` | UI Controller |
-| `submitOrderPreview()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L393) | `L393` | Hermes Copilot / Chat UI |
-| `openConfirmModal()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L435) | `L435` | UI Controller |
-| `executeConfirmedOrder()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L479) | `L479` | UI Controller |
-| `loadOrders()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L526) | `L526` | API Client / Ingestion |
-| `renderOrdersTable()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L538) | `L538` | DOM Renderer |
-| `cancelOrder()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L584) | `L584` | UI Controller |
-| `loadLearningSummary()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L603) | `L603` | API Client / Ingestion |
-| `renderLearningView()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L615) | `L615` | DOM Renderer |
-| `loadFeedStatus()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L653) | `L653` | API Client / Ingestion |
-| `controlBridge()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L665) | `L665` | UI Controller |
-| `renderFeedStatusCard()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L684) | `L684` | DOM Renderer |
-| `renderAccountDonut()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L781) | `L781` | DOM Renderer |
-| `renderDseMarketBanner()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L848) | `L848` | DOM Renderer |
-| `getCompanyPct()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L928) | `L928` | UI Controller |
-| `getCompanyChg()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L929) | `L929` | UI Controller |
-| `buildPass()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L950) | `L950` | UI Controller |
-| `updateBottomDockSummary()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1056) | `L1056` | DOM Updater / State Sync |
-| `updateFromSnapshot()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1066) | `L1066` | DOM Updater / State Sync |
-| `setText()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1192) | `L1192` | DOM Updater / State Sync |
-| `showToast()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1197) | `L1197` | UI Controller |
-| `saveDockLayout()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1214) | `L1214` | UI Controller |
-| `applyDockLayout()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1222) | `L1222` | UI Controller |
-| `initAccountDropdown()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1290) | `L1290` | UI Controller |
-| `initDockResizersAndMinimize()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1317) | `L1317` | UI Controller |
-| `onMove()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1424) | `L1424` | UI Controller |
-| `onUp()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1435) | `L1435` | UI Controller |
-| `onMove()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1455) | `L1455` | UI Controller |
-| `onUp()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1474) | `L1474` | UI Controller |
-| `readGridPrefs()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1529) | `L1529` | UI Controller |
-| `saveGridPrefs()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1545) | `L1545` | UI Controller |
-| `getWatchlistColumns()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1553) | `L1553` | UI Controller |
-| `reorderKeysInPrefs()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1569) | `L1569` | UI Controller |
-| `attachSpreadsheetHandlers()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1592) | `L1592` | Event Handler / State Transition |
-| `onMove()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1623) | `L1623` | UI Controller |
-| `onUp()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1631) | `L1631` | UI Controller |
-| `bindWatchlistHeaderSpreadsheet()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1698) | `L1698` | UI Controller |
-| `syncTableSpreadsheet()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1706) | `L1706` | Event Handler / State Transition |
-| `reorderRowCells()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1726) | `L1726` | UI Controller |
-| `renderColumnsMenu()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1744) | `L1744` | DOM Renderer |
-| `initWatchlistToolbar()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1792) | `L1792` | UI Controller |
-| `getWatchlistToolbarState()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1831) | `L1831` | UI Controller |
-| `init()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1842) | `L1842` | UI Controller |
-| `updateCurveButtonLabel()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2009) | `L2009` | Canvas / Chart Geometry |
-| `sync30dCurves()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2020) | `L2020` | Canvas / Chart Geometry |
-| `loadDecisions()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2063) | `L2063` | API Client / Ingestion |
-| `bindTopStocksAndChart()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2162) | `L2162` | Canvas / Chart Geometry |
-| `renderTopStocksView()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2225) | `L2225` | DOM Renderer |
-| `fmtNum()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2230) | `L2230` | UI Controller |
-| `fmtInt()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2234) | `L2234` | UI Controller |
-| `getChgPct()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2235) | `L2235` | UI Controller |
-| `getChgAbs()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2236) | `L2236` | UI Controller |
-| `renderBoardRows()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2238) | `L2238` | DOM Renderer |
-| `fullCols()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2302) | `L2302` | UI Controller |
-| `renderChartView()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2348) | `L2348` | DOM Renderer |
-| `extractCurvePts()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2360) | `L2360` | Canvas / Chart Geometry |
-| `q()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2424) | `L2424` | UI Controller |
-| `xOf()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2460) | `L2460` | UI Controller |
-| `yOf()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2461) | `L2461` | UI Controller |
+| `formatPlainInt()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L59) | `L59` | Formatter / Utility |
+| `formatPct()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L63) | `L63` | Formatter / Utility |
+| `switchNavView()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L70) | `L70` | Event Handler / State Transition |
+| `switchMonPane()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L143) | `L143` | Event Handler / State Transition |
+| `updateOrderTicketCalculations()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L167) | `L167` | DOM Updater / State Sync |
+| `selectSymbolForTicket()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L196) | `L196` | Event Handler / State Transition |
+| `setOrderSide()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L282) | `L282` | DOM Updater / State Sync |
+| `quickSell()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L297) | `L297` | UI Controller |
+| `renderMarketDepthTable()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L313) | `L313` | DOM Renderer |
+| `_attachDepthClickToFill()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L379) | `L379` | UI Controller |
+| `_isLiveStage2()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L393) | `L393` | UI Controller |
+| `submitOrderPreview()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L397) | `L397` | Hermes Copilot / Chat UI |
+| `openConfirmModal()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L439) | `L439` | UI Controller |
+| `executeConfirmedOrder()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L483) | `L483` | UI Controller |
+| `loadOrders()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L530) | `L530` | API Client / Ingestion |
+| `renderOrdersTable()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L542) | `L542` | DOM Renderer |
+| `cancelOrder()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L588) | `L588` | UI Controller |
+| `loadLearningSummary()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L607) | `L607` | API Client / Ingestion |
+| `renderLearningView()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L619) | `L619` | DOM Renderer |
+| `loadFeedStatus()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L657) | `L657` | API Client / Ingestion |
+| `controlBridge()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L669) | `L669` | UI Controller |
+| `renderFeedStatusCard()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L688) | `L688` | DOM Renderer |
+| `renderAccountDonut()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L788) | `L788` | DOM Renderer |
+| `renderDseMarketBanner()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L868) | `L868` | DOM Renderer |
+| `getCompanyPct()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L951) | `L951` | UI Controller |
+| `getCompanyChg()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L952) | `L952` | UI Controller |
+| `buildPass()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L973) | `L973` | UI Controller |
+| `updateBottomDockSummary()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1079) | `L1079` | DOM Updater / State Sync |
+| `updateFromSnapshot()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1089) | `L1089` | DOM Updater / State Sync |
+| `setText()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1218) | `L1218` | DOM Updater / State Sync |
+| `showToast()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1223) | `L1223` | UI Controller |
+| `saveDockLayout()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1240) | `L1240` | UI Controller |
+| `applyDockLayout()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1248) | `L1248` | UI Controller |
+| `initAccountDropdown()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1316) | `L1316` | UI Controller |
+| `initDockResizersAndMinimize()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1343) | `L1343` | UI Controller |
+| `onMove()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1450) | `L1450` | UI Controller |
+| `onUp()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1461) | `L1461` | UI Controller |
+| `onMove()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1481) | `L1481` | UI Controller |
+| `onUp()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1500) | `L1500` | UI Controller |
+| `readGridPrefs()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1555) | `L1555` | UI Controller |
+| `saveGridPrefs()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1571) | `L1571` | UI Controller |
+| `getWatchlistColumns()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1579) | `L1579` | UI Controller |
+| `reorderKeysInPrefs()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1595) | `L1595` | UI Controller |
+| `attachSpreadsheetHandlers()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1618) | `L1618` | Event Handler / State Transition |
+| `onMove()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1649) | `L1649` | UI Controller |
+| `onUp()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1657) | `L1657` | UI Controller |
+| `bindWatchlistHeaderSpreadsheet()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1724) | `L1724` | UI Controller |
+| `syncTableSpreadsheet()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1732) | `L1732` | Event Handler / State Transition |
+| `reorderRowCells()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1752) | `L1752` | UI Controller |
+| `renderColumnsMenu()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1770) | `L1770` | DOM Renderer |
+| `initWatchlistToolbar()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1818) | `L1818` | UI Controller |
+| `getWatchlistToolbarState()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1857) | `L1857` | UI Controller |
+| `init()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1868) | `L1868` | UI Controller |
+| `updateCurveButtonLabel()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2033) | `L2033` | Canvas / Chart Geometry |
+| `sync30dCurves()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2044) | `L2044` | Canvas / Chart Geometry |
+| `runDecisionRecalculation()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2087) | `L2087` | UI Controller |
+| `loadDecisions()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2130) | `L2130` | API Client / Ingestion |
+| `bindTopStocksAndChart()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2229) | `L2229` | Canvas / Chart Geometry |
+| `renderTopStocksView()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2292) | `L2292` | DOM Renderer |
+| `fmtNum()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2297) | `L2297` | UI Controller |
+| `fmtInt()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2298) | `L2298` | UI Controller |
+| `getChgPct()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2299) | `L2299` | UI Controller |
+| `getChgAbs()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2300) | `L2300` | UI Controller |
+| `renderBoardRows()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2302) | `L2302` | DOM Renderer |
+| `fullCols()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2366) | `L2366` | UI Controller |
+| `renderChartView()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2412) | `L2412` | DOM Renderer |
+| `extractCurvePts()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2424) | `L2424` | Canvas / Chart Geometry |
+| `q()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2488) | `L2488` | UI Controller |
+| `xOf()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2524) | `L2524` | UI Controller |
+| `yOf()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2525) | `L2525` | UI Controller |
 
 
 ### 6.5 Hermes Agent Plugin Tool Registry (`plugins/humming_bird/tools.py`)
@@ -3472,7 +3478,7 @@ Complete catalog of all **25** registered Hermes tools powering chat commands an
 | Stylesheet File | Lines | Purpose |
 | :--- | :--- | :--- |
 | `styles.css` | 9092 | Core design tokens, layout & widgets |
-| `theme_light_hermes.css` | 6973 | Daylight overrides & Hermes IDE sidebar |
+| `theme_light_hermes.css` | 6979 | Daylight overrides & Hermes IDE sidebar |
 
 
 ### 6.7 Frontend API Contract Invocations (`frontend/*.js`)
@@ -3620,7 +3626,7 @@ Functions requiring architectural attention (> 70 lines or nesting depth >= 4):
 | `backend/adapters/tradexpress/cdp_daemon.py` | `_run_loop` | 142 | 6 | Decompose into sub-functions |
 | `backend/adapters/tradexpress/history_provider.py` | `sanitize_price_history` | 21 | 4 | Acceptable; well-scoped logic |
 | `backend/adapters/tradexpress/history_provider.py` | `parse_daily_history_candles` | 110 | 6 | Decompose into sub-functions |
-| `backend/adapters/tradexpress/history_provider.py` | `sync_watchlist_real_history` | 94 | 7 | Acceptable; well-scoped logic |
+| `backend/adapters/tradexpress/history_provider.py` | `sync_watchlist_real_history` | 128 | 7 | Decompose into sub-functions |
 | `backend/adapters/tradexpress/live_executor.py` | `validate_preflight` | 115 | 4 | Decompose into sub-functions |
 | `backend/adapters/tradexpress/live_executor.py` | `_check_with_session` | 71 | 4 | Acceptable; well-scoped logic |
 | `backend/adapters/tradexpress/live_executor.py` | `execute_live_order` | 271 | 5 | Decompose into sub-functions |
@@ -3628,12 +3634,13 @@ Functions requiring architectural attention (> 70 lines or nesting depth >= 4):
 | `backend/adapters/tradexpress/passive_feed.py` | `get_feed_health_and_guidance` | 62 | 8 | Acceptable; well-scoped logic |
 | `backend/adapters/tradexpress/passive_feed.py` | `ingest_passive_snapshot` | 306 | 8 | Decompose into sub-functions |
 | `backend/adapters/tradexpress/passive_feed.py` | `_load_mirror_cache` | 21 | 4 | Acceptable; well-scoped logic |
+| `backend/adapters/tradexpress/passive_feed.py` | `update_market_index` | 7 | 4 | Acceptable; well-scoped logic |
 | `backend/adapters/tradexpress/passive_feed.py` | `record_net_tap_events` | 71 | 9 | Acceptable; well-scoped logic |
-| `backend/adapters/tradexpress/passive_feed.py` | `_try_extract_oms_telemetry` | 82 | 6 | Acceptable; well-scoped logic |
-| `backend/adapters/tradexpress/passive_feed.py` | `update_quotes` | 28 | 8 | Acceptable; well-scoped logic |
+| `backend/adapters/tradexpress/passive_feed.py` | `_try_extract_oms_telemetry` | 185 | 6 | Decompose into sub-functions |
+| `backend/adapters/tradexpress/passive_feed.py` | `update_quotes` | 29 | 8 | Acceptable; well-scoped logic |
 | `backend/adapters/tradexpress/passive_feed.py` | `get_quote` | 34 | 4 | Acceptable; well-scoped logic |
 | `backend/adapters/tradexpress/shadow_simulator.py` | `submit_shadow_order` | 85 | 2 | Acceptable; well-scoped logic |
-| `backend/adapters/tradexpress/shadow_simulator.py` | `_execute_shadow_order_in_session` | 239 | 6 | Decompose into sub-functions |
+| `backend/adapters/tradexpress/shadow_simulator.py` | `_execute_shadow_order_in_session` | 240 | 6 | Decompose into sub-functions |
 | `backend/adapters/tradexpress/shadow_simulator.py` | `_process_fill` | 272 | 5 | Decompose into sub-functions |
 | `backend/adapters/tradexpress/shadow_simulator.py` | `reconcile_queued_orders` | 76 | 5 | Acceptable; well-scoped logic |
 | `backend/config.py` | `get_allowed_portfolios` | 18 | 4 | Acceptable; well-scoped logic |
@@ -3701,7 +3708,7 @@ Functions requiring architectural attention (> 70 lines or nesting depth >= 4):
 | `backend/routes_stocknow.py` | `build_stocknow_router` | 223 | 6 | Decompose into sub-functions |
 | `backend/routes_stocknow.py` | `post_stocknow_session` | 57 | 6 | Acceptable; well-scoped logic |
 | `backend/routes_stocknow.py` | `post_stocknow_scheduler` | 9 | 4 | Acceptable; well-scoped logic |
-| `backend/routes_tradexpress.py` | `build_tradexpress_router` | 440 | 5 | Decompose into sub-functions |
+| `backend/routes_tradexpress.py` | `build_tradexpress_router` | 449 | 5 | Decompose into sub-functions |
 | `backend/routes_tradexpress.py` | `post_bridge_control` | 18 | 4 | Acceptable; well-scoped logic |
 | `backend/routes_tradexpress.py` | `post_shadow_reset` | 92 | 5 | Acceptable; well-scoped logic |
 | `backend/routes_tradexpress.py` | `get_learning_logs` | 46 | 5 | Acceptable; well-scoped logic |
@@ -3747,4 +3754,4 @@ Functions requiring architectural attention (> 70 lines or nesting depth >= 4):
 | `scripts/verify_chat_card.py` | `main` | 121 | 3 | Decompose into sub-functions |
 
 
-> **Knowledge Graph Summary:** 63 Python modules inspected, 68 FastAPI endpoints registered, 19 SQLAlchemy tables mapped, 32 Pydantic contracts indexed, 25 Hermes tools bound to skills, 199 JS functions mapped, 567 DOM IDs indexed, 413,531 total LOC indexed across 174 repository files.
+> **Knowledge Graph Summary:** 63 Python modules inspected, 68 FastAPI endpoints registered, 19 SQLAlchemy tables mapped, 32 Pydantic contracts indexed, 25 Hermes tools bound to skills, 202 JS functions mapped, 567 DOM IDs indexed, 414,039 total LOC indexed across 174 repository files.

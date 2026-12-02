@@ -216,14 +216,18 @@ async def sync_watchlist_real_history(
     sessions: int = 30,
     feed: Any = None,
     pace_seconds: float = 0.25,
+    force: bool = False,
 ) -> dict[str, Any]:
-    """Syncs real 30-day DSE daily candles for watchlist symbols (never fabricates data)."""
+    """Syncs real 30-day DSE daily candles across all watchlist and DSE symbols (never fabricates data)."""
     if feed is None:
         from backend.adapters.tradexpress.passive_feed import get_global_passive_feed
 
         feed = get_global_passive_feed(db)
 
     target_symbols: list[str] = []
+    already_synced_symbols: list[str] = []
+    cached_bars_map: dict[str, list[dict[str, Any]]] = {}
+
     if symbols:
         seen: set[str] = set()
         for raw_s in symbols:
@@ -233,33 +237,62 @@ async def sync_watchlist_real_history(
                 target_symbols.append(clean)
     else:
         with db.read() as session:
-            stmt = (
-                select(CompanyProfile.symbol)
-                .where(
-                    or_(
-                        CompanyProfile.favorite.is_(True),
-                        CompanyProfile.watchlist_category.in_(("GSC", "GSC_L1", "GSC_L2")),
-                    )
+            state = portfolio_state(session)
+            today_iso = state.clock_date.isoformat()
+            all_profiles = list(session.scalars(select(CompanyProfile).order_by(CompanyProfile.symbol)).all())
+
+            # Prioritize active tiers first (L1 -> L2 -> GSC -> Favorites -> ALL_DSE)
+            tier_rank = {"GSC_L1": 0, "GSC_L2": 1, "GSC": 2}
+            all_profiles.sort(
+                key=lambda cp: (
+                    tier_rank.get((cp.watchlist_category or "").upper(), 3 if cp.favorite else 4),
+                    cp.symbol,
                 )
-                .order_by(CompanyProfile.symbol)
             )
-            target_symbols = list(session.scalars(stmt).all())
+            for cp in all_profiles:
+                existing_bars = sanitize_price_history(list(cp.price_history or []), max_bars=sessions)
+                is_fresh = (
+                    not force
+                    and len(existing_bars) >= 7
+                    and cp.quote_on is not None
+                    and cp.quote_on.isoformat() >= today_iso
+                )
+                if is_fresh:
+                    already_synced_symbols.append(cp.symbol)
+                    cached_bars_map[cp.symbol] = existing_bars
+                else:
+                    target_symbols.append(cp.symbol)
 
-    target_symbols = target_symbols[:40]
-    synced_symbols: list[str] = []
+    synced_symbols: list[str] = list(already_synced_symbols)
     failed_symbols: list[str] = []
-    fetched_map: dict[str, list[dict[str, Any]]] = {}
+    fetched_map: dict[str, list[dict[str, Any]]] = dict(cached_bars_map)
 
-    async with httpx.AsyncClient(timeout=10.0) as client:
-        for idx, sym in enumerate(target_symbols):
-            bars = await fetch_real_daily_history(sym, sessions=sessions, client=client)
-            if len(bars) >= 7:
-                fetched_map[sym] = bars
-                synced_symbols.append(sym)
-            else:
-                failed_symbols.append(f"{sym} ({len(bars)} bars)")
-            if pace_seconds > 0 and idx < len(target_symbols) - 1:
-                await asyncio.sleep(pace_seconds)
+    if target_symbols:
+        concurrency = 1 if pace_seconds > 0 else 12
+        sem = asyncio.Semaphore(concurrency)
+        limits = httpx.Limits(max_connections=20, max_keepalive_connections=12)
+
+        async def _fetch_one(idx: int, sym: str, client: httpx.AsyncClient) -> tuple[str, list[dict[str, Any]]]:
+            async with sem:
+                bars = await fetch_real_daily_history(sym, sessions=sessions, client=client)
+                if pace_seconds > 0 and idx < len(target_symbols) - 1:
+                    await asyncio.sleep(pace_seconds)
+                return sym, bars
+
+        async with httpx.AsyncClient(timeout=10.0, limits=limits) as client:
+            results = await asyncio.gather(
+                *(_fetch_one(idx, sym, client) for idx, sym in enumerate(target_symbols)),
+                return_exceptions=True,
+            )
+            for res in results:
+                if isinstance(res, Exception):
+                    continue
+                sym, bars = res
+                if len(bars) >= 7:
+                    fetched_map[sym] = bars
+                    synced_symbols.append(sym)
+                else:
+                    failed_symbols.append(f"{sym} ({len(bars)} bars)")
 
     if fetched_map:
         with db.write() as session:
@@ -297,9 +330,10 @@ async def sync_watchlist_real_history(
                     cp.quote_on = state.clock_date
             session.flush()
 
+    total_requested = len(target_symbols) + len(already_synced_symbols)
     return {
         "ok": True,
-        "total_requested": len(target_symbols),
+        "total_requested": total_requested,
         "synced_count": len(synced_symbols),
         "failed_symbols": failed_symbols,
         "symbols_updated": synced_symbols,

@@ -344,3 +344,94 @@ def test_duplicate_unsorted_history_never_invalid_data_and_over_budget_flag(isol
     assert all_map["GQBALLPEN"]["action"] == "BUY_CANDIDATE"
     assert all_map["GQBALLPEN"]["affordable_qty_h9210"] == 0
     assert all_map["GQBALLPEN"]["affordable"] is False
+
+
+def test_sync_all_463_dse_curves_no_40_cap_and_wsqs_telemetry(isolated_db_settings):
+    """Verifies sync_watchlist_real_history covers ALL_DSE > 40 symbols & /wsqs decodes full live telemetry."""
+    import asyncio
+    db, settings, feed = isolated_db_settings
+
+    # Seed 55 ALL_DSE profiles (> 40 legacy limit) to verify no arbitrary truncation
+    with db.write() as session:
+        for i in range(55):
+            sym = f"DSETEST{i:02d}"
+            if session.get(CompanyProfile, sym) is None:
+                session.add(
+                    CompanyProfile(
+                        symbol=sym,
+                        name=sym,
+                        sector="BANK",
+                        watchlist_category="ALL_DSE",
+                        favorite=False,
+                        settlement_days=2,
+                        settlement_type="PUBLIC",
+                        symbol_category="A",
+                        last_price=Decimal("20.00"),
+                        price_history=[],
+                        quote_on=date(2026, 11, 24),
+                        source="SEED",
+                    )
+                )
+
+    ts_base = int(datetime(2026, 11, 1, 14, 0, tzinfo=DHAKA_TZ).timestamp())
+    mock_bars = [[ts_base + i * 86400, 19.0, 20.5, 18.8, 19.5 + (i % 4) * 0.2, 5000] for i in range(15)]
+    with patch(
+        "backend.adapters.tradexpress.history_provider.fetch_real_daily_history",
+        new=AsyncMock(return_value=parse_daily_history_candles(mock_bars)),
+    ):
+        res = asyncio.run(sync_watchlist_real_history(db, sessions=30, feed=feed, pace_seconds=0.0, force=True))
+    assert res["ok"] is True
+    assert res["total_requested"] >= 55
+    assert res["synced_count"] >= 55
+
+    # Verify DirectFN length-prefixed /wsqs frames decode index, breadth, equity microstructure, last_login, and pie %
+    feed.record_net_tap_events([
+        {
+            "type": "ws_in",
+            "endpoint": "wss://itrade.lbsbd.com/wsqs",
+            "payload": '236{"1":4,"sym":"DSEX","exg":"DSE","inst":7,"ltp":5639.31,"chg":25.25,"pctChg":0.45,"pctYtd":15.91,"cit":5000000.0,"cot":4265000.0}',
+        },
+        {
+            "type": "ws_in",
+            "endpoint": "wss://itrade.lbsbd.com/wsqs",
+            "payload": '140{"1":5,"exg":"DSE","vol":266631046,"tovr":8988137187,"trades":179517,"symt":425,"ups":202,"dwns":173,"nChg":50,"cit":4849000000.0,"cot":4139137187.0}',
+        },
+        {
+            "type": "ws_in",
+            "endpoint": "wss://itrade.lbsbd.com/wsqs",
+            "payload": '197{"1":3,"sym":"BANKASIA`PB","exg":"DSE","ltp":19.50,"ltq":7,"open":19.80,"vwap":19.62,"chg":0.10,"pctChg":0.52,"tovr":412715,"trades":63,"vol":21000,"tbq":748834,"bbp":19.40,"bbq":3950,"taq":2829239,"bap":19.50,"baq":1737586,"cit":278000.0,"ltt":"070544"}',
+        },
+    ])
+    idx = feed.get_market_index()
+    assert idx["dsex_value"] == 5639.31
+    assert idx["total_volume"] == 266631046
+    assert idx["total_turnover"] == 8988137187.0
+    assert idx["total_trades"] == 179517
+    assert idx["cash_map_pct"] is not None
+    assert idx["net_cash_pct"] is not None
+
+    # Ensure subsequent DOM index update without dsex_value does NOT wipe WSQS values
+    feed.update_market_index({"last_login": "01-12 23:25:35"})
+    assert feed.get_market_index()["dsex_value"] == 5639.31
+    assert feed.get_market_index()["last_login"] == "01-12 23:25:35"
+
+    q = feed.get_cached_quote("BANKASIA")
+    assert q is not None
+    assert q.last_qty == 7
+    assert float(q.pct_open) == 19.80
+    assert float(q.vwap) == 19.62
+    assert q.tbq == 748834
+    assert q.taq == 2829239
+    assert q.last_trade_time == "13:05:44"
+
+    # Account Summary Pie fallback percentages preserve when Account Summary DOM parsed
+    from backend.adapters.tradexpress.passive_feed import parse_account_summary_dict
+    acct = parse_account_summary_dict({
+        "customer_number": "H9210",
+        "cash_balance": 184.00,
+        "buying_power": 184.00,
+        "pie_cash_pct": 50.5,
+        "pie_holdings_pct": 49.5,
+    })
+    assert acct.pie_cash_pct == 50.5
+    assert acct.pie_holdings_pct == 49.5

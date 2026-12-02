@@ -543,13 +543,13 @@ def snapshot_from_session(session: Session, settings: Settings, live_client: Any
         if price_val <= 0:
             pos_label = "— (SOD reset)"
         elif price_val < sup_val:
-            pos_label = f"below support (৳{sup_val:,.2f})"
+            pos_label = f"below support (৳{sup_val:.2f})"
         elif sup_val > 0 and abs(price_val - sup_val) / sup_val <= 0.002:
-            pos_label = f"at support (৳{sup_val:,.2f})"
+            pos_label = f"at support (৳{sup_val:.2f})"
         elif sup_val > 0 and 0 < (price_val - sup_val) / sup_val <= 0.01:
-            pos_label = f"near support (৳{sup_val:,.2f})"
+            pos_label = f"near support (৳{sup_val:.2f})"
         else:
-            pos_label = f"above support (৳{sup_val:,.2f})"
+            pos_label = f"above support (৳{sup_val:.2f})"
         curve_dict["support_position"] = pos_label
 
         # Multi-session drawdown summary vs 1-day change
@@ -643,17 +643,17 @@ def snapshot_from_session(session: Session, settings: Settings, live_client: Any
             "estimated_net_value": float(company_net),
             "unrealized_pnl": float(company_net - company_basis),
             "net_return_pct": float((company_net / company_basis - 1) * HUNDRED) if company_basis else 0,
-            "bid": float(getattr(company, "bid", Decimal("0")) or Decimal("0")),
-            "bid_qty": int(getattr(company, "bid_qty", 0) or 0),
-            "offer": float(getattr(company, "offer", Decimal("0")) or Decimal("0")),
-            "offer_qty": int(getattr(company, "offer_qty", 0) or 0),
+            "bid": float(live_q.bid) if (live_q and live_q.bid > ZERO) else float(getattr(company, "bid", Decimal("0")) or Decimal("0")),
+            "bid_qty": int(live_q.bid_qty) if (live_q and live_q.bid_qty > 0) else int(getattr(company, "bid_qty", 0) or 0),
+            "offer": float(live_q.offer) if (live_q and live_q.offer > ZERO) else float(getattr(company, "offer", Decimal("0")) or Decimal("0")),
+            "offer_qty": int(live_q.offer_qty) if (live_q and live_q.offer_qty > 0) else int(getattr(company, "offer_qty", 0) or 0),
             "min_limit": float(company.min_limit) if getattr(company, "min_limit", None) is not None else None,
             "max_limit": float(company.max_limit) if getattr(company, "max_limit", None) is not None else None,
             "settlement_type": getattr(company, "settlement_type", "PUBLIC") or "PUBLIC",
             "symbol_category": getattr(company, "symbol_category", "A") or "A",
             "hit_52w_high": bool(getattr(company, "hit_52w_high", False)),
             "hit_upper_circuit": bool(getattr(company, "hit_upper_circuit", False)),
-            "last_trade_time": getattr(company, "last_trade_time", "") or "",
+            "last_trade_time": (live_q.last_trade_time if (live_q and live_q.last_trade_time) else "") or getattr(company, "last_trade_time", "") or "",
             "tradexpress_symbol": to_tradexpress_symbol(company.symbol),
             "change": effective_chg,
             "change_pct": effective_pct_chg,

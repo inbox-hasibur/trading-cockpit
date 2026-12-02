@@ -10,7 +10,8 @@
 // The browser is a display/control surface, never the source of trading math.
 const $ = (id) => document.getElementById(id);
 const SVG_NS = "http://www.w3.org/2000/svg";
-const numberFormat = new Intl.NumberFormat("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const numberFormat = new Intl.NumberFormat("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
+const plainInt = (val) => String(Math.round(Number(val) || 0));
 const sessionFormat = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
 const shortDateFormat = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", timeZone: "Asia/Dhaka" });
 const clockFormat = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "Asia/Dhaka" });
@@ -897,13 +898,13 @@ function renderWatchlist() {
       symbol: buildSymbolCell,
       curve: buildCurveCell,
       ltp: () => cell(numberFormat.format(company.price), "align-right tabular-nums tx-col-blue"),
-      last_qty: () => cell(company.last_qty ? Number(company.last_qty).toLocaleString() : "—", "align-right tabular-nums tx-col-blue"),
+      last_qty: () => cell(company.last_qty ? plainInt(company.last_qty) : "—", "align-right tabular-nums tx-col-blue"),
       pct_open: () => cell(company.pct_open !== null && company.pct_open !== undefined ? numberFormat.format(company.pct_open) : "—", "align-right tabular-nums"),
       vwap: () => cell(company.vwap ? Number(company.vwap).toFixed(2) : "—", "align-right tabular-nums"),
       chg: () => cell(`${chgVal > 0 ? "+" : ""}${chgVal.toFixed(2)}`, `align-right tabular-nums ${chgVal > 0 ? "positive" : (chgVal < 0 ? "negative" : "muted")}`),
       pct_chg: () => cell(`${pctVal > 0 ? "+" : ""}${pctVal.toFixed(2)}%`, `align-right tabular-nums ${pctVal > 0 ? "positive" : (pctVal < 0 ? "negative" : "muted")}`),
-      turnover: () => cell(company.turnover ? Math.round(Number(company.turnover)).toLocaleString() : "—", "align-right tabular-nums"),
-      trades: () => cell(company.trades ? Number(company.trades).toLocaleString() : "—", "align-right tabular-nums"),
+      turnover: () => cell(company.turnover ? plainInt(company.turnover) : "—", "align-right tabular-nums"),
+      trades: () => cell(company.trades ? plainInt(company.trades) : "—", "align-right tabular-nums"),
       cash_map: () => {
         const td = cell(undefined, "align-right tabular-nums tx-col-cashmap");
         const cm = company.cash_map_pct;
@@ -922,12 +923,12 @@ function renderWatchlist() {
         td.append(valEl, barWrap);
         return td;
       },
-      tbq: () => cell(company.tbq ? Number(company.tbq).toLocaleString() : "0", "align-right tabular-nums"),
+      tbq: () => cell(company.tbq ? plainInt(company.tbq) : "0", "align-right tabular-nums"),
       bid_pct: () => cell(bidPriceVal ? numberFormat.format(bidPriceVal) : "0.00", "align-right tabular-nums tx-col-bid-pct"),
-      bid_qty: () => cell(company.bid_qty ? Number(company.bid_qty).toLocaleString() : "0", "align-right tabular-nums tx-col-bid-qty"),
-      taq: () => cell(company.taq ? Number(company.taq).toLocaleString() : "0", "align-right tabular-nums"),
+      bid_qty: () => cell(company.bid_qty ? plainInt(company.bid_qty) : "0", "align-right tabular-nums tx-col-bid-qty"),
+      taq: () => cell(company.taq ? plainInt(company.taq) : "0", "align-right tabular-nums"),
       offer_pct: () => cell(offerPriceVal ? numberFormat.format(offerPriceVal) : "0.00", "align-right tabular-nums tx-col-offer-pct"),
-      offer_qty: () => cell(company.offer_qty ? Number(company.offer_qty).toLocaleString() : "0", "align-right tabular-nums tx-col-offer-qty"),
+      offer_qty: () => cell(company.offer_qty ? plainInt(company.offer_qty) : "0", "align-right tabular-nums tx-col-offer-qty"),
       lt_time: () => cell(company.last_trade_time || "—", "align-right tabular-nums muted"),
       high_52w: () => cell(company.high_52w ? Number(company.high_52w).toFixed(2) : "—", "align-right tabular-nums"),
       low_52w: () => cell(company.low_52w ? Number(company.low_52w).toFixed(2) : "—", "align-right tabular-nums"),

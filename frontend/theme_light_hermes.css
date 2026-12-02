@@ -4672,8 +4672,8 @@ body.is-resizing-hermes .app-shell {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 3px 8px;
+  gap: 10px;
+  padding: 3px 10px 3px 12px;
   min-height: 32px;
   background: #ffffff;
 }
@@ -4685,8 +4685,14 @@ body.is-resizing-hermes .app-shell {
   flex-wrap: nowrap;
 }
 
+[data-theme="light"] .tx-breadth-totals-group {
+  gap: 18px;
+  padding-right: 4px;
+}
+
 [data-theme="light"] .tx-breadth-bars-group {
   margin-left: auto;
+  gap: 7px;
 }
 
 [data-theme="light"] .tx-bstat-col {

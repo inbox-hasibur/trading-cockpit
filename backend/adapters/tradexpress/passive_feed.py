@@ -11,9 +11,11 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import time
 from collections import deque
 from dataclasses import dataclass, field
+from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 from threading import RLock
@@ -53,6 +55,8 @@ class AccountSummary:
     unsettled_sales: Decimal = Decimal("0.00")
     payable_amount: Decimal = Decimal("0.00")
     buying_power: Decimal = Decimal("0.00")
+    pie_cash_pct: float | None = None
+    pie_holdings_pct: float | None = None
     last_updated: str = ""
 
     def to_dict(self) -> dict[str, Any]:
@@ -65,6 +69,8 @@ class AccountSummary:
             "unsettled_sales": float(self.unsettled_sales),
             "payable_amount": float(self.payable_amount),
             "buying_power": float(self.buying_power),
+            "pie_cash_pct": self.pie_cash_pct,
+            "pie_holdings_pct": self.pie_holdings_pct,
             "last_updated": self.last_updated,
         }
 
@@ -251,6 +257,10 @@ def parse_account_summary_dict(data: dict[str, Any]) -> AccountSummary:
     unsettled = decimal(data.get("unsettled_sales") or data.get("unsettledSales") or 0)
     payable = decimal(data.get("payable_amount") or data.get("payableAmount") or 0)
     buying_power = decimal(data.get("buying_power") or data.get("buyingPower") or avail_cash)
+    raw_pie_cash = data.get("pie_cash_pct")
+    raw_pie_hold = data.get("pie_holdings_pct")
+    pie_cash = float(raw_pie_cash) if raw_pie_cash is not None else None
+    pie_hold = float(raw_pie_hold) if raw_pie_hold is not None else None
 
     return AccountSummary(
         customer_number=str(data.get("customer_number") or data.get("customerNumber") or "H9210"),
@@ -261,6 +271,8 @@ def parse_account_summary_dict(data: dict[str, Any]) -> AccountSummary:
         unsettled_sales=unsettled,
         payable_amount=payable,
         buying_power=buying_power,
+        pie_cash_pct=pie_cash,
+        pie_holdings_pct=pie_hold,
         last_updated=utc_now_iso(),
     )
 
@@ -457,7 +469,11 @@ class TradeXpressPassiveFeed(MarketFeedAdapter):
 
     def update_market_index(self, index_data: dict[str, Any]) -> None:
         with self._lock:
-            self._market_index = dict(index_data)
+            merged = dict(self._market_index)
+            for k, v in (index_data or {}).items():
+                if v is not None and v != "":
+                    merged[k] = v
+            self._market_index = merged
 
     def get_market_index(self) -> dict[str, Any]:
         with self._lock:
@@ -583,14 +599,68 @@ class TradeXpressPassiveFeed(MarketFeedAdapter):
 
             return self.get_net_tap_summary()
 
+    def _format_dhaka_ltt(self, raw_hhmmss: Any) -> str:
+        """Converts DirectFN UTC HHMMSS (e.g. '070544') to Dhaka BST HH:MM:SS."""
+        s = re.sub(r"\D", "", str(raw_hhmmss or ""))
+        if len(s) != 6:
+            return str(raw_hhmmss or "")
+        try:
+            hh = (int(s[0:2]) + 6) % 24
+            mm = int(s[2:4])
+            ss = int(s[4:6])
+            return f"{hh:02d}:{mm:02d}:{ss:02d}"
+        except Exception:
+            return str(raw_hhmmss or "")
+
+    def _merge_quote(self, existing: MarketQuote | None, incoming: MarketQuote) -> MarketQuote:
+        """Non-destructively merges a newer MarketQuote onto existing cached telemetry."""
+        if existing is None:
+            return incoming
+        return MarketQuote(
+            symbol=incoming.symbol,
+            ltp=incoming.ltp if incoming.ltp > ZERO else existing.ltp,
+            change=incoming.change if incoming.change != ZERO or incoming.ltp > ZERO else existing.change,
+            pct_change=incoming.pct_change if incoming.pct_change != ZERO or incoming.ltp > ZERO else existing.pct_change,
+            volume=incoming.volume if incoming.volume > 0 else existing.volume,
+            open_price=incoming.open_price if incoming.open_price > ZERO else existing.open_price,
+            high=incoming.high if incoming.high > ZERO else existing.high,
+            low=incoming.low if incoming.low > ZERO else existing.low,
+            bid=incoming.bid if incoming.bid > ZERO else existing.bid,
+            bid_qty=incoming.bid_qty if incoming.bid_qty > 0 else existing.bid_qty,
+            offer=incoming.offer if incoming.offer > ZERO else existing.offer,
+            offer_qty=incoming.offer_qty if incoming.offer_qty > 0 else existing.offer_qty,
+            min_limit=incoming.min_limit if incoming.min_limit is not None else existing.min_limit,
+            max_limit=incoming.max_limit if incoming.max_limit is not None else existing.max_limit,
+            settlement_type=incoming.settlement_type if (incoming.settlement_type and incoming.settlement_type != "N/A") else existing.settlement_type,
+            symbol_category=incoming.symbol_category if (incoming.symbol_category and incoming.symbol_category != "N/A") else existing.symbol_category,
+            hit_52w_high=incoming.hit_52w_high or existing.hit_52w_high,
+            hit_upper_circuit=incoming.hit_upper_circuit or existing.hit_upper_circuit,
+            last_trade_time=incoming.last_trade_time or existing.last_trade_time,
+            source=incoming.source or existing.source,
+            last_qty=incoming.last_qty if incoming.last_qty > 0 else existing.last_qty,
+            pct_open=incoming.pct_open if incoming.pct_open is not None else existing.pct_open,
+            vwap=incoming.vwap if incoming.vwap is not None else existing.vwap,
+            turnover=incoming.turnover if incoming.turnover is not None else existing.turnover,
+            trades=incoming.trades if incoming.trades > 0 else existing.trades,
+            cash_map_pct=incoming.cash_map_pct if incoming.cash_map_pct is not None else existing.cash_map_pct,
+            tbq=incoming.tbq if incoming.tbq > 0 else existing.tbq,
+            pct_bid=incoming.pct_bid if incoming.pct_bid is not None else existing.pct_bid,
+            taq=incoming.taq if incoming.taq > 0 else existing.taq,
+            pct_offer=incoming.pct_offer if incoming.pct_offer is not None else existing.pct_offer,
+            high_52w=incoming.high_52w if incoming.high_52w is not None else existing.high_52w,
+            low_52w=incoming.low_52w if incoming.low_52w is not None else existing.low_52w,
+        )
+
     def _try_extract_oms_telemetry(self, ev: dict[str, Any], endpoint: str | None) -> None:
-        """Passively decodes portfolio holdings, account balances, and orders from streaming-api / XHR payloads."""
+        """Passively decodes DSE quotes, index breadth, holdings, balances, and orders from WS/XHR frames."""
         raw_payload = ev.get("payload") or ev.get("body") or ev.get("response") or ev.get("data")
+        ep_lower = str(endpoint or "").lower()
         if isinstance(raw_payload, str):
             trimmed = raw_payload.strip()
-            if trimmed.startswith("{") or trimmed.startswith("["):
+            wsqs_match = re.match(r"^\d*(\{.*\})$", trimmed, re.S)
+            if wsqs_match:
                 try:
-                    raw_payload = json.loads(trimmed)
+                    raw_payload = json.loads(wsqs_match.group(1))
                 except Exception:
                     return
             else:
@@ -598,8 +668,109 @@ class TradeXpressPassiveFeed(MarketFeedAdapter):
         if not isinstance(raw_payload, dict):
             return
 
+        # 1. Decode DirectFN WebSocket Quote Stream (/wsqs) real-time frames
+        msg_type = raw_payload.get("1")
+        if "wsqs" in ep_lower or msg_type in (3, 4, 5):
+            if msg_type == 4 and str(raw_payload.get("sym") or "").upper() == "DSEX":
+                idx_patch: dict[str, Any] = {}
+                if raw_payload.get("ltp") is not None:
+                    idx_patch["dsex_value"] = round(float(raw_payload["ltp"]), 2)
+                if raw_payload.get("chg") is not None:
+                    idx_patch["dsex_chg"] = round(float(raw_payload["chg"]), 2)
+                if raw_payload.get("pctChg") is not None:
+                    idx_patch["dsex_pct_chg"] = round(float(raw_payload["pctChg"]), 2)
+                if raw_payload.get("pctYtd") is not None:
+                    idx_patch["ytd_pct"] = f"{float(raw_payload['pctYtd']):.2f}%"
+                cit = float(raw_payload.get("cit") or 0.0)
+                cot = float(raw_payload.get("cot") or 0.0)
+                if cit > 0 and (cit + cot) > 0:
+                    idx_patch["cash_map_pct"] = round((cit / (cit + cot)) * 100.0, 2)
+                    tovr = float(self._market_index.get("total_turnover") or (cit + cot))
+                    if tovr > 0:
+                        idx_patch["net_cash_pct"] = round(((cit - cot) / tovr) * 100.0, 2)
+                if idx_patch:
+                    self.update_market_index(idx_patch)
+                return
+
+            if msg_type == 5 and str(raw_payload.get("exg") or "").upper() in ("DSE", "XDSE"):
+                mkt_patch: dict[str, Any] = {}
+                if raw_payload.get("vol") is not None:
+                    mkt_patch["total_volume"] = int(float(raw_payload["vol"]))
+                if raw_payload.get("tovr") is not None:
+                    mkt_patch["total_turnover"] = round(float(raw_payload["tovr"]), 2)
+                if raw_payload.get("trades") is not None:
+                    mkt_patch["total_trades"] = int(float(raw_payload["trades"]))
+                if raw_payload.get("symt") is not None:
+                    mkt_patch["symbols_traded"] = int(float(raw_payload["symt"]))
+                if raw_payload.get("ups") is not None:
+                    mkt_patch["advancers"] = mkt_patch["up_count"] = int(float(raw_payload["ups"]))
+                if raw_payload.get("dwns") is not None:
+                    mkt_patch["decliners"] = mkt_patch["down_count"] = int(float(raw_payload["dwns"]))
+                if raw_payload.get("nChg") is not None:
+                    mkt_patch["unchanged"] = mkt_patch["unchanged_count"] = int(float(raw_payload["nChg"]))
+                cit = float(raw_payload.get("cit") or 0.0)
+                cot = float(raw_payload.get("cot") or 0.0)
+                tovr = float(raw_payload.get("tovr") or 0.0)
+                if cit > 0 and (cit + cot) > 0:
+                    mkt_patch["cash_map_pct"] = round((cit / (cit + cot)) * 100.0, 2)
+                if tovr > 0 and (cit > 0 or cot > 0):
+                    mkt_patch["net_cash_pct"] = round(((cit - cot) / tovr) * 100.0, 2)
+                if mkt_patch:
+                    self.update_market_index(mkt_patch)
+                return
+
+            if msg_type == 3 and raw_payload.get("sym"):
+                raw_sym = str(raw_payload.get("sym") or "").strip()
+                clean_sym = from_tradexpress_symbol(raw_sym)
+                if not clean_sym:
+                    return
+                sett_hint = "SPOT" if "`SP" in raw_sym.upper() else "N/A"
+                ltp_v = decimal(raw_payload.get("ltp") or 0)
+                chg_v = decimal(raw_payload.get("chg") or 0)
+                pct_v = decimal(raw_payload.get("pctChg") or 0)
+                open_v = decimal(raw_payload.get("open") or 0)
+                tovr_f = float(raw_payload.get("tovr") or 0.0)
+                cit_f = float(raw_payload.get("cit") or 0.0)
+                cot_f = float(raw_payload.get("cot") or 0.0)
+                cm_pct: Decimal | None = None
+                if tovr_f > 0 and cit_f >= 0 and ("cit" in raw_payload):
+                    cm_pct = Decimal(str(round(max(0.0, min(100.0, (cit_f / tovr_f) * 100.0)), 2)))
+                elif (cit_f + cot_f) > 0:
+                    cm_pct = Decimal(str(round(max(0.0, min(100.0, (cit_f / (cit_f + cot_f)) * 100.0)), 2)))
+
+                inc_q = MarketQuote(
+                    symbol=clean_sym,
+                    ltp=ltp_v,
+                    change=chg_v,
+                    pct_change=pct_v,
+                    volume=int(float(raw_payload.get("vol") or 0)),
+                    open_price=open_v,
+                    high=decimal(raw_payload.get("high") or 0),
+                    low=decimal(raw_payload.get("low") or 0),
+                    bid=decimal(raw_payload.get("bbp") or 0),
+                    bid_qty=int(float(raw_payload.get("bbq") or 0)),
+                    offer=decimal(raw_payload.get("bap") or 0),
+                    offer_qty=int(float(raw_payload.get("baq") or 0)),
+                    min_limit=None,
+                    max_limit=None,
+                    settlement_type=sett_hint,
+                    symbol_category="N/A",
+                    last_trade_time=self._format_dhaka_ltt(raw_payload.get("ltt")) if raw_payload.get("ltt") else "",
+                    source="TRADEXPRESS_WSQS",
+                    last_qty=int(float(raw_payload.get("ltq") or 0)),
+                    pct_open=decimal(open_v) if open_v > ZERO else None,
+                    vwap=decimal(raw_payload["vwap"]) if raw_payload.get("vwap") is not None else None,
+                    turnover=decimal(tovr_f) if raw_payload.get("tovr") is not None else None,
+                    trades=int(float(raw_payload.get("trades") or 0)),
+                    cash_map_pct=cm_pct,
+                    tbq=int(float(raw_payload.get("tbq") or 0)),
+                    taq=int(float(raw_payload.get("taq") or 0)),
+                    low_52w=decimal(raw_payload["l52"]) if raw_payload.get("l52") is not None else None,
+                )
+                self._quotes[clean_sym] = self._merge_quote(self._quotes.get(clean_sym), inc_q)
+                return
+
         dat = raw_payload.get("DAT") if isinstance(raw_payload.get("DAT"), (dict, list)) else raw_payload
-        ep_lower = str(endpoint or "").lower()
         is_oms = "streaming-api" in ep_lower or "HED" in raw_payload
 
         if isinstance(dat, dict):
@@ -686,13 +857,14 @@ class TradeXpressPassiveFeed(MarketFeedAdapter):
     def update_quotes(self, quotes: list[MarketQuote]) -> None:
         with self._lock:
             for q in quotes:
-                self._quotes[q.symbol] = q
-                if q.ltp and q.ltp > ZERO:
-                    series = self._intraday_series.setdefault(q.symbol, [])
-                    ltp_f = float(q.ltp)
+                merged = self._merge_quote(self._quotes.get(q.symbol), q)
+                self._quotes[q.symbol] = merged
+                if merged.ltp and merged.ltp > ZERO:
+                    series = self._intraday_series.setdefault(merged.symbol, [])
+                    ltp_f = float(merged.ltp)
                     if not series:
-                        chg_val = q.change or ZERO
-                        open_val = q.open_price if (q.open_price and q.open_price > ZERO) else q.ltp
+                        chg_val = merged.change or ZERO
+                        open_val = merged.open_price if (merged.open_price and merged.open_price > ZERO) else merged.ltp
                         if chg_val != ZERO:
                             prev_close = round(float(q.ltp - chg_val), 2)
                             if prev_close > 0:
@@ -725,6 +897,11 @@ class TradeXpressPassiveFeed(MarketFeedAdapter):
 
     def update_account_summary(self, summary: AccountSummary) -> None:
         with self._lock:
+            prev = self._account_summary
+            if summary.pie_cash_pct is None and prev.pie_cash_pct is not None:
+                summary.pie_cash_pct = prev.pie_cash_pct
+            if summary.pie_holdings_pct is None and prev.pie_holdings_pct is not None:
+                summary.pie_holdings_pct = prev.pie_holdings_pct
             self._account_summary = summary
             self._save_mirror_cache()
 

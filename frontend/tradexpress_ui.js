@@ -53,7 +53,11 @@
 
   function formatMoney(val) {
     const n = Number(val) || 0;
-    return "৳" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return `${n < 0 ? "-" : ""}৳${Math.abs(n).toFixed(2)}`;
+  }
+
+  function formatPlainInt(val) {
+    return String(Math.round(Number(val) || 0));
   }
 
   function formatPct(val) {
@@ -320,10 +324,10 @@
         const oQty = Number(lvl.offer_qty || 0);
         rowsHtml += `
           <tr>
-            <td class="align-right tx-depth-qty">${bQty > 0 ? bQty.toLocaleString() : "—"}</td>
+            <td class="align-right tx-depth-qty">${bQty > 0 ? formatPlainInt(bQty) : "—"}</td>
             <td class="align-right tx-depth-bid" data-price="${bP}" title="Click to fill price">${bP !== "0.00" ? bP : "—"}</td>
             <td class="align-right tx-depth-offer" data-price="${oP}" title="Click to fill price">${oP !== "0.00" ? oP : "—"}</td>
-            <td class="align-right tx-depth-qty">${oQty > 0 ? oQty.toLocaleString() : "—"}</td>
+            <td class="align-right tx-depth-qty">${oQty > 0 ? formatPlainInt(oQty) : "—"}</td>
           </tr>
         `;
       });
@@ -335,8 +339,8 @@
     // Clean 5-Row Depth Ladder (Level 1 live BBO + 4 empty levels; zero noisy filler text)
     const b = Number(baseBid) || 0;
     const o = Number(baseOffer) || 0;
-    const bQty = (company && company.bid_qty) ? Number(company.bid_qty).toLocaleString() : "—";
-    const oQty = (company && company.offer_qty) ? Number(company.offer_qty).toLocaleString() : "—";
+    const bQty = (company && company.bid_qty) ? formatPlainInt(company.bid_qty) : "—";
+    const oQty = (company && company.offer_qty) ? formatPlainInt(company.offer_qty) : "—";
 
     if (b > 0 || o > 0) {
       const bStr = b > 0 ? b.toFixed(2) : "—";
@@ -699,8 +703,11 @@
     }
 
     const lastLoginEl = document.getElementById("tx-banner-last-login");
+    const realLastLogin = state.lastSnapshot?.dse_index?.last_login;
     const tsRaw = data.last_ingest_at || daemon.last_sync_at || "";
-    if (lastLoginEl && tsRaw) {
+    if (lastLoginEl && realLastLogin) {
+      lastLoginEl.textContent = String(realLastLogin);
+    } else if (lastLoginEl && tsRaw) {
       try {
         const dt = new Date(tsRaw);
         if (!Number.isNaN(dt.getTime())) {
@@ -778,23 +785,35 @@
   }
 
   // --- 9. Filled Pie Chart for Account Summary (TradeXpress Parity) ---
-  function renderAccountDonut(settled, unsettled, invested) {
+  function renderAccountDonut(settled, unsettled, invested, pieOverrides = null) {
     const container = document.getElementById("tx-account-donut");
     if (!container) return;
 
     const sVal = Math.max(0, Number(settled) || 0);
     const uVal = Math.max(0, Number(unsettled) || 0);
-    const iVal = Math.max(0, Number(invested) || 0);
-    const total = sVal + uVal + iVal;
+    let iVal = Math.max(0, Number(invested) || 0);
+    const useOverridePct = Boolean(
+      pieOverrides &&
+      Number(pieOverrides.cashPct) > 0 &&
+      Number(pieOverrides.holdingsPct) > 0 &&
+      iVal <= 0
+    );
+    if (useOverridePct) {
+      iVal = sVal > 0
+        ? sVal * (Number(pieOverrides.holdingsPct) / Number(pieOverrides.cashPct))
+        : Number(pieOverrides.holdingsPct);
+    }
+    const effectiveCash = (sVal <= 0 && useOverridePct) ? Number(pieOverrides.cashPct) : sVal;
+    const total = effectiveCash + uVal + iVal;
     if (total <= 0) {
       container.innerHTML = `<span class="muted small">No asset data</span>`;
       return;
     }
 
     const slices = [
-      { label: "Cash Balance", val: sVal, color: "#2d6a5c" },
-      { label: "Holdings", val: iVal, color: "#eb7b2d" },
-      { label: "Unsettled T+2", val: uVal, color: "#2563eb" },
+      { label: "Cash Balance", val: effectiveCash, rawVal: sVal, color: "#2d6a5c", pctOverride: useOverridePct ? Number(pieOverrides.cashPct) : null },
+      { label: "Holdings", val: iVal, rawVal: iVal, color: "#eb7b2d", pctOverride: useOverridePct ? Number(pieOverrides.holdingsPct) : null },
+      { label: "Unsettled T+2", val: uVal, rawVal: uVal, color: "#2563eb", pctOverride: null },
     ].filter((s) => s.val > 0);
 
     const cx = 62;
@@ -811,6 +830,7 @@
       let angle = -Math.PI / 2;
       slices.forEach((s) => {
         const frac = s.val / total;
+        const pctDisplay = s.pctOverride !== null ? s.pctOverride.toFixed(1) : (frac * 100).toFixed(1);
         const sweep = frac * Math.PI * 2;
         const x1 = cx + r * Math.cos(angle);
         const y1 = cy + r * Math.sin(angle);
@@ -818,12 +838,12 @@
         const y2 = cy + r * Math.sin(angle + sweep);
         const largeArc = sweep > Math.PI ? 1 : 0;
         const d = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
-        pathsHtml += `<path d="${d}" fill="${s.color}" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"><title>${s.label}: ৳${s.val.toFixed(2)} (${(frac * 100).toFixed(1)}%)</title></path>`;
+        pathsHtml += `<path d="${d}" fill="${s.color}" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"><title>${s.label}: ৳${s.rawVal.toFixed(2)} (${pctDisplay}%)</title></path>`;
         if (frac >= 0.08) {
           const mid = angle + sweep / 2;
           const lx = cx + r * 0.56 * Math.cos(mid);
           const ly = cy + r * 0.56 * Math.sin(mid);
-          labelsHtml += `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">${(frac * 100).toFixed(1)}%</text>`;
+          labelsHtml += `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">${pctDisplay}%</text>`;
         }
         angle += sweep;
       });
@@ -832,7 +852,7 @@
     const legendHtml = slices
       .map(
         (s) =>
-          `<span class="tx-pie-leg-item"><i style="background:${s.color};"></i>${s.label}: <strong>৳${s.val.toFixed(0)}</strong></span>`
+          `<span class="tx-pie-leg-item"><i style="background:${s.color};"></i>${s.label}: <strong>৳${s.rawVal.toFixed(0)}</strong></span>`
       )
       .join("");
 
@@ -877,11 +897,14 @@
     const isIdxDown = dsexChg !== null && dsexChg < 0;
     const dirCls = isIdxDown ? "down" : "up";
     if (dsexNum > 0) {
-      setText("tx-banner-dsex", dsexNum.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      setText("tx-banner-dsex", dsexNum.toFixed(2));
       if (state.dsexHistory.length === 0 || state.dsexHistory[state.dsexHistory.length - 1] !== dsexNum) {
         state.dsexHistory.push(dsexNum);
         if (state.dsexHistory.length > 32) state.dsexHistory.shift();
       }
+    }
+    if (dseIdx.last_login) {
+      setText("tx-banner-last-login", String(dseIdx.last_login));
     }
     const arrowEl = document.getElementById("tx-banner-dsex-arrow");
     if (arrowEl) {
@@ -1001,9 +1024,9 @@
     const totalTrades = Number(dseIdx.total_trades ?? dseIdx.trades ?? 0);
     const ytdRaw = dseIdx.ytd_pct;
 
-    setText("tx-breadth-vol", totalVol > 0 ? totalVol.toLocaleString() : "—");
-    setText("tx-breadth-turnover", totalTurn > 0 ? Math.round(totalTurn).toLocaleString() : "—");
-    setText("tx-breadth-trades", totalTrades > 0 ? totalTrades.toLocaleString() : "—");
+    setText("tx-breadth-vol", totalVol > 0 ? formatPlainInt(totalVol) : "—");
+    setText("tx-breadth-turnover", totalTurn > 0 ? formatPlainInt(totalTurn) : "—");
+    setText("tx-breadth-trades", totalTrades > 0 ? formatPlainInt(totalTrades) : "—");
     setText("tx-breadth-ytd", ytdRaw !== undefined && ytdRaw !== null && String(ytdRaw).trim() !== "" ? String(ytdRaw) : "—");
     setText("tx-breadth-total", symTotal > 0 ? String(symTotal) : "—");
     setText("tx-breadth-up", String(adv));
@@ -1095,8 +1118,8 @@
     const dsexVal = document.getElementById("tx-hdr-dsex-val");
     if (dseIdx && dseIdx.dsex_value && dsexItem && dsexVal) {
       dsexItem.style.display = "flex";
-      const chgStr = dseIdx.dsex_chg !== undefined ? ` (${Number(dseIdx.dsex_chg) >= 0 ? "+" : ""}${Number(dseIdx.dsex_chg).toFixed(2)})` : "";
-      dsexVal.textContent = `${Number(dseIdx.dsex_value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${chgStr}`;
+      const chgStr = dseIdx.dsex_chg !== undefined && dseIdx.dsex_chg !== null ? ` (${Number(dseIdx.dsex_chg) >= 0 ? "+" : ""}${Number(dseIdx.dsex_chg).toFixed(2)})` : "";
+      dsexVal.textContent = `${Number(dseIdx.dsex_value).toFixed(2)}${chgStr}`;
       dsexVal.className = `tx-tele-val tabular-nums ${Number(dseIdx.dsex_chg || 0) >= 0 ? "positive" : "negative"}`;
     }
     renderDseMarketBanner(snapshot);
@@ -1157,7 +1180,10 @@
       ? Number(bm.unsettled_sales ?? snapshot.unsettled_sales_bdt ?? 0)
       : Number(snapshot.unsettled_sales_bdt || metrics.unsettled_proceeds || 0);
     const pieInvested = mirrorHoldingsVal > 0 ? mirrorHoldingsVal : Number(metrics.open_cost_basis || 0);
-    renderAccountDonut(pieCash, pieUnsettled, pieInvested);
+    const pieOverrides = (bm.pie_cash_pct > 0 && bm.pie_holdings_pct > 0)
+      ? { cashPct: Number(bm.pie_cash_pct), holdingsPct: Number(bm.pie_holdings_pct) }
+      : null;
+    renderAccountDonut(pieCash, pieUnsettled, pieInvested, pieOverrides);
 
     if (hasMirror && bm.last_updated) {
       const lastLoginEl = document.getElementById("tx-banner-last-login");
@@ -1974,9 +2000,7 @@
     const decRefreshBtn = document.getElementById("tx-decisions-refresh-btn");
 
     if (analyzeDecideBtn) {
-      analyzeDecideBtn.addEventListener("click", () => {
-        switchNavView("decisions");
-      });
+      analyzeDecideBtn.addEventListener("click", () => runDecisionRecalculation(analyzeDecideBtn));
     }
     if (syncHistoryBtn) {
       syncHistoryBtn.addEventListener("click", () => sync30dCurves(syncHistoryBtn));
@@ -2057,6 +2081,49 @@
     } finally {
       state._syncInFlight = false;
       if (btn) btn.disabled = false;
+    }
+  }
+
+  async function runDecisionRecalculation(btn) {
+    if (state._decisionCalcInFlight) return;
+    state._decisionCalcInFlight = true;
+    const origHtml = btn ? btn.innerHTML : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.classList.add("is-busy");
+      const txtNode = Array.from(btn.childNodes).find((n) => n.nodeType === 3 && n.textContent.trim());
+      if (txtNode) txtNode.textContent = " Calculating…";
+    }
+    try {
+      const res = await fetch("/api/tradexpress/decisions/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sync_history: false }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || res.statusText || "Calculation failed");
+      if (typeof window.refreshSnapshot === "function") {
+        await window.refreshSnapshot();
+      }
+      await loadDecisions(true);
+      const summary = data.data_truth_summary || {};
+      const buys = summary.buy_ideas_count ?? 0;
+      const sells = summary.sell_ideas_count ?? 0;
+      const verified = summary.verified_curves_count ?? 0;
+      if (typeof window.notify === "function") {
+        window.notify(`Decision recalculated: ${buys} Buy, ${sells} Sell across ${verified} verified curves.`, false);
+      }
+    } catch (err) {
+      if (typeof window.notify === "function") {
+        window.notify(`Decision calculation failed: ${err.message}`, true);
+      }
+    } finally {
+      state._decisionCalcInFlight = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.classList.remove("is-busy");
+        if (origHtml) btn.innerHTML = origHtml;
+      }
     }
   }
 
@@ -2227,11 +2294,8 @@
     const companies = Array.isArray(snap.companies) ? snap.companies : [];
     const activeRows = companies.filter((c) => Number(c.ltp || c.last_price || 0) > 0);
 
-    const fmtNum = (n, dec = 2) => {
-      const v = Number(n || 0);
-      return v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
-    };
-    const fmtInt = (n) => Math.round(Number(n || 0)).toLocaleString("en-US");
+    const fmtNum = (n, dec = 2) => Number(n || 0).toFixed(dec);
+    const fmtInt = (n) => formatPlainInt(n);
     const getChgPct = (c) => Number(c.day_change_pct ?? c.change_pct ?? c.pct_change ?? c.curve?.day_change_pct ?? 0);
     const getChgAbs = (c) => Number(c.day_change ?? c.change ?? c.curve?.change ?? 0);
 

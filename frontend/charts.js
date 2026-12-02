@@ -924,7 +924,7 @@ function openDeepTrendModal(symbol) {
           resistance: dse.high,
           signal: "RANGE_OSCILLATION",
           day_change_pct: dse.change_pct,
-          reason: `Trading at ৳${dse.ltp} (${dse.change_pct >= 0 ? '+' : ''}${dse.change_pct}%). Volume: ${Number(dse.volume).toLocaleString()}.`,
+          reason: `Trading at ৳${dse.ltp} (${dse.change_pct >= 0 ? '+' : ''}${dse.change_pct}%). Volume: ${Math.round(Number(dse.volume || 0))}.`,
         },
         fundamentals: {
           category: dse.category,

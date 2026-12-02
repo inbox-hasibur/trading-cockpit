@@ -435,6 +435,7 @@ class TradeXpressShadowSimulator(BrokerOrderExecutor):
                 "quantity": quantity,
                 "limit_price": float(limit_price),
                 "pending_qty": quantity,
+                "actor": actor,
                 "message": f"Order {order_ref} queued in simulated book (awaiting matching depth).",
             }
 
