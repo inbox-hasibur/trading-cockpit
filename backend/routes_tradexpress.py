@@ -86,12 +86,14 @@ def build_tradexpress_router(
         daemon_status = daemon.get_status()
         cdp_probe = await probe_cdp_tradexpress_session()
         telem = feed.get_telemetry()
+        ext_ready = feed.is_extension_execution_ready()
         is_connected = bool(guidance.get("bridge_connected") or telem.get("bridge_connected") or daemon_status.get("cdp_connected"))
 
         return {
             "status": "ONLINE" if (guidance.get("is_healthy") or is_connected) else "ATTENTION_REQUIRED",
             "cdp_connected": guidance.get("cdp_connected") or daemon_status.get("cdp_connected") or cdp_probe.get("has_tradexpress_tab"),
-            "live_executor_ready": bool(cdp_probe.get("has_tradexpress_tab")),
+            "live_executor_ready": bool(cdp_probe.get("has_tradexpress_tab") or ext_ready),
+            "extension_executor_ready": ext_ready,
             "live_cdp_status": cdp_probe,
             "bridge_connected": is_connected,
             "bridge_source": telem.get("bridge_source", "OFFLINE"),
@@ -157,6 +159,7 @@ def build_tradexpress_router(
             except Exception as b_err:
                 logger.debug("Failed publishing live SSE portfolio update after passive ingest: %s", b_err)
 
+        result["has_pending_order"] = feed.has_pending_extension_order()
         return result
 
     @router.post("/passive-net-tap")
@@ -247,6 +250,23 @@ def build_tradexpress_router(
             except Exception:
                 pass
         return res
+
+    @router.get("/live-order/pending")
+    def get_pending_live_order_command():
+        """Extension-only localhost poll claiming at most one confirmed live order command."""
+        feed = get_global_passive_feed(database)
+        cmd = feed.claim_pending_extension_order()
+        return {"ok": True, "command": cmd}
+
+    @router.post("/live-order/result")
+    def post_live_order_result(req: dict[str, Any]):
+        """Extension callback delivering humanized 2-step execution & read-back verification result."""
+        cmd_id = str(req.get("command_id") or "").strip()
+        if not cmd_id:
+            raise HTTPException(status_code=400, detail="command_id is required")
+        feed = get_global_passive_feed(database)
+        ok = feed.complete_extension_order(cmd_id, req)
+        return {"ok": ok, "command_id": cmd_id}
 
     @router.get("/net-tap/summary")
     def get_net_tap_summary():

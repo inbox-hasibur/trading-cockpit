@@ -12,7 +12,9 @@ import json
 import logging
 import os
 import re
+import threading
 import time
+import uuid
 from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -372,6 +374,9 @@ class TradeXpressPassiveFeed(MarketFeedAdapter):
         self._market_index: dict[str, Any] = {}
         self._intraday_series: dict[str, list[dict[str, Any]]] = {}
         self._broker_order_list: list[dict[str, Any]] = []
+        self._order_commands: dict[str, dict[str, Any]] = {}
+        self._order_command_events: dict[str, threading.Event] = {}
+        self._order_command_results: dict[str, dict[str, Any]] = {}
         self._mirror_cache_path = (
             Path(__file__).resolve().parent.parent.parent / "data" / "broker_mirror_cache.json"
         )
@@ -507,6 +512,86 @@ class TradeXpressPassiveFeed(MarketFeedAdapter):
                 return True
             now = now_utc if now_utc is not None else time.time()
             return self._last_ingest_epoch > 0.0 and (now - self._last_ingest_epoch <= 90.0)
+
+    def is_extension_execution_ready(self, now_utc: float | None = None) -> bool:
+        """True when the Edge Passive Mirror Extension is actively heartbeating to localhost."""
+        with self._lock:
+            now = now_utc if now_utc is not None else time.time()
+            return (
+                self._last_ingest_epoch > 0.0
+                and (now - self._last_ingest_epoch <= 90.0)
+                and "EXTENSION" in str(self._bridge_source or "").upper()
+            )
+
+    def enqueue_extension_order(
+        self,
+        symbol: str,
+        tradexpress_symbol: str,
+        side: str,
+        quantity: int,
+        limit_price: float,
+        actor: str = "OPERATOR_MANUAL",
+    ) -> tuple[str, threading.Event]:
+        """Queues a confirmed 2-step order command for the connected Edge Extension."""
+        cmd_id = f"CMD-{uuid.uuid4().hex[:10]}"
+        ev = threading.Event()
+        with self._lock:
+            # Prune stale commands older than 120s
+            cutoff = time.time() - 120.0
+            stale = [k for k, v in self._order_commands.items() if float(v.get("created_epoch") or 0.0) < cutoff]
+            for k in stale:
+                self._order_commands.pop(k, None)
+                self._order_command_events.pop(k, None)
+                self._order_command_results.pop(k, None)
+
+            self._order_commands[cmd_id] = {
+                "command_id": cmd_id,
+                "symbol": symbol,
+                "tradexpress_symbol": tradexpress_symbol,
+                "side": side.upper(),
+                "quantity": int(quantity),
+                "limit_price": float(limit_price),
+                "actor": actor,
+                "created_epoch": time.time(),
+                "claimed": False,
+            }
+            self._order_command_events[cmd_id] = ev
+        return cmd_id, ev
+
+    def has_pending_extension_order(self) -> bool:
+        with self._lock:
+            now = time.time()
+            return any(
+                not c.get("claimed") and (now - float(c.get("created_epoch") or 0.0) <= 30.0)
+                for c in self._order_commands.values()
+            )
+
+    def claim_pending_extension_order(self) -> dict[str, Any] | None:
+        with self._lock:
+            now = time.time()
+            for cmd in sorted(self._order_commands.values(), key=lambda x: float(x.get("created_epoch") or 0.0)):
+                if not cmd.get("claimed") and (now - float(cmd.get("created_epoch") or 0.0) <= 30.0):
+                    cmd["claimed"] = True
+                    cmd["claimed_epoch"] = now
+                    return dict(cmd)
+            return None
+
+    def complete_extension_order(self, command_id: str, result: dict[str, Any]) -> bool:
+        with self._lock:
+            if command_id not in self._order_commands:
+                return False
+            self._order_command_results[command_id] = dict(result)
+            ev = self._order_command_events.get(command_id)
+            if ev is not None:
+                ev.set()
+            return True
+
+    def get_extension_order_result(self, command_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            res = self._order_command_results.pop(command_id, None)
+            self._order_commands.pop(command_id, None)
+            self._order_command_events.pop(command_id, None)
+            return res
 
     def get_telemetry(self) -> dict[str, Any]:
         with self._lock:

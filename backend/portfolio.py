@@ -784,6 +784,54 @@ def snapshot_from_session(session: Session, settings: Settings, live_client: Any
         "drift": float(getattr(state, "drift_bdt", ZERO) or abs(money(cash + unsettled + total_basis) - money(state.initial_capital + realized))),
     }
 
+    raw_venue = getattr(state, "execution_venue", "SHADOW_DUMMY") or "SHADOW_DUMMY"
+    live_price_map = {str(c.get("symbol") or ""): float(c.get("price") or 0.0) for c in company_views}
+    enriched_holdings: list[dict[str, Any]] = []
+    mirror_mkt_total = 0.0
+    mirror_cost_total = 0.0
+    if passive_feed:
+        for h in passive_feed.get_all_holdings().values():
+            hd = h.to_dict() if hasattr(h, "to_dict") else dict(vars(h))
+            sym = str(hd.get("symbol") or "").upper()
+            qty = int(hd.get("total_qty") or hd.get("quantity") or 0)
+            live_px = live_price_map.get(sym, 0.0)
+            mkt_px = float(hd.get("market_price") or 0.0)
+            if mkt_px <= 0.0 and live_px > 0.0:
+                mkt_px = live_px
+                hd["market_price"] = round(mkt_px, 2)
+            avg_c = float(hd.get("avg_cost") or 0.0)
+            cost_v = hd.get("cost_value")
+            if (cost_v is None or float(cost_v or 0.0) <= 0.0) and qty > 0 and avg_c > 0.0:
+                cost_v = round(qty * avg_c, 2)
+                hd["cost_value"] = cost_v
+            mkt_v = hd.get("market_value")
+            effective_px = mkt_px if mkt_px > 0.0 else avg_c
+            if (mkt_v is None or float(mkt_v or 0.0) <= 0.0) and qty > 0 and effective_px > 0.0:
+                mkt_v = round(qty * effective_px, 2)
+                hd["market_value"] = mkt_v
+            if hd.get("gain_loss") is None and mkt_v is not None and cost_v is not None:
+                gl = round(float(mkt_v) - float(cost_v), 2)
+                hd["gain_loss"] = gl
+                hd["gain_loss_pct"] = round((gl / float(cost_v)) * 100.0, 2) if float(cost_v) > 0 else 0.0
+            if qty > 0:
+                mirror_mkt_total += float(hd.get("market_value") or 0.0)
+                mirror_cost_total += float(hd.get("cost_value") or 0.0)
+            enriched_holdings.append(hd)
+
+    mirror_acct_dict = passive_feed.get_account_summary().to_dict() if passive_feed else {}
+    if mirror_acct_dict and mirror_mkt_total > 0:
+        mirror_acct_dict["holdings_market_value"] = round(mirror_mkt_total, 2)
+        mirror_acct_dict["holdings_cost_value"] = round(mirror_cost_total, 2)
+        mirror_gl = round(mirror_mkt_total - mirror_cost_total, 2)
+        mirror_acct_dict["unrealized_pnl"] = mirror_gl
+        mirror_acct_dict["unrealized_pnl_pct"] = round((mirror_gl / mirror_cost_total) * 100.0, 2) if mirror_cost_total > 0 else 0.0
+    mirror_bp = float(mirror_acct_dict.get("buying_power") or mirror_acct_dict.get("cash_balance") or 0.0)
+    effective_bp_bdt = (
+        mirror_bp
+        if (raw_venue == "TRADEXPRESS_LIVE" and mirror_bp > 0.0)
+        else float(cash + (getattr(state, "unsettled_sales_bdt", ZERO) or ZERO))
+    )
+
     return {
         "all_shares_count": all_shares_total,
         "trading_mode": getattr(state, "trading_mode", "LIVE_HOURS"),
@@ -870,16 +918,13 @@ def snapshot_from_session(session: Session, settings: Settings, live_client: Any
             getattr(state, "polling_interval_sec", 120),
             live_client=live_client,
         ),
-        "execution_venue": getattr(state, "execution_venue", "SHADOW_DUMMY") or "SHADOW_DUMMY",
+        "execution_venue": raw_venue,
         "unsettled_sales_bdt": float(getattr(state, "unsettled_sales_bdt", ZERO) or ZERO),
-        "buying_power_bdt": float(cash + (getattr(state, "unsettled_sales_bdt", ZERO) or ZERO)),
+        "buying_power_bdt": effective_bp_bdt,
         "dse_index": passive_feed.get_market_index() if passive_feed else {},
-        "broker_mirror_account": passive_feed.get_account_summary().to_dict() if passive_feed else {},
+        "broker_mirror_account": mirror_acct_dict,
         "broker_orders": passive_feed.get_broker_order_list() if passive_feed else [],
-        "broker_holdings": [
-            h.to_dict() if hasattr(h, "to_dict") else dict(vars(h))
-            for h in passive_feed.get_all_holdings().values()
-        ] if passive_feed else [],
+        "broker_holdings": enriched_holdings,
         "summary": metrics_dict,
         "last_market_sync": state.clock_date.isoformat(),
         "notice": "All prices/scenarios/trades are synthetic. No live orders. No guaranteed recovery or returns.",

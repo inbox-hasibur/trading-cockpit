@@ -262,6 +262,122 @@ class TradeXpressLiveExecutor:
         await asyncio.sleep(random.uniform(0.10, 0.25))
         await locator.type(text, delay=random.randint(55, 125))
 
+    def _record_live_submission(
+        self,
+        clean_sym: str,
+        tx_sym: str,
+        side_up: str,
+        quantity: int,
+        l_price: Decimal,
+        order_value: float,
+        toast_txt: str,
+        actor: str,
+        idempotency_key: str | None,
+        transport: str = "EXTENSION",
+        session: Any | None = None,
+    ) -> dict[str, Any]:
+        """Records confirmed Stage 2 TradeXpress execution in idempotency store and checkpoints."""
+        order_ref = f"LIVE-{clean_sym}-{side_up}-{int(quantity)}"
+
+        def _write_in_session(s: Any) -> dict[str, Any]:
+            st = portfolio_state(s)
+            res_payload = {
+                "status": "SUBMITTED_LIVE",
+                "execution_venue": "TRADEXPRESS_LIVE",
+                "transport": transport,
+                "order_ref": order_ref,
+                "symbol": clean_sym,
+                "tradexpress_symbol": tx_sym,
+                "side": side_up,
+                "quantity": int(quantity),
+                "limit_price": float(l_price),
+                "order_value": order_value,
+                "toast": toast_txt,
+                "actor": actor,
+                "submitted_at": utc_now_iso(),
+            }
+            if idempotency_key and not s.get(OrderIdempotencyKey, idempotency_key):
+                s.add(
+                    OrderIdempotencyKey(
+                        idempotency_key=idempotency_key,
+                        symbol=clean_sym,
+                        side=side_up,
+                        quantity=int(quantity),
+                        price=l_price,
+                        response_payload=res_payload,
+                    )
+                )
+            CheckpointManager.create_checkpoint(
+                session=s,
+                state=st,
+                action=f"LIVE_ORDER_{side_up}",
+                actor=actor,
+                description=f"TradeXpress Stage 2 ({transport}) {side_up} {tx_sym} {quantity} @ ৳{l_price:.2f} (Toast: {toast_txt or 'Dispatched'})",
+            )
+            s.flush()
+            return res_payload
+
+        if session is not None:
+            return _write_in_session(session)
+        with self.database.write() as write_session:
+            return _write_in_session(write_session)
+
+    async def _execute_via_extension(
+        self,
+        clean_sym: str,
+        tx_sym: str,
+        side_up: str,
+        quantity: int,
+        l_price: Decimal,
+        preflight: dict[str, Any],
+        actor: str,
+        idempotency_key: str | None,
+        session: Any | None = None,
+    ) -> dict[str, Any]:
+        """Dispatches humanized 2-step execution through connected TradeXpress Edge Extension."""
+        cmd_id, ev = self.feed.enqueue_extension_order(
+            symbol=clean_sym,
+            tradexpress_symbol=tx_sym,
+            side=side_up,
+            quantity=int(quantity),
+            limit_price=float(l_price),
+            actor=actor,
+        )
+        signaled = await asyncio.to_thread(ev.wait, 25.0)
+        ext_res = self.feed.get_extension_order_result(cmd_id)
+        if not signaled or not ext_res:
+            return {
+                "status": "REJECTED",
+                "execution_venue": "TRADEXPRESS_LIVE",
+                "transport": "EXTENSION",
+                "message": "Extension execution timed out waiting for itrade.lbsbd.com tab response. Ensure the TradeXpress tab is open and reload the extension in edge://extensions.",
+            }
+
+        status_val = str(ext_res.get("status") or "REJECTED").upper()
+        if status_val != "SUBMITTED_LIVE":
+            return {
+                "status": status_val,
+                "execution_venue": "TRADEXPRESS_LIVE",
+                "transport": "EXTENSION",
+                "message": str(ext_res.get("message") or "TradeXpress DOM rejected order."),
+                "modal_text": str(ext_res.get("modal_text") or ""),
+            }
+
+        toast_txt = str(ext_res.get("toast") or "").strip()
+        return self._record_live_submission(
+            clean_sym=clean_sym,
+            tx_sym=tx_sym,
+            side_up=side_up,
+            quantity=quantity,
+            l_price=l_price,
+            order_value=preflight["order_value"],
+            toast_txt=toast_txt,
+            actor=actor,
+            idempotency_key=idempotency_key,
+            transport="EXTENSION",
+            session=session,
+        )
+
     async def execute_live_order(
         self,
         symbol: str,
@@ -272,11 +388,15 @@ class TradeXpressLiveExecutor:
         actor: str = "OPERATOR_MANUAL",
         reason: str = "",
         idempotency_key: str | None = None,
+        session: Any | None = None,
     ) -> dict[str, Any]:
-        """2-Step Live TradeXpress Execution (`confirm=False` preview, `confirm=True` CDP 2-step click)."""
+        """2-Step Live TradeXpress Execution via CDP or connected Edge Extension."""
         l_price = round_price(decimal(limit_price))
-        preflight = self.validate_preflight(symbol, side, quantity, l_price)
+        preflight = self.validate_preflight(symbol, side, quantity, l_price, session=session)
         cdp_info = await probe_cdp_tradexpress_session(self.cdp_url)
+        ext_ready = bool(self.feed and hasattr(self.feed, "is_extension_execution_ready") and self.feed.is_extension_execution_ready())
+        cdp_ready = bool(cdp_info.get("connected") and cdp_info.get("has_tradexpress_tab"))
+        transport = "CDP" if cdp_ready else ("EXTENSION" if ext_ready else "NONE")
 
         if not preflight["ok"]:
             return {
@@ -285,6 +405,8 @@ class TradeXpressLiveExecutor:
                 "confirm_required": False,
                 **preflight,
                 "cdp": cdp_info,
+                "extension_ready": ext_ready,
+                "transport": transport,
                 "message": "; ".join(preflight["errors"]),
             }
 
@@ -294,23 +416,15 @@ class TradeXpressLiveExecutor:
                 "execution_venue": "TRADEXPRESS_LIVE",
                 "confirm_required": True,
                 "cdp": cdp_info,
+                "extension_ready": ext_ready,
+                "transport": transport,
                 **preflight,
                 "message": (
-                    f"READY FOR TRADEXPRESS LIVE 2-STEP EXECUTION: {preflight['side']} "
+                    f"READY FOR TRADEXPRESS LIVE 2-STEP EXECUTION ({transport}): {preflight['side']} "
                     f"{preflight['quantity']} {preflight['tradexpress_symbol']} @ ৳{preflight['limit_price']:.2f}"
-                    if cdp_info.get("has_tradexpress_tab")
-                    else f"Preview valid, but {cdp_info.get('reason')}"
+                    if transport != "NONE"
+                    else f"Preview valid, but neither Edge Extension nor {cdp_info.get('reason')}"
                 ),
-            }
-
-        if not cdp_info.get("connected") or not cdp_info.get("has_tradexpress_tab"):
-            return {
-                "status": "REJECTED",
-                "execution_venue": "TRADEXPRESS_LIVE",
-                "errors": [cdp_info.get("reason") or "CDP browser not connected to itrade.lbsbd.com."],
-                "cdp": cdp_info,
-                **preflight,
-                "message": cdp_info.get("reason") or "CDP browser not connected to itrade.lbsbd.com.",
             }
 
         clean_sym = preflight["symbol"]
@@ -318,6 +432,32 @@ class TradeXpressLiveExecutor:
         side_up = preflight["side"]
         price_str = f"{float(l_price):.2f}"
         qty_str = str(int(quantity))
+
+        if transport == "EXTENSION":
+            return await self._execute_via_extension(
+                clean_sym=clean_sym,
+                tx_sym=tx_sym,
+                side_up=side_up,
+                quantity=quantity,
+                l_price=l_price,
+                preflight=preflight,
+                actor=actor,
+                idempotency_key=idempotency_key,
+                session=session,
+            )
+
+        if transport != "CDP":
+            err_msg = "TradeXpress Extension & CDP port 9222 are offline. Keep itrade.lbsbd.com open with the TradeXpress Mirror extension active (and reload it in edge://extensions if recently updated)."
+            return {
+                "status": "REJECTED",
+                "execution_venue": "TRADEXPRESS_LIVE",
+                "errors": [err_msg],
+                "cdp": cdp_info,
+                "extension_ready": ext_ready,
+                "transport": transport,
+                **preflight,
+                "message": err_msg,
+            }
 
         try:
             from playwright.async_api import async_playwright
@@ -494,42 +634,16 @@ class TradeXpressLiveExecutor:
                     toast_txt = (await loc.inner_text()).strip()
                     break
 
-            order_ref = f"LIVE-{clean_sym}-{side_up}-{int(quantity)}"
-            # Record checkpoint + idempotency in local DB
-            with self.database.write() as session:
-                st = portfolio_state(session)
-                res_payload = {
-                    "status": "SUBMITTED_LIVE",
-                    "execution_venue": "TRADEXPRESS_LIVE",
-                    "order_ref": order_ref,
-                    "symbol": clean_sym,
-                    "tradexpress_symbol": tx_sym,
-                    "side": side_up,
-                    "quantity": int(quantity),
-                    "limit_price": float(l_price),
-                    "order_value": preflight["order_value"],
-                    "toast": toast_txt,
-                    "actor": actor,
-                    "submitted_at": utc_now_iso(),
-                }
-                if idempotency_key and not session.get(OrderIdempotencyKey, idempotency_key):
-                    session.add(
-                        OrderIdempotencyKey(
-                            idempotency_key=idempotency_key,
-                            symbol=clean_sym,
-                            side=side_up,
-                            quantity=int(quantity),
-                            price=l_price,
-                            response_payload=res_payload,
-                        )
-                    )
-                CheckpointManager.create_checkpoint(
-                    session=session,
-                    state=st,
-                    action=f"LIVE_ORDER_{side_up}",
-                    actor=actor,
-                    description=f"TradeXpress Stage 2 {side_up} {tx_sym} {quantity} @ ৳{l_price:.2f} (Toast: {toast_txt or 'Dispatched'})",
-                )
-                session.flush()
-
-            return res_payload
+            return self._record_live_submission(
+                clean_sym=clean_sym,
+                tx_sym=tx_sym,
+                side_up=side_up,
+                quantity=quantity,
+                l_price=l_price,
+                order_value=preflight["order_value"],
+                toast_txt=toast_txt,
+                actor=actor,
+                idempotency_key=idempotency_key,
+                transport="CDP",
+                session=session,
+            )

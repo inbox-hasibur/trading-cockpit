@@ -94,6 +94,41 @@ class AutoTrader:
     ) -> dict | None:
         if session is not None:
             state = portfolio_state(session)
+            is_tx_live = getattr(state, "execution_venue", "") == "TRADEXPRESS_LIVE" and getattr(state, "execution_venue", "") != "DEMO"
+            if is_tx_live:
+                from backend.adapters.tradexpress.live_executor import TradeXpressLiveExecutor
+                from backend.adapters.tradexpress.passive_feed import get_global_passive_feed
+
+                feed = get_global_passive_feed(self.database)
+                live_exec = TradeXpressLiveExecutor(self.database, self.settings, feed=feed)
+                coro = live_exec.execute_live_order(
+                    symbol=symbol,
+                    side=side,
+                    quantity=quantity,
+                    limit_price=price,
+                    confirm=True,
+                    actor="AUTOTRADER",
+                    reason=reason or f"AutoTrader {side} execution",
+                    session=session,
+                )
+                try:
+                    loop = asyncio.get_running_loop()
+                    if loop.is_running():
+                        import concurrent.futures
+
+                        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                            live_res = pool.submit(asyncio.run, coro).result()
+                    else:
+                        live_res = loop.run_until_complete(coro)
+                except RuntimeError:
+                    live_res = asyncio.run(coro)
+                if not isinstance(live_res, dict) or live_res.get("status") != "SUBMITTED_LIVE":
+                    raise RuntimeError(
+                        (live_res.get("message") if isinstance(live_res, dict) else None)
+                        or "TradeXpress live execution rejected."
+                    )
+                return live_res
+
             is_sh = (getattr(state, "execution_venue", "") == "SHADOW_DUMMY" or getattr(state, "mode", "") == "SHADOW") and getattr(state, "execution_venue", "") != "DEMO" and getattr(state, "mode", "") != "LIVE"
             if is_sh:
                 from backend.adapters.tradexpress.passive_feed import get_global_passive_feed
@@ -457,8 +492,8 @@ class AutoTrader:
                     logger.info("AutoTrader sell skipped via persisted idempotency key: %s", sell_idem_key)
                     continue
 
-                # In non-DEMO mode, submit to executor first and verify fill before local ledger update
-                if getattr(self.adapter, "mode", "DEMO") != "DEMO":
+                # In non-DEMO or TRADEXPRESS_LIVE mode, submit to executor first and verify fill before local ledger update
+                if getattr(self.adapter, "mode", "DEMO") != "DEMO" or getattr(state, "execution_venue", "") == "TRADEXPRESS_LIVE":
                     try:
                         self._dispatch_order(
                             symbol=lot.symbol,
@@ -738,8 +773,8 @@ class AutoTrader:
                 logger.info("AutoTrader buy skipped via persisted idempotency key: %s", buy_idem_key)
                 continue
 
-            # In non-DEMO mode, submit to executor first and verify fill before local ledger update
-            if getattr(self.adapter, "mode", "DEMO") != "DEMO":
+            # In non-DEMO or TRADEXPRESS_LIVE mode, submit to executor first and verify fill before local ledger update
+            if getattr(self.adapter, "mode", "DEMO") != "DEMO" or getattr(state, "execution_venue", "") == "TRADEXPRESS_LIVE":
                 try:
                     self._dispatch_order(
                         symbol=company.symbol,

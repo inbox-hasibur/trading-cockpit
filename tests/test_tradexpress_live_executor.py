@@ -230,6 +230,136 @@ def test_live_order_endpoint_and_hermes_k_order_routing(live_test_env):
         assert k_data["dry_run"] is True
     finally:
         with feed._lock:
+            feed._quotes.clear()
             feed._holdings.clear()
             feed._broker_order_list.clear()
             feed._account_summary = AccountSummary()
+
+
+def test_extension_order_bridge_buy_sell_and_live_pie_enrichment(live_test_env):
+    """Verifies manual & Hermes/AutoTrader 2-step execution works over Extension Bridge when CDP 9222 is offline,
+    and build_snapshot enriches zero-price broker_holdings for real Pie Chart + Buying Power + Gain/Loss."""
+    import threading
+    import time
+    from backend.adapters.tradexpress.passive_feed import get_global_passive_feed
+    from backend.portfolio import build_snapshot
+
+    client, db, _settings = live_test_env
+    feed = get_global_passive_feed(db)
+    try:
+        with feed._lock:
+            feed._quotes.clear()
+        # 1. Extension heartbeat active (no CDP port 9222)
+        feed.update_ingest_telemetry(source="EDGE_EXTENSION_PASSIVE", dse_status="Trading", active_tab="Account Summary")
+        feed.update_account_summary(AccountSummary(buying_power=Decimal("184.00"), cash_balance=Decimal("184.00")))
+        # Seed holding matching TradeXpress screenshot where market_price was 0 in cached row, LTP 6.00 live
+        feed.update_holdings([
+            PortfolioHolding(
+                symbol="EXIM1STMF",
+                total_qty=30,
+                available_dse_qty=30,
+                pending_holding_qty=0,
+                buy_pending_qty=0,
+                sell_pending_qty=0,
+                avg_cost=Decimal("5.60"),
+                market_price=Decimal("0.00"),
+            )
+        ])
+        with db.write() as s:
+            exim = s.get(CompanyProfile, "EXIM1STMF")
+            exim.last_price = Decimal("6.00")
+            s.flush()
+
+        # Verify build_snapshot enriches holdings valuation (30 * 6.00 = 180.00), gain (+12.00), BP (184.00)
+        snap = build_snapshot(db, _settings)
+        assert snap["buying_power_bdt"] == 184.0
+        assert snap["broker_mirror_account"]["holdings_market_value"] == 180.0
+        assert snap["broker_mirror_account"]["unrealized_pnl"] == 12.0
+        assert snap["broker_holdings"][0]["market_price"] == 6.0
+        assert snap["broker_holdings"][0]["market_value"] == 180.0
+        assert snap["broker_holdings"][0]["gain_loss"] == 12.0
+
+        with patch(
+            "backend.adapters.tradexpress.live_executor.probe_cdp_tradexpress_session",
+            new=AsyncMock(return_value={"connected": False, "has_tradexpress_tab": False, "reason": "CDP port 9222 offline"}),
+        ):
+            # 2. Preview shows transport == EXTENSION & extension_ready == True even with CDP offline
+            prev = client.post(
+                "/api/tradexpress/live-order",
+                json={"symbol": "EXIM1STMF", "side": "BUY", "quantity": 2, "price": 6.00, "confirm": False},
+            )
+            assert prev.status_code == 200, prev.text
+            pdata = prev.json()
+            assert pdata["status"] == "PREVIEW"
+            assert pdata["extension_ready"] is True
+            assert pdata["transport"] == "EXTENSION"
+
+            # 3. Simulated Extension Worker polls /live-order/pending and completes humanized 2-step BUY & SELL
+            seen_commands: list[dict] = []
+
+            def _sim_extension_worker():
+                deadline = time.time() + 6.0
+                while time.time() < deadline and len(seen_commands) < 2:
+                    r = client.get("/api/tradexpress/live-order/pending")
+                    if r.status_code == 200:
+                        cmd = (r.json() or {}).get("command")
+                        if cmd:
+                            seen_commands.append(cmd)
+                            client.post(
+                                "/api/tradexpress/live-order/result",
+                                json={
+                                    "command_id": cmd["command_id"],
+                                    "status": "SUBMITTED_LIVE",
+                                    "toast": f"{cmd['side']} {cmd['tradexpress_symbol']} : {cmd['quantity']} @ {cmd['limit_price']:.2f} : Filled",
+                                },
+                            )
+                    time.sleep(0.05)
+
+            worker = threading.Thread(target=_sim_extension_worker, daemon=True)
+            worker.start()
+
+            # Manual UI BUY 2 @ 6.00
+            buy_res = client.post(
+                "/api/tradexpress/live-order",
+                json={"symbol": "EXIM1STMF", "side": "BUY", "quantity": 2, "price": 6.00, "confirm": True},
+            )
+            assert buy_res.status_code == 200, buy_res.text
+            bjson = buy_res.json()
+            assert bjson["status"] == "SUBMITTED_LIVE"
+            assert bjson["transport"] == "EXTENSION"
+            assert "Filled" in bjson["toast"]
+
+            # Hermes / AutoTrader SELL 2 @ 6.00 over /k/order
+            auth = {"X-Kernel-Token": "test-live-kernel-token"}
+            sell_res = client.post(
+                "/k/order",
+                headers=auth,
+                json={
+                    "idempotency_key": "hermes_ext_sell_2",
+                    "symbol": "EXIM1STMF",
+                    "side": "SELL",
+                    "quantity": 2,
+                    "price": 6.00,
+                    "dry_run": False,
+                    "operator_confirmed": True,
+                },
+            )
+            worker.join(timeout=3.0)
+            assert sell_res.status_code == 200, sell_res.text
+            sjson = sell_res.json()
+            assert sjson["status"] == "SUBMITTED_LIVE"
+            assert sjson["transport"] == "EXTENSION"
+            assert len(seen_commands) == 2
+            assert seen_commands[0]["side"] == "BUY"
+            assert seen_commands[1]["side"] == "SELL"
+    finally:
+        with feed._lock:
+            feed._quotes.clear()
+            feed._holdings.clear()
+            feed._broker_order_list.clear()
+            feed._account_summary = AccountSummary()
+            feed._order_commands.clear()
+            feed._order_command_events.clear()
+            feed._order_command_results.clear()
+            feed._last_ingest_epoch = 0.0
+            feed._bridge_source = "OFFLINE"

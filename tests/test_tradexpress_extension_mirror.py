@@ -83,6 +83,18 @@ def test_static_safety_scan_zero_forbidden():
     assert "ibroker.lbsbd.com" not in bg_js, "background.js must NEVER target ibroker.lbsbd.com"
 
 
+def test_order_executor_touchpoint2_zero_ban_invariants():
+    exec_path = Path("extension/tradexpress_mirror/order_executor.js")
+    assert exec_path.exists(), "order_executor.js must exist for Stage 2 humanized execution"
+    exec_js = exec_path.read_text(encoding="utf-8")
+    assert "_verifyModalReadBack" in exec_js, "order_executor.js must enforce Step 2 Read-Back verification"
+    assert "#confirmationPopup-8-1-1-1" in exec_js, "order_executor.js must verify Confirmation Popup before confirming"
+    assert ".reload(" not in exec_js
+    assert "location.href" not in exec_js
+    assert "document.cookie" not in exec_js
+    assert "password" not in exec_js.lower()
+
+
 def test_extension_passive_ingest_endpoint_and_status(client: TestClient, test_db_and_settings):
     test_db, _ = test_db_and_settings
     payload = {

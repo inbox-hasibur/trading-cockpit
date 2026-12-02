@@ -10,6 +10,8 @@
 
 const LOCAL_INGEST_URL = 'http://127.0.0.1:8000/api/tradexpress/passive-ingest';
 const LOCAL_NET_TAP_URL = 'http://127.0.0.1:8000/api/tradexpress/passive-net-tap';
+const LOCAL_PENDING_ORDER_URL = 'http://127.0.0.1:8000/api/tradexpress/live-order/pending';
+const LOCAL_ORDER_RESULT_URL = 'http://127.0.0.1:8000/api/tradexpress/live-order/result';
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.storage.local.set({
@@ -133,6 +135,37 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         sendResponse({ success: false, error: String(err) });
       });
 
+    return true;
+  }
+
+  if (message && message.type === 'POLL_ORDER_COMMAND') {
+    fetch(LOCAL_PENDING_ORDER_URL, { method: 'GET', cache: 'no-store' })
+      .then(async (r) => {
+        if (!r.ok) {
+          sendResponse({ ok: false, command: null });
+          return;
+        }
+        const data = await r.json();
+        sendResponse({ ok: true, command: data && data.command ? data.command : null });
+      })
+      .catch(() => sendResponse({ ok: false, command: null }));
+    return true;
+  }
+
+  if (message && message.type === 'LIVE_ORDER_RESULT') {
+    fetch(LOCAL_ORDER_RESULT_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Hummingbird-Source': 'EDGE_EXTENSION_PASSIVE',
+      },
+      body: JSON.stringify(message.result || {}),
+    })
+      .then(async (r) => {
+        const data = r.ok ? await r.json() : {};
+        sendResponse({ ok: r.ok, data });
+      })
+      .catch((err) => sendResponse({ ok: false, error: String(err) }));
     return true;
   }
 });

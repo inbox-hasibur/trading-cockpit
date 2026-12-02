@@ -855,6 +855,9 @@ async def post_order(
                     "expires_at": time.time() + 300,
                 }
                 cdp_probe = await probe_cdp_tradexpress_session()
+                ext_ready = bool(live_feed and hasattr(live_feed, "is_extension_execution_ready") and live_feed.is_extension_execution_ready())
+                bridge_ready = bool(cdp_probe.get("has_tradexpress_tab") or ext_ready)
+                transport = "CDP" if cdp_probe.get("has_tradexpress_tab") else ("EXTENSION" if ext_ready else "NONE")
                 return {
                     "dry_run": True,
                     "status": "VALIDATED",
@@ -871,11 +874,13 @@ async def post_order(
                     "estimated_net": preflight.get("net_value", 0.0),
                     "trading_mode": cur_mode,
                     "execution_venue": "TRADEXPRESS_LIVE",
-                    "cdp_ready": bool(cdp_probe.get("has_tradexpress_tab")),
+                    "cdp_ready": bridge_ready,
+                    "extension_ready": ext_ready,
+                    "transport": transport,
                     "cdp_reason": cdp_probe.get("reason", ""),
                     "cap_usage": {
                         "side": side,
-                        "summary": f"Stage 2 TRADEXPRESS_LIVE · Est Fee: ৳{preflight.get('estimated_fee', 0.0):.2f} · CDP Ready: {bool(cdp_probe.get('has_tradexpress_tab'))}",
+                        "summary": f"Stage 2 TRADEXPRESS_LIVE ({transport}) · Est Fee: ৳{preflight.get('estimated_fee', 0.0):.2f} · Bridge Ready: {bridge_ready}",
                     },
                     "note": "Dry run validated for Stage 2 TradeXpress Live 2-Step Execution. Click Confirm to dispatch on itrade.lbsbd.com.",
                 }

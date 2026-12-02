@@ -455,10 +455,10 @@
     }
     if (subtitle) {
       if (useLive) {
-        const cdpReady = data.cdp && data.cdp.has_tradexpress_tab;
-        subtitle.textContent = cdpReady
-          ? `${data.symbol} | DSE | STAGE 2 LIVE · 2-STEP CDP READY`
-          : `${data.symbol} | DSE | STAGE 2 LIVE (⚠ Launch Edge CDP 9222 first)`;
+        const cdpReady = Boolean(data.cdp && data.cdp.has_tradexpress_tab);
+        const extReady = Boolean(data.extension_ready || data.transport === "EXTENSION");
+        const modeTag = cdpReady ? "CDP READY" : (extReady ? "EXTENSION READY" : "⚠ Open TradeXpress tab with Extension");
+        subtitle.textContent = `${data.symbol} | DSE | STAGE 2 LIVE · 2-STEP ${modeTag}`;
       } else {
         subtitle.textContent = `${data.symbol} | DSE | Main (SHADOW DUMMY — 0 BDT RISK)`;
       }
@@ -485,8 +485,14 @@
     if (!preview) return;
 
     const modal = document.getElementById("tx-confirm-order-modal");
+    const submitBtn = document.getElementById("tx-confirm-submit-btn");
+    const prevBtnText = submitBtn ? submitBtn.textContent : "";
     const useLive = Boolean(preview._useLive || preview.execution_venue === "TRADEXPRESS_LIVE");
     const endpoint = useLive ? "/api/tradexpress/live-order" : "/api/tradexpress/shadow-order";
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = useLive ? "Executing 2-Step…" : "Submitting…";
+    }
     try {
       const res = await fetch(endpoint, {
         method: "POST",
@@ -523,6 +529,11 @@
     } catch (err) {
       if (modal) modal.close();
       showToast(`Execution error: ${err.message}`, true);
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        if (prevBtnText) submitBtn.textContent = prevBtnText;
+      }
     }
   }
 
@@ -757,8 +768,12 @@
     }
 
     if (bridgeStats) {
+      const execReadyTxt = data.live_executor_ready
+        ? '<span class="positive">● 2-STEP LIVE READY (' + (data.extension_executor_ready ? 'Edge Extension' : 'CDP') + ')</span>'
+        : '<span class="muted">Offline</span>';
       bridgeStats.innerHTML = `
         <div class="tx-tab-status-row"><span>Active Source</span><span>${isExtLive ? '<span class="positive">● EDGE EXTENSION PASSIVE</span>' : (isSpyLive ? '<span class="positive">● CDP SPY (PORT 9222)</span>' : '<span class="muted">OFFLINE</span>')}</span></div>
+        <div class="tx-tab-status-row"><span>Order Execution</span><span>${execReadyTxt}</span></div>
         <div class="tx-tab-status-row"><span>Active Tab</span><span>${data.active_tab || daemon.active_tab || '<span class="muted">None</span>'}</span></div>
         <div class="tx-tab-status-row"><span>DSE Status</span><span><strong>${data.dse_status || "UNKNOWN"}</strong></span></div>
         <div class="tx-tab-status-row"><span>Telemetry Ingested</span><span><small>${data.total_ingests_count || 0} Ingests · ${daemon.dom_syncs_count || 0} DOM · ${daemon.ws_frames_count || 0} WS</small></span></div>
@@ -1090,22 +1105,61 @@
     if (!snapshot) return;
     state.lastSnapshot = snapshot;
 
-    // Buying Power in Topbar & Ticket
+    // Buying Power & Live Broker Mirror Holdings Valuation (H9210 Single Real Truth)
     const venue = snapshot.execution_venue || "TRADEXPRESS_LIVE";
     const hdrTitle = document.getElementById("tx-ticket-header-title");
     if (hdrTitle && state.selectedSymbol) {
       hdrTitle.textContent = `New Order - ${toTradeXpressSymbol(state.selectedSymbol)}`;
     }
 
-    const bp = snapshot.buying_power_bdt !== undefined ? snapshot.buying_power_bdt : ((snapshot.metrics && snapshot.metrics.available_cash) || 0);
+    const metrics = snapshot.metrics || {};
+    const dseIdx = snapshot.dse_index || {};
+    const bm = snapshot.broker_mirror_account || {};
+    const hasMirror = Boolean(bm.last_updated || (bm.buying_power && bm.buying_power > 0) || (bm.cash_balance && bm.cash_balance > 0));
+    const liveBp = (bm.buying_power !== undefined && Number(bm.buying_power) > 0) ? Number(bm.buying_power) : Number(bm.cash_balance || 0);
+    const bp = (venue === "TRADEXPRESS_LIVE" && hasMirror && liveBp > 0)
+      ? liveBp
+      : (snapshot.buying_power_bdt !== undefined ? Number(snapshot.buying_power_bdt) : Number(metrics.available_cash || 0));
+
     setText("tx-hdr-buying-power", formatMoney(bp));
     setText("tx-ticket-bp", formatMoney(bp));
     setText("tx-acct-opt-bp", `Hasibur Rahman · BP ${formatMoney(bp)}`);
 
-    // Gain/Loss in Topbar
-    const metrics = snapshot.metrics || {};
-    const unPnl = metrics.unrealized_pnl || 0;
-    const unPnlPct = metrics.open_cost_basis > 0 ? (unPnl / metrics.open_cost_basis) * 100 : 0;
+    // Live Broker Holdings Valuation & Gain/Loss
+    const compList = Array.isArray(snapshot.companies) ? snapshot.companies : [];
+    const compPriceMap = new Map(compList.map((c) => [c.symbol, Number(c.price ?? c.last_price ?? 0)]));
+    const bhList = Array.isArray(snapshot.broker_holdings) ? snapshot.broker_holdings : [];
+    let mirrorHoldingsVal = 0;
+    let mirrorHoldingsCost = 0;
+    let mirrorHoldingsGain = 0;
+    let hasMirrorHoldings = false;
+    bhList.forEach((h) => {
+      const qty = Number(h.qty ?? h.total_qty ?? 0);
+      if (qty <= 0) return;
+      hasMirrorHoldings = true;
+      const sym = String(h.symbol || "").toUpperCase();
+      const px = [h.market_price, compPriceMap.get(sym), h.ltp, h.avg_cost]
+        .map((v) => Number(v || 0))
+        .find((n) => Number.isFinite(n) && n > 0) || 0;
+      const mv = Number(h.market_value || 0) > 0 ? Number(h.market_value) : qty * px;
+      const cv = Number(h.cost_value || 0) > 0 ? Number(h.cost_value) : qty * Number(h.avg_cost || 0);
+      const gl = (h.gain_loss !== null && h.gain_loss !== undefined) ? Number(h.gain_loss) : (cv > 0 ? mv - cv : 0);
+      mirrorHoldingsVal += mv;
+      mirrorHoldingsCost += cv;
+      mirrorHoldingsGain += gl;
+    });
+
+    const useMirrorGl = venue === "TRADEXPRESS_LIVE" && (hasMirrorHoldings || bm.unrealized_pnl !== undefined);
+    const unPnl = useMirrorGl
+      ? (bm.unrealized_pnl !== undefined ? Number(bm.unrealized_pnl) : mirrorHoldingsGain)
+      : Number(metrics.unrealized_pnl || 0);
+    const unPnlCost = useMirrorGl
+      ? (bm.holdings_cost_value !== undefined ? Number(bm.holdings_cost_value) : mirrorHoldingsCost)
+      : Number(metrics.open_cost_basis || 0);
+    const unPnlPct = useMirrorGl && bm.unrealized_pnl_pct !== undefined
+      ? Number(bm.unrealized_pnl_pct)
+      : (unPnlCost > 0 ? (unPnl / unPnlCost) * 100 : 0);
+
     const glEl = document.getElementById("tx-hdr-gain-loss");
     if (glEl) {
       glEl.textContent = `${unPnl >= 0 ? "+" : ""}${formatMoney(unPnl)} (${formatPct(unPnlPct)})`;
@@ -1113,7 +1167,6 @@
     }
 
     // Topbar DSEX index & DirectFN Market Banner strip
-    const dseIdx = snapshot.dse_index;
     const dsexItem = document.getElementById("tx-hdr-dsex-item");
     const dsexVal = document.getElementById("tx-hdr-dsex-val");
     if (dseIdx && dseIdx.dsex_value && dsexItem && dsexVal) {
@@ -1126,9 +1179,6 @@
     updateBottomDockSummary();
 
     // Account Summary values (Single Real H9210 Live Mirror; never fake)
-    const bm = snapshot.broker_mirror_account || {};
-    const hasMirror = Boolean(bm.last_updated || (bm.buying_power && bm.buying_power > 0) || (bm.cash_balance && bm.cash_balance > 0));
-    const liveBp = (bm.buying_power !== undefined && bm.buying_power > 0) ? bm.buying_power : (bm.cash_balance || 0);
     setText("tx-acc-customer-no", bm.customer_number || "H9210");
     setText("tx-acc-settled-cash", hasMirror ? formatMoney(bm.cash_balance || 0) : "—");
     setText("tx-acc-buying-power", hasMirror ? formatMoney(liveBp || bp || 0) : (bp > 0 ? formatMoney(bp) : "—"));
@@ -1137,7 +1187,7 @@
     setText("tx-acc-unsettled-sales", hasMirror ? formatMoney(bm.unsettled_sales || 0) : "—");
     setText("tx-acc-withdrawable", hasMirror ? formatMoney(bm.cash_available_for_withdrawal || bm.cash_balance || 0) : "—");
     setText("tx-acc-realized-pnl", formatMoney(metrics.realized_pnl || 0));
-    setText("tx-acc-unrealized-pnl", formatMoney(metrics.unrealized_pnl || 0));
+    setText("tx-acc-unrealized-pnl", formatMoney(unPnl || 0));
 
     // Update Market Watch "Curve N" counter dynamically when real curves are present
     if (Array.isArray(snapshot.companies)) {
@@ -1165,14 +1215,6 @@
     }
 
     // Pie chart (uses live H9210 cash + broker_holdings value when available, falling back to kernel metrics)
-    const bhList = Array.isArray(snapshot.broker_holdings) ? snapshot.broker_holdings : [];
-    const mirrorHoldingsVal = bhList.reduce((acc, h) => {
-      const mv = Number(h.market_value || 0);
-      const cv = Number(h.cost_value || 0);
-      const qty = Number(h.qty ?? h.total_qty ?? 0);
-      const px = Number(h.market_price ?? h.ltp ?? h.avg_cost ?? 0);
-      return acc + (mv > 0 ? mv : cv > 0 ? cv : qty * px);
-    }, 0);
     const pieCash = hasMirror
       ? Number(bm.cash_balance ?? liveBp ?? metrics.available_cash ?? 0)
       : Number(metrics.available_cash || 0);

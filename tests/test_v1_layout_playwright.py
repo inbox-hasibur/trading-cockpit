@@ -754,10 +754,11 @@ def test_tradexpress_sprint5i_operator_workflows(cockpit_server):
         buy_submit_bg = page.evaluate("""() => getComputedStyle(document.getElementById('tx-order-submit-btn')).backgroundColor""")
         assert buy_submit_bg == "rgb(11, 74, 60)", f"Buy submit button should use theme green rgb(11, 74, 60), got {buy_submit_bg}"
 
-        # Filled Account Pie Chart
+        # Filled Account Pie Chart (multi-slice Orange + Green when broker holdings or shadow lots exist)
         page.click("#tx-tab-account-summary")
         time.sleep(0.25)
         assert page.locator("#tx-account-donut svg.tx-pie-svg").count() == 1, "Filled TradeXpress Pie Chart SVG missing!"
+        assert page.locator("#tx-account-donut svg.tx-pie-svg path").count() >= 2, "Pie Chart should render both Cash Balance and Holdings slices!"
         page.screenshot(path="scratch/verify_pie_bottom.png")
 
         # Hermes active green highlight & unsquashed Changes pane cards

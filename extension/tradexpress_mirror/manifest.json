@@ -34,7 +34,8 @@
         "https://itrade.lbsbd.com/*"
       ],
       "js": [
-        "content.js"
+        "content.js",
+        "order_executor.js"
       ],
       "run_at": "document_idle"
     }

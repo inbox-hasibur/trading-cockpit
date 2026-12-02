@@ -1,6 +1,6 @@
 # 🗺️ Humming Bird Trading Cockpit V1 — Frontend Architecture & Contract Map
 
-> **Auto-Generated on:** `2026-12-02 07:21:22 UTC` via `scripts/generate_frontend_map.py`  
+> **Auto-Generated on:** `2026-12-02 08:05:56 UTC` via `scripts/generate_frontend_map.py`  
 > **Zero-Regression Mandate:** 0 `MISSING_LIGHT_OVERRIDE` CSS issues, 0 Field Contract mismatches.
 
 ---
@@ -244,6 +244,8 @@ Mapping of client functions to active DOM elements and localhost API endpoints:
 
 ### 5.3 Localhost Endpoints Forwarded
 
+- `http://127.0.0.1:8000/api/tradexpress/live-order/pending`
+- `http://127.0.0.1:8000/api/tradexpress/live-order/result`
 - `http://127.0.0.1:8000/api/tradexpress/passive-ingest`
 - `http://127.0.0.1:8000/api/tradexpress/passive-net-tap`
 

@@ -661,24 +661,25 @@
       if (m) labelValues.cash_available_for_withdrawal = parseFloat(m[1].replace(/,/g, ''));
     }
 
-    // Passively read SVG pie % labels inside Account Summary (e.g. 49.5% orange / 50.5% green)
+    // Passively read SVG/DOM/Highcharts pie % labels inside Account Summary (e.g. 49.5% orange / 50.5% green)
     let pieCashPct = null;
     let pieHoldingsPct = null;
     const pieRoot = scopeEl || document;
     const svgPies = pieRoot.querySelectorAll('svg');
     for (const svg of svgPies) {
-      const txtNodes = Array.from(svg.querySelectorAll('text'))
+      const labelNodes = Array.from(svg.querySelectorAll('text, tspan'));
+      const txtNodes = labelNodes
         .map((t) => safeText(t))
         .map((s) => {
           const pm = s.match(/^(\d+(?:\.\d+)?)\s*%$/);
           return pm ? parseFloat(pm[1]) : null;
         })
-        .filter((v) => v !== null && v > 0 && v <= 100);
+        .filter((v, idx, arr) => v !== null && v > 0 && v <= 100 && arr.indexOf(v) === idx);
       if (txtNodes.length >= 2) {
         const sum2 = txtNodes[0] + txtNodes[1];
         if (sum2 >= 98 && sum2 <= 102) {
           const paths = Array.from(svg.querySelectorAll('path'));
-          const orangeLike = (fill) => /(?:eb|ea|ed|ee|ef|f[0-9]|orange|rgb\s*\(\s*2[0-5]\d)/i.test(String(fill || ''));
+          const orangeLike = (fill) => /(?:eb|ea|ed|ee|ef|e[6-9]|f[0-9]|orange|rgb\s*\(\s*2[0-5]\d)/i.test(String(fill || ''));
           if (paths.length >= 2) {
             const p0Fill = paths[0].getAttribute('fill') || '';
             const p1Fill = paths[1].getAttribute('fill') || '';
@@ -691,7 +692,6 @@
             }
           }
           if (pieCashPct === null) {
-            // Standard DirectFN layout: right/first slice is Cash (green), left/second is Holdings (orange)
             const texts = Array.from(svg.querySelectorAll('text'));
             if (texts.length >= 2) {
               const x0 = parseFloat(texts[0].getAttribute('x') || '0');
@@ -703,10 +703,20 @@
                 pieCashPct = txtNodes[0];
                 pieHoldingsPct = txtNodes[1];
               }
+            } else {
+              pieHoldingsPct = txtNodes[0];
+              pieCashPct = txtNodes[1];
             }
           }
           break;
         }
+      }
+    }
+    if (pieCashPct === null && scopeEl) {
+      const pctMatches = Array.from(summaryText.matchAll(/\b(\d{1,2}\.\d)\s*%/g)).map((m) => parseFloat(m[1]));
+      if (pctMatches.length >= 2 && pctMatches[0] + pctMatches[1] >= 98 && pctMatches[0] + pctMatches[1] <= 102) {
+        pieHoldingsPct = pctMatches[0];
+        pieCashPct = pctMatches[1];
       }
     }
 
@@ -816,9 +826,12 @@
 
           chrome.runtime.sendMessage(
             { type: 'PASSIVE_SNAPSHOT', payload },
-            () => {
+            (resp) => {
               if (chrome.runtime.lastError) {
-                // Background worker might be idle or unavailable
+                return;
+              }
+              if (resp && resp.data && resp.data.has_pending_order && typeof window.__hbPollOrderCommands === 'function') {
+                window.__hbPollOrderCommands();
               }
             }
           );
@@ -879,6 +892,9 @@
     });
     bodyObserver.observe(document.body || document.documentElement, { childList: true, subtree: true });
   }
+
+  // Expose passive refresh hook for decoupled Touchpoint 2 order_executor.js
+  window.__hbRunPassiveRead = runPassiveRead;
 
   // Start initial read, observers, and heartbeat
   setTimeout(runPassiveRead, 500);

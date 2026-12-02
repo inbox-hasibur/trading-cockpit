@@ -1,6 +1,6 @@
 # 🗺️ Codebase AST Knowledge Graph & Architecture Radar
 
-> Auto-generated via `scripts/generate_code_map.py` (Zero-dependency stdlib AST inspection) on **2026-12-02 07:21:22 UTC**.
+> Auto-generated via `scripts/generate_code_map.py` (Zero-dependency stdlib AST inspection) on **2026-12-02 08:05:56 UTC**.
 > **Core Strategy Invariants:**
 > - **Strict No-Loss Guarantee:** Never sell at net loss (< 0% net P/L after round-trip 1.00% fees).
 > - **Sequential No-Regret Selling:** 25% / 25% / 25% profit tiers (+1.5%, +3.5%, +6.0% net) + 25% runner.
@@ -95,6 +95,7 @@ trading-cockpit/
 │       ├── content.js
 │       ├── manifest.json
 │       ├── network_tap.js
+│       ├── order_executor.js
 │       ├── popup.html
 │       └── popup.js
 ├── frontend/
@@ -223,11 +224,11 @@ trading-cockpit/
 
 | Extension / Type | File Count | Total Lines of Code | Description |
 | :--- | :--- | :--- | :--- |
-| `.py` | 104 | 35,153 | Python Core Kernel, Engine, Tests & Plugins |
+| `.py` | 104 | 35,600 | Python Core Kernel, Engine, Tests & Plugins |
 | `.css` | 2 | 16,071 | Custom Dark / Light / Terminal Design System |
-| `.js` | 8 | 9,893 | Vanilla ES6+ Reactive Terminal Controller & UI |
-| `.md` | 15 | 6,797 | Architecture & Strategy Documentation |
-| `.json` | 15 | 5,998 | Fixtures & Configuration |
+| `.js` | 9 | 10,272 | Vanilla ES6+ Reactive Terminal Controller & UI |
+| `.md` | 15 | 6,818 | Architecture & Strategy Documentation |
+| `.json` | 15 | 5,999 | Fixtures & Configuration |
 | `.html` | 2 | 2,106 | Single Page Application DOM Structure |
 | `.ps1` | 2 | 199 | Windows PowerShell Automation |
 | `.bat` | 3 | 97 | Batch Launchers |
@@ -235,8 +236,8 @@ trading-cockpit/
 | `.toml` | 1 | 13 | PyProject Configuration |
 | `.txt` | 2 | 11 | Dependency Specifications |
 | `.sh` | 1 | 9 | Shell Scripts |
-| *other* | 18 | 337,657 | Other Configuration, Assets & Dotfiles |
-| **TOTAL** | **174** | **414,039** | *Entire Humming Bird Repository* |
+| *other* | 18 | 335,911 | Other Configuration, Assets & Dotfiles |
+| **TOTAL** | **175** | **413,141** | *Entire Humming Bird Repository* |
 
 ---
 
@@ -264,6 +265,7 @@ trading-cockpit/
 | [`backend/engine/curve_analyzer.py`](/backend/engine/curve_analyzer.py) | 4 | 4 | MEDIUM | `backend/engine/decision_advisor.py`, `backend/engine/signals.py`, `backend/kernel_api.py`, `backend/portfolio.py` |
 | [`backend/hermes_bridge.py`](/backend/hermes_bridge.py) | 4 | 4 | MEDIUM | `backend/main.py`, `backend/portfolio.py`, `backend/routes_hermes.py`, `scripts/preflight.py` |
 | [`backend/adapters/tradexpress/cdp_daemon.py`](/backend/adapters/tradexpress/cdp_daemon.py) | 3 | 3 | MEDIUM | `backend/kernel_api.py`, `backend/main.py`, `backend/routes_tradexpress.py` |
+| [`backend/adapters/tradexpress/live_executor.py`](/backend/adapters/tradexpress/live_executor.py) | 3 | 3 | MEDIUM | `backend/engine/auto_trader.py`, `backend/kernel_api.py`, `backend/routes_tradexpress.py` |
 | [`backend/engine/auto_trader.py`](/backend/engine/auto_trader.py) | 3 | 3 | MEDIUM | `backend/engine/scheduler.py`, `backend/kernel_api.py`, `backend/main.py` |
 | [`backend/engine/circuit_breaker.py`](/backend/engine/circuit_breaker.py) | 3 | 3 | MEDIUM | `backend/engine/auto_trader.py`, `backend/kernel_api.py`, `backend/main.py` |
 | [`backend/engine/telegram_bot.py`](/backend/engine/telegram_bot.py) | 3 | 3 | MEDIUM | `backend/engine/circuit_breaker.py`, `backend/engine/heartbeat.py`, `backend/main.py` |
@@ -273,7 +275,6 @@ trading-cockpit/
 | [`backend/adapters/stocknow_executor.py`](/backend/adapters/stocknow_executor.py) | 2 | 2 | MEDIUM | `backend/adapters/stocknow_adapter.py`, `backend/kernel_api.py` |
 | [`backend/adapters/stocknow_portfolio_sync.py`](/backend/adapters/stocknow_portfolio_sync.py) | 2 | 2 | MEDIUM | `backend/kernel_api.py`, `backend/routes_stocknow.py` |
 | [`backend/adapters/stocknow_write_guard.py`](/backend/adapters/stocknow_write_guard.py) | 2 | 2 | MEDIUM | `backend/adapters/stocknow_api.py`, `backend/adapters/stocknow_executor.py` |
-| [`backend/adapters/tradexpress/live_executor.py`](/backend/adapters/tradexpress/live_executor.py) | 2 | 2 | MEDIUM | `backend/kernel_api.py`, `backend/routes_tradexpress.py` |
 | [`backend/engine/agent_actions.py`](/backend/engine/agent_actions.py) | 2 | 2 | MEDIUM | `backend/engine/auto_trader.py`, `backend/kernel_api.py` |
 | [`backend/engine/decision_advisor.py`](/backend/engine/decision_advisor.py) | 2 | 2 | MEDIUM | `backend/kernel_api.py`, `backend/routes_tradexpress.py` |
 | [`backend/engine/heartbeat.py`](/backend/engine/heartbeat.py) | 2 | 2 | MEDIUM | `backend/main.py`, `scripts/check_heartbeat.py` |
@@ -337,7 +338,7 @@ Shows intra-repo module dependencies within `backend/`, `plugins/`, and `scripts
 | [`backend/database.py`](/backend/database.py) | `backend.config.utc_now_iso` |
 | [`backend/engine/__init__.py`](/backend/engine/__init__.py) | *Independent Core Module* |
 | [`backend/engine/agent_actions.py`](/backend/engine/agent_actions.py) | `backend.config.Settings`, `backend.config.get_active_target_portfolio`, `backend.database.CanaryThesis`, `backend.database.CompanyProfile`, `backend.database.CustomRule`, `backend.database.DecisionLog`, `backend.database.PortfolioState`, `backend.database.TaxLot`, `backend.database.TradeLog`, `backend.engine.money.ZERO`, `backend.engine.money.allocated_basis`, `backend.engine.money.decimal`, `backend.engine.money.money`, `backend.engine.money.price`, `backend.engine.money.purchase_amount`, `backend.engine.money.sale_amount`, `backend.engine.money.whole_shares`, `backend.engine.t2_ledger.TradingCalendar`, `backend.engine.t2_ledger.assert_ledger`, `backend.engine.t2_ledger.bucket_balances` |
-| [`backend/engine/auto_trader.py`](/backend/engine/auto_trader.py) | `backend.adapters.stocknow_adapter.StockNowAdapter`, `backend.adapters.tradexpress.passive_feed.get_global_passive_feed`, `backend.adapters.tradexpress.shadow_simulator.TradeXpressShadowSimulator`, `backend.config.Settings`, `backend.config.get_active_target_portfolio`, `backend.config.get_allowed_portfolios`, `backend.database.AutomationCycle`, `backend.database.CompanyProfile`, `backend.database.CustomRule`, `backend.database.CycleRequestKey`, `backend.database.Database`, `backend.database.DecisionLog`, `backend.database.OrderIdempotencyKey`, `backend.database.TaxLot`, `backend.database.TradeLearningLog`, `backend.database.TradeLog`, `backend.database.portfolio_state`, `backend.engine.agent_actions.check_canary_theses`, `backend.engine.circuit_breaker.record_circuit_failure`, `backend.engine.circuit_breaker.record_circuit_success`, `backend.engine.money.HUNDRED`, `backend.engine.money.ZERO`, `backend.engine.money.decimal`, `backend.engine.money.money`, `backend.engine.money.price`, `backend.engine.money.purchase_amount`, `backend.engine.money.whole_shares`, `backend.engine.scheduler.is_dse_market_open`, `backend.engine.sequential_seller.SellState`, `backend.engine.sequential_seller.plan_sale`, `backend.engine.signals.BLOCK_ALL_TRADING`, `backend.engine.signals.assess_company`, `backend.engine.t2_ledger.TradingCalendar`, `backend.engine.t2_ledger.assert_ledger`, `backend.engine.t2_ledger.bucket_balances`, `backend.engine.trading_lock.acquire_trading_lock` |
+| [`backend/engine/auto_trader.py`](/backend/engine/auto_trader.py) | `backend.adapters.stocknow_adapter.StockNowAdapter`, `backend.adapters.tradexpress.live_executor.TradeXpressLiveExecutor`, `backend.adapters.tradexpress.passive_feed.get_global_passive_feed`, `backend.adapters.tradexpress.shadow_simulator.TradeXpressShadowSimulator`, `backend.config.Settings`, `backend.config.get_active_target_portfolio`, `backend.config.get_allowed_portfolios`, `backend.database.AutomationCycle`, `backend.database.CompanyProfile`, `backend.database.CustomRule`, `backend.database.CycleRequestKey`, `backend.database.Database`, `backend.database.DecisionLog`, `backend.database.OrderIdempotencyKey`, `backend.database.TaxLot`, `backend.database.TradeLearningLog`, `backend.database.TradeLog`, `backend.database.portfolio_state`, `backend.engine.agent_actions.check_canary_theses`, `backend.engine.circuit_breaker.record_circuit_failure`, `backend.engine.circuit_breaker.record_circuit_success`, `backend.engine.money.HUNDRED`, `backend.engine.money.ZERO`, `backend.engine.money.decimal`, `backend.engine.money.money`, `backend.engine.money.price`, `backend.engine.money.purchase_amount`, `backend.engine.money.whole_shares`, `backend.engine.scheduler.is_dse_market_open`, `backend.engine.sequential_seller.SellState`, `backend.engine.sequential_seller.plan_sale`, `backend.engine.signals.BLOCK_ALL_TRADING`, `backend.engine.signals.assess_company`, `backend.engine.t2_ledger.TradingCalendar`, `backend.engine.t2_ledger.assert_ledger`, `backend.engine.t2_ledger.bucket_balances`, `backend.engine.trading_lock.acquire_trading_lock` |
 | [`backend/engine/checkpoint.py`](/backend/engine/checkpoint.py) | `backend.database.CompanyProfile`, `backend.database.CustomRule`, `backend.database.KernelStateCheckpoint`, `backend.database.PortfolioState`, `backend.database.TaxLot`, `backend.database.TradeLog`, `backend.engine.money.decimal`, `backend.engine.t2_ledger.assert_ledger` |
 | [`backend/engine/circuit_breaker.py`](/backend/engine/circuit_breaker.py) | `backend.config.Settings`, `backend.database.Database`, `backend.database.DecisionLog`, `backend.database.KernelAuditLog`, `backend.database.portfolio_state`, `backend.engine.telegram_bot.send_telegram_alert`, `backend.engine.telegram_bot.send_telegram_alert_sync` |
 | [`backend/engine/curve_analyzer.py`](/backend/engine/curve_analyzer.py) | `backend.engine.money.HUNDRED`, `backend.engine.money.ZERO`, `backend.engine.money.decimal` |
@@ -804,7 +805,7 @@ Shows intra-repo module dependencies within `backend/`, `plugins/`, and `scripts
 
 | Class | Line Range | Inherits | Docstring / Purpose | Methods Count |
 | :--- | :--- | :--- | :--- | :--- |
-| `TradeXpressLiveExecutor` | `L120–L535` | `object` | Stage 2 (TRADEXPRESS_LIVE) 2-Step Human-Paced Broker Executor over Local CDP. | 6 |
+| `TradeXpressLiveExecutor` | `L120–L649` | `object` | Stage 2 (TRADEXPRESS_LIVE) 2-Step Human-Paced Broker Executor over Local CDP. | 9 |
 
 
 **Methods in `TradeXpressLiveExecutor`:**
@@ -816,7 +817,10 @@ Shows intra-repo module dependencies within `backend/`, `plugins/`, and `scripts
 | `_check_with_session` | `L157–L227` | `(s: Any...)` | `dict[str, Any]` | — | `Decimal`, `append`, `decimal`, `float` |
 | `_human_pause` | `L252–L253` | `(min_s: float=0.35, max_s: float=0.8...)` | `None` | — | `sleep`, `uniform` |
 | `_human_fill` | `L256–L263` | `(locator: Any, text: str...)` | `None` | — | `click`, `press`, `randint`, `sleep` |
-| `execute_live_order` | `L265–L535` | `(self, symbol: str, side: str, quant...)` | `dict[str, Any]` | 2-Step Live TradeXpress Execution (`confirm=False` preview, `confirm=True` CDP 2-step click). | `OrderIdempotencyKey`, `_human_fill`, `_human_pause`, `_parse_money_text` |
+| `_record_live_submission` | `L265–L323` | `(self, clean_sym: str, tx_sym: str, ...)` | `dict[str, Any]` | Records confirmed Stage 2 TradeXpress execution in idempotency store and checkpoints. | `_write_in_session`, `int`, `write` |
+| `_write_in_session` | `L282–L318` | `(s: Any...)` | `dict[str, Any]` | — | `OrderIdempotencyKey`, `add`, `create_checkpoint`, `float` |
+| `_execute_via_extension` | `L325–L379` | `(self, clean_sym: str, tx_sym: str, ...)` | `dict[str, Any]` | Dispatches humanized 2-step execution through connected TradeXpress Edge Extension. | `_record_live_submission`, `enqueue_extension_order`, `float`, `get` |
+| `execute_live_order` | `L381–L649` | `(self, symbol: str, side: str, quant...)` | `dict[str, Any]` | 2-Step Live TradeXpress Execution via CDP or connected Edge Extension. | `_execute_via_extension`, `_human_fill`, `_human_pause`, `_parse_money_text` |
 
 
 #### Standalone Functions
@@ -836,68 +840,74 @@ Shows intra-repo module dependencies within `backend/`, `plugins/`, and `scripts
 
 | Class | Line Range | Inherits | Docstring / Purpose | Methods Count |
 | :--- | :--- | :--- | :--- | :--- |
-| `AccountSummary` | `L47–L75` | `object` | Live account balance telemetry from TradeXpress Account Summary tab. | 1 |
-| `TradeXpressPassiveFeed` | `L344–L976` | `MarketFeedAdapter` | Thread-safe in-memory cache and feed adapter for TradeXpress passive market data. | 31 |
+| `AccountSummary` | `L49–L77` | `object` | Live account balance telemetry from TradeXpress Account Summary tab. | 1 |
+| `TradeXpressPassiveFeed` | `L346–L1061` | `MarketFeedAdapter` | Thread-safe in-memory cache and feed adapter for TradeXpress passive market data. | 37 |
 
 
 **Methods in `AccountSummary`:**
 
 | Method | Line Range | Signature | Return Type | Docstring | Internal Calls |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `to_dict` | `L62–L75` | `(self...)` | `dict[str, Any]` | — | `float` |
+| `to_dict` | `L64–L77` | `(self...)` | `dict[str, Any]` | — | `float` |
 
 
 **Methods in `TradeXpressPassiveFeed`:**
 
 | Method | Line Range | Signature | Return Type | Docstring | Internal Calls |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `__init__` | `L347–L378` | `(self, database: Database | None=Non...)` | `None` | — | `AccountSummary`, `Path`, `RLock`, `_load_mirror_cache` |
-| `_can_persist_mirror_cache` | `L380–L384` | `(self...)` | `bool` | — | `endswith`, `getattr`, `getenv`, `replace` |
-| `_save_mirror_cache` | `L386–L405` | `(self...)` | `None` | — | `_can_persist_mirror_cache`, `debug`, `dict`, `dumps` |
-| `_load_mirror_cache` | `L407–L427` | `(self...)` | `None` | — | `_can_persist_mirror_cache`, `debug`, `exists`, `get` |
-| `update_broker_order_list` | `L429–L454` | `(self, orders: list[dict[str, Any]]...)` | `None` | — | `_save_mirror_cache`, `append`, `float`, `from_tradexpress_symbol` |
-| `get_broker_order_list` | `L456–L458` | `(self...)` | `list[dict[str, Any]]` | — | `list` |
-| `update_order_ticket_depth` | `L460–L463` | `(self, symbol: str, depth_data: dict...)` | `None` | — | `from_tradexpress_symbol` |
-| `get_order_ticket_depth` | `L465–L468` | `(self, symbol: str...)` | `dict[str, Any] | None` | — | `from_tradexpress_symbol`, `get` |
-| `update_market_index` | `L470–L476` | `(self, index_data: dict[str, Any]...)` | `None` | — | `dict`, `items` |
-| `get_market_index` | `L478–L480` | `(self...)` | `dict[str, Any]` | — | `dict` |
-| `set_cdp_connected` | `L482–L484` | `(self, connected: bool...)` | `None` | — | — |
-| `update_ingest_telemetry` | `L486–L502` | `(self, source: str, dse_status: str=...)` | `None` | — | `time`, `utc_now_iso` |
-| `is_bridge_connected` | `L504–L509` | `(self, now_utc: float | None=None...)` | `bool` | — | `time` |
-| `get_telemetry` | `L511–L528` | `(self...)` | `dict[str, Any]` | — | `is_bridge_connected`, `len` |
-| `record_net_tap_events` | `L530–L600` | `(self, events: list[dict[str, Any]]...)` | `dict[str, Any]` | Ingests a batch of passive network tap events, updates stats, and logs to JSONL. | `_try_extract_oms_telemetry`, `add`, `append`, `debug` |
-| `_format_dhaka_ltt` | `L602–L613` | `(self, raw_hhmmss: Any...)` | `str` | Converts DirectFN UTC HHMMSS (e.g. '070544') to Dhaka BST HH:MM:SS. | `int`, `len`, `str`, `sub` |
-| `_merge_quote` | `L615–L652` | `(self, existing: MarketQuote | None,...)` | `MarketQuote` | Non-destructively merges a newer MarketQuote onto existing cached telemetry. | `MarketQuote` |
-| `_try_extract_oms_telemetry` | `L654–L838` | `(self, ev: dict[str, Any], endpoint:...)` | `None` | Passively decodes DSE quotes, index breadth, holdings, balances, and orders from WS/XHR frames. | `AccountSummary`, `Decimal`, `MarketQuote`, `_format_dhaka_ltt` |
-| `get_net_tap_summary` | `L840–L851` | `(self...)` | `dict[str, Any]` | — | `len`, `list`, `sorted` |
-| `update_tab_timestamp` | `L853–L855` | `(self, tab: str, timestamp: float | ...)` | `None` | — | `lower`, `time` |
-| `update_quotes` | `L857–L885` | `(self, quotes: list[MarketQuote]...)` | `None` | — | `_merge_quote`, `append`, `float`, `get` |
-| `get_intraday_series` | `L887–L890` | `(self, symbol: str...)` | `list[dict[str, Any]]` | — | `from_tradexpress_symbol`, `get`, `list` |
-| `update_holdings` | `L892–L896` | `(self, holdings: list[PortfolioHoldi...)` | `None` | — | `_save_mirror_cache` |
-| `update_account_summary` | `L898–L906` | `(self, summary: AccountSummary...)` | `None` | — | `_save_mirror_cache` |
-| `get_account_summary` | `L908–L910` | `(self...)` | `AccountSummary` | — | — |
-| `get_all_holdings` | `L912–L914` | `(self...)` | `dict[str, PortfolioHolding]` | — | `dict` |
-| `get_all_quotes` | `L916–L918` | `(self...)` | `dict[str, MarketQuote]` | — | `dict` |
-| `get_cached_quote` | `L920–L923` | `(self, symbol: str...)` | `MarketQuote | None` | — | `from_tradexpress_symbol`, `get` |
-| `get_quote` | `L925–L958` | `(self, symbol: str...)` | `MarketQuote | None` | — | `Decimal`, `MarketQuote`, `from_tradexpress_symbol`, `get` |
-| `get_quotes` | `L960–L966` | `(self, symbols: list[str]...)` | `dict[str, MarketQuote]` | — | `get_quote` |
-| `get_health_and_guidance` | `L968–L976` | `(self, now_utc: float | None=None...)` | `dict[str, Any]` | — | `get_feed_health_and_guidance`, `is_bridge_connected` |
+| `__init__` | `L349–L383` | `(self, database: Database | None=Non...)` | `None` | — | `AccountSummary`, `Path`, `RLock`, `_load_mirror_cache` |
+| `_can_persist_mirror_cache` | `L385–L389` | `(self...)` | `bool` | — | `endswith`, `getattr`, `getenv`, `replace` |
+| `_save_mirror_cache` | `L391–L410` | `(self...)` | `None` | — | `_can_persist_mirror_cache`, `debug`, `dict`, `dumps` |
+| `_load_mirror_cache` | `L412–L432` | `(self...)` | `None` | — | `_can_persist_mirror_cache`, `debug`, `exists`, `get` |
+| `update_broker_order_list` | `L434–L459` | `(self, orders: list[dict[str, Any]]...)` | `None` | — | `_save_mirror_cache`, `append`, `float`, `from_tradexpress_symbol` |
+| `get_broker_order_list` | `L461–L463` | `(self...)` | `list[dict[str, Any]]` | — | `list` |
+| `update_order_ticket_depth` | `L465–L468` | `(self, symbol: str, depth_data: dict...)` | `None` | — | `from_tradexpress_symbol` |
+| `get_order_ticket_depth` | `L470–L473` | `(self, symbol: str...)` | `dict[str, Any] | None` | — | `from_tradexpress_symbol`, `get` |
+| `update_market_index` | `L475–L481` | `(self, index_data: dict[str, Any]...)` | `None` | — | `dict`, `items` |
+| `get_market_index` | `L483–L485` | `(self...)` | `dict[str, Any]` | — | `dict` |
+| `set_cdp_connected` | `L487–L489` | `(self, connected: bool...)` | `None` | — | — |
+| `update_ingest_telemetry` | `L491–L507` | `(self, source: str, dse_status: str=...)` | `None` | — | `time`, `utc_now_iso` |
+| `is_bridge_connected` | `L509–L514` | `(self, now_utc: float | None=None...)` | `bool` | — | `time` |
+| `is_extension_execution_ready` | `L516–L524` | `(self, now_utc: float | None=None...)` | `bool` | True when the Edge Passive Mirror Extension is actively heartbeating to localhost. | `str`, `time`, `upper` |
+| `enqueue_extension_order` | `L526–L559` | `(self, symbol: str, tradexpress_symb...)` | `tuple[str, threading.Event]` | Queues a confirmed 2-step order command for the connected Edge Extension. | `Event`, `float`, `get`, `int` |
+| `has_pending_extension_order` | `L561–L567` | `(self...)` | `bool` | — | `any`, `float`, `get`, `time` |
+| `claim_pending_extension_order` | `L569–L577` | `(self...)` | `dict[str, Any] | None` | — | `dict`, `float`, `get`, `sorted` |
+| `complete_extension_order` | `L579–L587` | `(self, command_id: str, result: dict...)` | `bool` | — | `dict`, `get`, `set` |
+| `get_extension_order_result` | `L589–L594` | `(self, command_id: str...)` | `dict[str, Any] | None` | — | `pop` |
+| `get_telemetry` | `L596–L613` | `(self...)` | `dict[str, Any]` | — | `is_bridge_connected`, `len` |
+| `record_net_tap_events` | `L615–L685` | `(self, events: list[dict[str, Any]]...)` | `dict[str, Any]` | Ingests a batch of passive network tap events, updates stats, and logs to JSONL. | `_try_extract_oms_telemetry`, `add`, `append`, `debug` |
+| `_format_dhaka_ltt` | `L687–L698` | `(self, raw_hhmmss: Any...)` | `str` | Converts DirectFN UTC HHMMSS (e.g. '070544') to Dhaka BST HH:MM:SS. | `int`, `len`, `str`, `sub` |
+| `_merge_quote` | `L700–L737` | `(self, existing: MarketQuote | None,...)` | `MarketQuote` | Non-destructively merges a newer MarketQuote onto existing cached telemetry. | `MarketQuote` |
+| `_try_extract_oms_telemetry` | `L739–L923` | `(self, ev: dict[str, Any], endpoint:...)` | `None` | Passively decodes DSE quotes, index breadth, holdings, balances, and orders from WS/XHR frames. | `AccountSummary`, `Decimal`, `MarketQuote`, `_format_dhaka_ltt` |
+| `get_net_tap_summary` | `L925–L936` | `(self...)` | `dict[str, Any]` | — | `len`, `list`, `sorted` |
+| `update_tab_timestamp` | `L938–L940` | `(self, tab: str, timestamp: float | ...)` | `None` | — | `lower`, `time` |
+| `update_quotes` | `L942–L970` | `(self, quotes: list[MarketQuote]...)` | `None` | — | `_merge_quote`, `append`, `float`, `get` |
+| `get_intraday_series` | `L972–L975` | `(self, symbol: str...)` | `list[dict[str, Any]]` | — | `from_tradexpress_symbol`, `get`, `list` |
+| `update_holdings` | `L977–L981` | `(self, holdings: list[PortfolioHoldi...)` | `None` | — | `_save_mirror_cache` |
+| `update_account_summary` | `L983–L991` | `(self, summary: AccountSummary...)` | `None` | — | `_save_mirror_cache` |
+| `get_account_summary` | `L993–L995` | `(self...)` | `AccountSummary` | — | — |
+| `get_all_holdings` | `L997–L999` | `(self...)` | `dict[str, PortfolioHolding]` | — | `dict` |
+| `get_all_quotes` | `L1001–L1003` | `(self...)` | `dict[str, MarketQuote]` | — | `dict` |
+| `get_cached_quote` | `L1005–L1008` | `(self, symbol: str...)` | `MarketQuote | None` | — | `from_tradexpress_symbol`, `get` |
+| `get_quote` | `L1010–L1043` | `(self, symbol: str...)` | `MarketQuote | None` | — | `Decimal`, `MarketQuote`, `from_tradexpress_symbol`, `get` |
+| `get_quotes` | `L1045–L1051` | `(self, symbols: list[str]...)` | `dict[str, MarketQuote]` | — | `get_quote` |
+| `get_health_and_guidance` | `L1053–L1061` | `(self, now_utc: float | None=None...)` | `dict[str, Any]` | — | `get_feed_health_and_guidance`, `is_bridge_connected` |
 
 
 #### Standalone Functions
 
 | Function | Line Range | Signature | Return Type | Docstring | Internal Calls |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `parse_ember_market_watch_rows` | `L78–L202` | `(rows: list[dict[str, Any]], existin...)` | `list[MarketQuote]` | Pure parser mapping Ember.js dataObj rows to MarketQuote instances. | `MarketQuote`, `_opt_dec`, `_opt_int`, `append` |
-| `_opt_dec` | `L150–L156` | `(val: Any...)` | `Decimal | None` | — | `decimal`, `replace`, `str`, `strip` |
-| `_opt_int` | `L158–L164` | `(val: Any...)` | `int` | — | `float`, `int`, `replace`, `str` |
-| `parse_ember_portfolio_rows` | `L205–L248` | `(rows: list[dict[str, Any]]...)` | `list[PortfolioHolding]` | Pure parser mapping Ember.js portfolio rows to PortfolioHolding instances. | `PortfolioHolding`, `_dec_opt`, `append`, `decimal` |
-| `_dec_opt` | `L223–L229` | `(v: Any...)` | `Decimal | None` | — | `decimal`, `replace`, `str`, `strip` |
-| `parse_account_summary_dict` | `L251–L277` | `(data: dict[str, Any]...)` | `AccountSummary` | Parses raw Account Summary payload into an AccountSummary dataclass. | `AccountSummary`, `decimal`, `float`, `get` |
-| `get_feed_health_and_guidance` | `L280–L341` | `(tab_timestamps: dict[str, float], c...)` | `dict[str, Any]` | Evaluates freshness of CDP/extension connection & each tab, generating operator guidance. | `all`, `append`, `get`, `round` |
-| `cleanup_polluted_gsc_symbols` | `L1006–L1051` | `(session: Session...)` | `int` | Resets accidental non-GSC symbols to watchlist_category='ALL_DSE' and favorite=False. | `get`, `limit`, `list`, `scalar` |
-| `get_global_passive_feed` | `L1054–L1061` | `(database: Database | None=None...)` | `TradeXpressPassiveFeed` | Singleton getter for the global passive market feed adapter. | `TradeXpressPassiveFeed` |
-| `ingest_passive_snapshot` | `L1064–L1369` | `(db: Database, snapshot_payload: dic...)` | `dict[str, Any]` | Ingests passively sniffed snapshot payload into SQLite and in-memory feed. | `CompanyProfile`, `CustomRule`, `Decimal`, `add` |
+| `parse_ember_market_watch_rows` | `L80–L204` | `(rows: list[dict[str, Any]], existin...)` | `list[MarketQuote]` | Pure parser mapping Ember.js dataObj rows to MarketQuote instances. | `MarketQuote`, `_opt_dec`, `_opt_int`, `append` |
+| `_opt_dec` | `L152–L158` | `(val: Any...)` | `Decimal | None` | — | `decimal`, `replace`, `str`, `strip` |
+| `_opt_int` | `L160–L166` | `(val: Any...)` | `int` | — | `float`, `int`, `replace`, `str` |
+| `parse_ember_portfolio_rows` | `L207–L250` | `(rows: list[dict[str, Any]]...)` | `list[PortfolioHolding]` | Pure parser mapping Ember.js portfolio rows to PortfolioHolding instances. | `PortfolioHolding`, `_dec_opt`, `append`, `decimal` |
+| `_dec_opt` | `L225–L231` | `(v: Any...)` | `Decimal | None` | — | `decimal`, `replace`, `str`, `strip` |
+| `parse_account_summary_dict` | `L253–L279` | `(data: dict[str, Any]...)` | `AccountSummary` | Parses raw Account Summary payload into an AccountSummary dataclass. | `AccountSummary`, `decimal`, `float`, `get` |
+| `get_feed_health_and_guidance` | `L282–L343` | `(tab_timestamps: dict[str, float], c...)` | `dict[str, Any]` | Evaluates freshness of CDP/extension connection & each tab, generating operator guidance. | `all`, `append`, `get`, `round` |
+| `cleanup_polluted_gsc_symbols` | `L1091–L1136` | `(session: Session...)` | `int` | Resets accidental non-GSC symbols to watchlist_category='ALL_DSE' and favorite=False. | `get`, `limit`, `list`, `scalar` |
+| `get_global_passive_feed` | `L1139–L1146` | `(database: Database | None=None...)` | `TradeXpressPassiveFeed` | Singleton getter for the global passive market feed adapter. | `TradeXpressPassiveFeed` |
+| `ingest_passive_snapshot` | `L1149–L1454` | `(db: Database, snapshot_payload: dic...)` | `dict[str, Any]` | Ingests passively sniffed snapshot payload into SQLite and in-memory feed. | `CompanyProfile`, `CustomRule`, `Decimal`, `add` |
 
 
 ---
@@ -1038,7 +1048,7 @@ Shows intra-repo module dependencies within `backend/`, `plugins/`, and `scripts
 | :--- | :--- | :--- | :--- | :--- |
 | `AutomationPaused` | `L39–L40` | `ValueError` | — | 0 |
 | `CycleResult` | `L57–L62` | `dict` | Dictionary subclass that equals [] when trades are empty, ensuring backward compatibility with tests asserting trades == []. | 1 |
-| `AutoTrader` | `L65–L896` | `object` | — | 8 |
+| `AutoTrader` | `L65–L931` | `object` | — | 8 |
 
 
 **Methods in `CycleResult`:**
@@ -1054,12 +1064,12 @@ Shows intra-repo module dependencies within `backend/`, `plugins/`, and `scripts
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `__init__` | `L66–L70` | `(self, database: Database, settings:...)` | — | — | `StockNowAdapter`, `TradingCalendar` |
 | `run_cycle` | `L72–L82` | `(self, request_id: str | None=None, ...)` | `dict` | — | `_run_cycle_internal`, `acquire_trading_lock`, `write` |
-| `_dispatch_order` | `L84–L142` | `(self, symbol: str, side: str, quant...)` | `dict | None` | — | `Decimal`, `ThreadPoolExecutor`, `TradeXpressShadowSimulator`, `execute_order` |
-| `_run_cycle_internal` | `L144–L848` | `(self, session: Session, request_id:...)` | `dict` | — | `AutomationCycle`, `CycleRequestKey`, `CycleResult`, `Decimal` |
-| `record` | `L352–L368` | `(symbol: str, action: str, reason: s...)` | — | — | `DecisionLog`, `add`, `append`, `startswith` |
-| `buy_priority` | `L563–L569` | `(comp: CompanyProfile...)` | `tuple[int, str]` | — | `getattr` |
-| `_trade_result` | `L851–L857` | `(trade: TradeLog, action: str...)` | `dict` | — | `float` |
-| `advance_demo` | `L859–L896` | `(self, scenario: str...)` | `dict` | — | `Decimal`, `ValueError`, `add_sessions`, `assert_ledger` |
+| `_dispatch_order` | `L84–L177` | `(self, symbol: str, side: str, quant...)` | `dict | None` | — | `Decimal`, `RuntimeError`, `ThreadPoolExecutor`, `TradeXpressLiveExecutor` |
+| `_run_cycle_internal` | `L179–L883` | `(self, session: Session, request_id:...)` | `dict` | — | `AutomationCycle`, `CycleRequestKey`, `CycleResult`, `Decimal` |
+| `record` | `L387–L403` | `(symbol: str, action: str, reason: s...)` | — | — | `DecisionLog`, `add`, `append`, `startswith` |
+| `buy_priority` | `L598–L604` | `(comp: CompanyProfile...)` | `tuple[int, str]` | — | `getattr` |
+| `_trade_result` | `L886–L892` | `(trade: TradeLog, action: str...)` | `dict` | — | `float` |
+| `advance_demo` | `L894–L931` | `(self, scenario: str...)` | `dict` | — | `Decimal`, `ValueError`, `add_sessions`, `assert_ledger` |
 
 
 #### Standalone Functions
@@ -1379,13 +1389,13 @@ Shows intra-repo module dependencies within `backend/`, `plugins/`, and `scripts
 | `QuarantineRequest` | `L486–L489` | `BaseModel` | — | 0 |
 | `SyncRequest` | `L585–L587` | `BaseModel` | — | 0 |
 | `OrderRequest` | `L777–L794` | `BaseModel` | — | 1 |
-| `SetTradingModeRequest` | `L1544–L1546` | `BaseModel` | — | 0 |
-| `SetAutomationConfigRequest` | `L1608–L1612` | `BaseModel` | — | 0 |
-| `KernelHandoffRequest` | `L1712–L1713` | `BaseModel` | — | 0 |
-| `SchedulerActionRequest` | `L1792–L1793` | `BaseModel` | — | 0 |
-| `RunCycleRequest` | `L1865–L1867` | `BaseModel` | — | 0 |
-| `StockNowSessionActionRequest` | `L1915–L1917` | `BaseModel` | — | 0 |
-| `CapsUpdateRequest` | `L1999–L2005` | `BaseModel` | — | 0 |
+| `SetTradingModeRequest` | `L1549–L1551` | `BaseModel` | — | 0 |
+| `SetAutomationConfigRequest` | `L1613–L1617` | `BaseModel` | — | 0 |
+| `KernelHandoffRequest` | `L1717–L1718` | `BaseModel` | — | 0 |
+| `SchedulerActionRequest` | `L1797–L1798` | `BaseModel` | — | 0 |
+| `RunCycleRequest` | `L1870–L1872` | `BaseModel` | — | 0 |
+| `StockNowSessionActionRequest` | `L1920–L1922` | `BaseModel` | — | 0 |
+| `CapsUpdateRequest` | `L2004–L2010` | `BaseModel` | — | 0 |
 
 
 **Methods in `OrderRequest`:**
@@ -1418,26 +1428,26 @@ Shows intra-repo module dependencies within `backend/`, `plugins/`, and `scripts
 | `post_sync` | `L591–L682` | `(body: SyncRequest, db: Database=Dep...)` | `dict[str, Any]` | Syncs market prices, all-shares board, or virtual portfolio holdings. | `Depends`, `HTTPException`, `KernelAuditLog`, `add` |
 | `_compute_order_reconcile_and_drift` | `L685–L745` | `(session: Any, state: PortfolioState...)` | `dict[str, Any]` | Verifies local ledger integrity and compares holdings with StockNow to detect drift. | `abs`, `assert_ledger`, `bool`, `bucket_balances` |
 | `_record_order_rejection` | `L748–L774` | `(session: Any, state: PortfolioState...)` | `None` | Records DecisionLog and KernelAuditLog for any rejected order. | `DecisionLog`, `KernelAuditLog`, `add`, `commit` |
-| `post_order` | `L798–L1507` | `(body: OrderRequest, request: Reques...)` | `dict[str, Any]` | Submits a virtual BUY or SELL order enforcing T+2 maturity, strict no-loss, and 0.5% fees. | `Decimal`, `Depends`, `HTTPException`, `KernelAuditLog` |
-| `post_rollback` | `L1511–L1536` | `(db: Database=Depends(get_db)...)` | `dict[str, Any]` | Rolls back the last state checkpoint atomically. | `Depends`, `HTTPException`, `KernelAuditLog`, `add` |
-| `get_trading_mode` | `L1550–L1558` | `(db: Database=Depends(get_db)...)` | `dict[str, Any]` | Returns current trading mode (TEST_OFFHOURS or LIVE_HOURS). | `Depends`, `get`, `getattr`, `portfolio_state` |
-| `post_trading_mode` | `L1562–L1605` | `(body: SetTradingModeRequest, db: Da...)` | `dict[str, Any]` | Sets trading mode to TEST_OFFHOURS or LIVE_HOURS with snapshot and audit log. | `Depends`, `HTTPException`, `KernelAuditLog`, `add` |
-| `get_automation_config` | `L1616–L1625` | `(db: Database=Depends(get_db)...)` | `dict[str, Any]` | Returns master buy/sell automation switch, paused state, ingestion mode, and polling interval. | `Depends`, `bool`, `get`, `getattr` |
-| `post_automation_config` | `L1629–L1709` | `(body: SetAutomationConfigRequest, d...)` | `dict[str, Any]` | Updates master automation switch, paused state, ingestion mode, or polling interval with snapshot & audit. | `Depends`, `HTTPException`, `KernelAuditLog`, `add` |
-| `post_automation_handoff` | `L1717–L1769` | `(body: KernelHandoffRequest, db: Dat...)` | `dict[str, Any]` | Single-writer run mode handoff: finishes current cycle under lock, then switches mode. | `Depends`, `HTTPException`, `KernelAuditLog`, `acquire_trading_lock` |
-| `post_reset_circuit_breaker` | `L1773–L1779` | `(db: Database=Depends(get_db), setti...)` | `dict[str, Any]` | Manually resets the tripped circuit breaker and clears consecutive failure count. | `Depends`, `post`, `reset_circuit_breaker` |
-| `post_run_preflight` | `L1783–L1789` | `(db: Database=Depends(get_db), setti...)` | `dict[str, Any]` | Executes the preflight check suite and returns the readiness audit. | `Depends`, `post`, `run_cockpit_preflight` |
-| `get_scheduler_status` | `L1797–L1808` | `(settings: Settings=Depends(get_sett...)` | `dict[str, Any]` | Returns current scheduler operational status and telemetry. | `Depends`, `get`, `get_active_scheduler`, `get_status` |
-| `post_scheduler_control` | `L1812–L1862` | `(body: SchedulerActionRequest, db: D...)` | `dict[str, Any]` | Controls background market scheduler (start, stop, status). | `Depends`, `KernelAuditLog`, `add`, `create_checkpoint` |
-| `post_run_cycle` | `L1871–L1912` | `(body: RunCycleRequest, db: Database...)` | `dict[str, Any]` | Executes an automation trading cycle via AutoTrader under the single-writer trading lock. | `AutoTrader`, `Depends`, `KernelAuditLog`, `acquire_trading_lock` |
-| `post_stocknow_session` | `L1921–L1996` | `(body: StockNowSessionActionRequest,...)` | `dict[str, Any]` | Controls live StockNow session (launch, status, login, logout). | `Depends`, `KernelAuditLog`, `add`, `create_checkpoint` |
-| `get_caps` | `L2009–L2042` | `(db: Database=Depends(get_db), setti...)` | `dict[str, Any]` | Fetch current risk limits, kill switch status, and today's usage scoped by active portfolio. | `Decimal`, `Depends`, `abs`, `all` |
-| `set_caps` | `L2046–L2133` | `(body: CapsUpdateRequest, db: Databa...)` | `dict[str, Any]` | Update risk limits in the kernel. May only lower limits by itself; raising a limit requires confirmation. | `Decimal`, `Depends`, `HTTPException`, `KernelAuditLog` |
-| `get_feed_status` | `L2137–L2167` | `(request: Request, db: Database=Depe...)` | — | Returns TradeXpress passive feed status, daemon metrics, and operator guidance for Hermes. | `Depends`, `float`, `get`, `get_account_summary` |
-| `get_learning_summary` | `L2171–L2220` | `(tier: str | None=Query(None, descri...)` | — | Returns TradeLearningLog review metrics, win rate, and recent logs for Hermes self-learning. | `Depends`, `Query`, `desc`, `float` |
-| `kernel_analyze_decisions` | `L2229–L2239` | `(db: Database=Depends(get_db), setti...)` | `dict[str, Any]` | Returns deterministic real-data BUY/SELL/WAIT/BLOCKED decision table for Hermes. | `Depends`, `analyze_market_decisions`, `get`, `get_global_passive_feed` |
-| `build_kernel_router` | `L2242–L2252` | `(database: Database, settings: Setti...)` | `APIRouter` | Builds the configured kernel router for inclusion in main app. | — |
-| `create_kernel_app` | `L2255–L2278` | `(database: Database | None=None, set...)` | `FastAPI` | Creates a standalone FastAPI service for the trading kernel binding 127.0.0.1. | `Database`, `FastAPI`, `Settings`, `create_schema` |
+| `post_order` | `L798–L1512` | `(body: OrderRequest, request: Reques...)` | `dict[str, Any]` | Submits a virtual BUY or SELL order enforcing T+2 maturity, strict no-loss, and 0.5% fees. | `Decimal`, `Depends`, `HTTPException`, `KernelAuditLog` |
+| `post_rollback` | `L1516–L1541` | `(db: Database=Depends(get_db)...)` | `dict[str, Any]` | Rolls back the last state checkpoint atomically. | `Depends`, `HTTPException`, `KernelAuditLog`, `add` |
+| `get_trading_mode` | `L1555–L1563` | `(db: Database=Depends(get_db)...)` | `dict[str, Any]` | Returns current trading mode (TEST_OFFHOURS or LIVE_HOURS). | `Depends`, `get`, `getattr`, `portfolio_state` |
+| `post_trading_mode` | `L1567–L1610` | `(body: SetTradingModeRequest, db: Da...)` | `dict[str, Any]` | Sets trading mode to TEST_OFFHOURS or LIVE_HOURS with snapshot and audit log. | `Depends`, `HTTPException`, `KernelAuditLog`, `add` |
+| `get_automation_config` | `L1621–L1630` | `(db: Database=Depends(get_db)...)` | `dict[str, Any]` | Returns master buy/sell automation switch, paused state, ingestion mode, and polling interval. | `Depends`, `bool`, `get`, `getattr` |
+| `post_automation_config` | `L1634–L1714` | `(body: SetAutomationConfigRequest, d...)` | `dict[str, Any]` | Updates master automation switch, paused state, ingestion mode, or polling interval with snapshot & audit. | `Depends`, `HTTPException`, `KernelAuditLog`, `add` |
+| `post_automation_handoff` | `L1722–L1774` | `(body: KernelHandoffRequest, db: Dat...)` | `dict[str, Any]` | Single-writer run mode handoff: finishes current cycle under lock, then switches mode. | `Depends`, `HTTPException`, `KernelAuditLog`, `acquire_trading_lock` |
+| `post_reset_circuit_breaker` | `L1778–L1784` | `(db: Database=Depends(get_db), setti...)` | `dict[str, Any]` | Manually resets the tripped circuit breaker and clears consecutive failure count. | `Depends`, `post`, `reset_circuit_breaker` |
+| `post_run_preflight` | `L1788–L1794` | `(db: Database=Depends(get_db), setti...)` | `dict[str, Any]` | Executes the preflight check suite and returns the readiness audit. | `Depends`, `post`, `run_cockpit_preflight` |
+| `get_scheduler_status` | `L1802–L1813` | `(settings: Settings=Depends(get_sett...)` | `dict[str, Any]` | Returns current scheduler operational status and telemetry. | `Depends`, `get`, `get_active_scheduler`, `get_status` |
+| `post_scheduler_control` | `L1817–L1867` | `(body: SchedulerActionRequest, db: D...)` | `dict[str, Any]` | Controls background market scheduler (start, stop, status). | `Depends`, `KernelAuditLog`, `add`, `create_checkpoint` |
+| `post_run_cycle` | `L1876–L1917` | `(body: RunCycleRequest, db: Database...)` | `dict[str, Any]` | Executes an automation trading cycle via AutoTrader under the single-writer trading lock. | `AutoTrader`, `Depends`, `KernelAuditLog`, `acquire_trading_lock` |
+| `post_stocknow_session` | `L1926–L2001` | `(body: StockNowSessionActionRequest,...)` | `dict[str, Any]` | Controls live StockNow session (launch, status, login, logout). | `Depends`, `KernelAuditLog`, `add`, `create_checkpoint` |
+| `get_caps` | `L2014–L2047` | `(db: Database=Depends(get_db), setti...)` | `dict[str, Any]` | Fetch current risk limits, kill switch status, and today's usage scoped by active portfolio. | `Decimal`, `Depends`, `abs`, `all` |
+| `set_caps` | `L2051–L2138` | `(body: CapsUpdateRequest, db: Databa...)` | `dict[str, Any]` | Update risk limits in the kernel. May only lower limits by itself; raising a limit requires confirmation. | `Decimal`, `Depends`, `HTTPException`, `KernelAuditLog` |
+| `get_feed_status` | `L2142–L2172` | `(request: Request, db: Database=Depe...)` | — | Returns TradeXpress passive feed status, daemon metrics, and operator guidance for Hermes. | `Depends`, `float`, `get`, `get_account_summary` |
+| `get_learning_summary` | `L2176–L2225` | `(tier: str | None=Query(None, descri...)` | — | Returns TradeLearningLog review metrics, win rate, and recent logs for Hermes self-learning. | `Depends`, `Query`, `desc`, `float` |
+| `kernel_analyze_decisions` | `L2234–L2244` | `(db: Database=Depends(get_db), setti...)` | `dict[str, Any]` | Returns deterministic real-data BUY/SELL/WAIT/BLOCKED decision table for Hermes. | `Depends`, `analyze_market_decisions`, `get`, `get_global_passive_feed` |
+| `build_kernel_router` | `L2247–L2257` | `(database: Database, settings: Setti...)` | `APIRouter` | Builds the configured kernel router for inclusion in main app. | — |
+| `create_kernel_app` | `L2260–L2283` | `(database: Database | None=None, set...)` | `FastAPI` | Creates a standalone FastAPI service for the trading kernel binding 127.0.0.1. | `Database`, `FastAPI`, `Settings`, `create_schema` |
 
 
 ---
@@ -1559,8 +1569,8 @@ Shows intra-repo module dependencies within `backend/`, `plugins/`, and `scripts
 | `trade_view` | `L323–L352` | `(trade: TradeLog...)` | `dict` | — | `float`, `getattr`, `isoformat` |
 | `period_totals` | `L355–L370` | `(trades: list[TradeLog], start: date...)` | `dict` | — | `float`, `isoformat`, `len`, `sum` |
 | `build_snapshot` | `L373–L375` | `(database: Database, settings: Setti...)` | `dict` | — | `read`, `snapshot_from_session` |
-| `snapshot_from_session` | `L378–L886` | `(session: Session, settings: Setting...)` | `dict` | — | `CurveAnalysis`, `Decimal`, `SimpleNamespace`, `StockNowAdapter` |
-| `normalized_watchlist` | `L889–L908` | `(companies: list[dict]...)` | `list[dict]` | Equal-weight normalized PRICE index, explicitly not portfolio performance. | `any`, `append`, `decimal`, `float` |
+| `snapshot_from_session` | `L378–L931` | `(session: Session, settings: Setting...)` | `dict` | — | `CurveAnalysis`, `Decimal`, `SimpleNamespace`, `StockNowAdapter` |
+| `normalized_watchlist` | `L934–L953` | `(companies: list[dict]...)` | `list[dict]` | Equal-weight normalized PRICE index, explicitly not portfolio performance. | `any`, `append`, `decimal`, `float` |
 
 
 ---
@@ -1679,22 +1689,24 @@ Shows intra-repo module dependencies within `backend/`, `plugins/`, and `scripts
 
 | Function | Line Range | Signature | Return Type | Docstring | Internal Calls |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `build_tradexpress_router` | `L64–L512` | `(database: Database, settings: Setti...)` | `APIRouter` | — | `APIRouter` |
-| `get_tradexpress_status` | `L72–L109` | `(...)` | — | Returns passive feed connection status, tab freshness, Stage 2 CDP readiness, and operator guidance. | `bool`, `float`, `get`, `get_account_summary` |
-| `post_bridge_control` | `L112–L129` | `(req: BridgeControlRequest...)` | — | Controls passive CDP spy daemon: attach, detach, or status. | `HTTPException`, `get_global_passive_daemon`, `get_status`, `lower` |
-| `post_passive_ingest` | `L132–L160` | `(payload: dict[str, Any], request: R...)` | — | Ingests passively sniffed WebSocket / DOM snapshot and reconciles order queue. | `TradeXpressShadowSimulator`, `build_snapshot`, `debug`, `get` |
-| `post_passive_net_tap` | `L163–L189` | `(payload: dict[str, Any], request: R...)` | — | Ingests a batch of passive WebSocket / XHR / Fetch network tap events. | `build_snapshot`, `get`, `get_account_summary`, `get_all_holdings` |
-| `switch_execution_venue` | `L192–L216` | `(req: VenueSwitchRequest...)` | — | Switches active execution venue between TRADEXPRESS_LIVE (Stage 2) and SHADOW_DUMMY. | `HTTPException`, `build_snapshot`, `create_checkpoint`, `flush` |
-| `submit_live_order` | `L219–L249` | `(req: LiveOrderRequest...)` | — | Stage 2 (TRADEXPRESS_LIVE) 2-Step Order Preview (confirm=False) and CDP Execution (confirm=True). | `HTTPException`, `TradeXpressLiveExecutor`, `build_snapshot`, `decimal` |
-| `get_net_tap_summary` | `L252–L255` | `(...)` | — | Returns in-memory network tap telemetry, seen channels, endpoints, and recent events. | `get`, `get_global_passive_feed`, `get_net_tap_summary` |
-| `list_orders` | `L258–L271` | `(status: str | None=None, portfolio_...)` | — | Lists passive BROKER H9210 Order List alongside simulated shadow orders. | `TradeXpressShadowSimulator`, `get`, `get_broker_order_list`, `get_global_passive_feed` |
-| `submit_shadow_order` | `L274–L289` | `(req: ShadowOrderRequest...)` | — | Submits 2-step limit order into shadow simulator (confirm=False preview, True commit). | `TradeXpressShadowSimulator`, `decimal`, `post`, `submit_shadow_order` |
-| `cancel_shadow_order` | `L292–L298` | `(order_ref: str...)` | — | Cancels a resting QUEUED shadow order. | `HTTPException`, `TradeXpressShadowSimulator`, `cancel_order`, `get` |
-| `post_shadow_reset` | `L301–L392` | `(req: dict[str, Any] | None=None...)` | — | Resets H9210_SHADOW tax lots, orders, trades, and restores initial capital with checkpoint. | `Decimal`, `assert_ledger`, `build_snapshot`, `create_checkpoint` |
-| `get_learning_logs` | `L395–L440` | `(tier: str | None=None, limit: int=5...)` | — | Returns recent TradeLearningLog records and aggregated win-rate telemetry. | `desc`, `float`, `get`, `in_` |
-| `post_sync_history` | `L443–L476` | `(req: dict[str, Any] | None=None...)` | — | Syncs real 30-day DSE daily candles for watchlist symbols. | `HTTPException`, `bool`, `build_snapshot`, `debug` |
-| `get_decisions` | `L479–L485` | `(...)` | — | Returns deterministic BUY/SELL/WAIT/BLOCKED decision table from real quotes & curves. | `analyze_market_decisions`, `get`, `get_global_passive_feed`, `read` |
-| `post_decisions_analyze` | `L488–L510` | `(req: dict[str, Any] | None=None...)` | — | Optionally syncs real 30d curves first, then returns full decision table. | `analyze_market_decisions`, `build_snapshot`, `debug`, `get` |
+| `build_tradexpress_router` | `L64–L532` | `(database: Database, settings: Setti...)` | `APIRouter` | — | `APIRouter` |
+| `get_tradexpress_status` | `L72–L111` | `(...)` | — | Returns passive feed connection status, tab freshness, Stage 2 CDP readiness, and operator guidance. | `bool`, `float`, `get`, `get_account_summary` |
+| `post_bridge_control` | `L114–L131` | `(req: BridgeControlRequest...)` | — | Controls passive CDP spy daemon: attach, detach, or status. | `HTTPException`, `get_global_passive_daemon`, `get_status`, `lower` |
+| `post_passive_ingest` | `L134–L163` | `(payload: dict[str, Any], request: R...)` | — | Ingests passively sniffed WebSocket / DOM snapshot and reconciles order queue. | `TradeXpressShadowSimulator`, `build_snapshot`, `debug`, `get` |
+| `post_passive_net_tap` | `L166–L192` | `(payload: dict[str, Any], request: R...)` | — | Ingests a batch of passive WebSocket / XHR / Fetch network tap events. | `build_snapshot`, `get`, `get_account_summary`, `get_all_holdings` |
+| `switch_execution_venue` | `L195–L219` | `(req: VenueSwitchRequest...)` | — | Switches active execution venue between TRADEXPRESS_LIVE (Stage 2) and SHADOW_DUMMY. | `HTTPException`, `build_snapshot`, `create_checkpoint`, `flush` |
+| `submit_live_order` | `L222–L252` | `(req: LiveOrderRequest...)` | — | Stage 2 (TRADEXPRESS_LIVE) 2-Step Order Preview (confirm=False) and CDP Execution (confirm=True). | `HTTPException`, `TradeXpressLiveExecutor`, `build_snapshot`, `decimal` |
+| `get_pending_live_order_command` | `L255–L259` | `(...)` | — | Extension-only localhost poll claiming at most one confirmed live order command. | `claim_pending_extension_order`, `get`, `get_global_passive_feed` |
+| `post_live_order_result` | `L262–L269` | `(req: dict[str, Any]...)` | — | Extension callback delivering humanized 2-step execution & read-back verification result. | `HTTPException`, `complete_extension_order`, `get`, `get_global_passive_feed` |
+| `get_net_tap_summary` | `L272–L275` | `(...)` | — | Returns in-memory network tap telemetry, seen channels, endpoints, and recent events. | `get`, `get_global_passive_feed`, `get_net_tap_summary` |
+| `list_orders` | `L278–L291` | `(status: str | None=None, portfolio_...)` | — | Lists passive BROKER H9210 Order List alongside simulated shadow orders. | `TradeXpressShadowSimulator`, `get`, `get_broker_order_list`, `get_global_passive_feed` |
+| `submit_shadow_order` | `L294–L309` | `(req: ShadowOrderRequest...)` | — | Submits 2-step limit order into shadow simulator (confirm=False preview, True commit). | `TradeXpressShadowSimulator`, `decimal`, `post`, `submit_shadow_order` |
+| `cancel_shadow_order` | `L312–L318` | `(order_ref: str...)` | — | Cancels a resting QUEUED shadow order. | `HTTPException`, `TradeXpressShadowSimulator`, `cancel_order`, `get` |
+| `post_shadow_reset` | `L321–L412` | `(req: dict[str, Any] | None=None...)` | — | Resets H9210_SHADOW tax lots, orders, trades, and restores initial capital with checkpoint. | `Decimal`, `assert_ledger`, `build_snapshot`, `create_checkpoint` |
+| `get_learning_logs` | `L415–L460` | `(tier: str | None=None, limit: int=5...)` | — | Returns recent TradeLearningLog records and aggregated win-rate telemetry. | `desc`, `float`, `get`, `in_` |
+| `post_sync_history` | `L463–L496` | `(req: dict[str, Any] | None=None...)` | — | Syncs real 30-day DSE daily candles for watchlist symbols. | `HTTPException`, `bool`, `build_snapshot`, `debug` |
+| `get_decisions` | `L499–L505` | `(...)` | — | Returns deterministic BUY/SELL/WAIT/BLOCKED decision table from real quotes & curves. | `analyze_market_decisions`, `get`, `get_global_passive_feed`, `read` |
+| `post_decisions_analyze` | `L508–L530` | `(req: dict[str, Any] | None=None...)` | — | Optionally syncs real 30d curves first, then returns full decision table. | `analyze_market_decisions`, `build_snapshot`, `debug`, `get` |
 
 
 ---
@@ -2436,13 +2448,13 @@ Indexed **32** Pydantic contract and request/response models across `backend/` a
 | `QuarantineRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L486) | `L486` | Request Model | 3 | `symbol`: str, `action`: str, `reason`: str | Request Model |
 | `SyncRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L585) | `L585` | Request Model | 2 | `target`: str, `payload`: dict[str, Any] \| list[Any] \| None | Request Model |
 | `OrderRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L777) | `L777` | Request Model | 9 | `idempotency_key`: str, `symbol`: str, `side`: str... | Request Model |
-| `SetTradingModeRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L1544) | `L1544` | Request Model | 2 | `trading_mode`: Literal['TEST_OFFHOURS', 'LIVE_HOURS'], `confirm`: bool | Request Model |
-| `SetAutomationConfigRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L1608) | `L1608` | Request Model | 4 | `automation_enabled`: bool \| None, `paused`: bool \| None, `ingestion_mode`: str \| None... | Request Model |
-| `KernelHandoffRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L1712) | `L1712` | Request Model | 1 | `target_mode`: str | Request Model |
-| `SchedulerActionRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L1792) | `L1792` | Request Model | 1 | `action`: str | Request Model |
-| `RunCycleRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L1865) | `L1865` | Request Model | 2 | `dry_run`: bool, `idempotency_key`: str \| None | Request Model |
-| `StockNowSessionActionRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L1915) | `L1915` | Request Model | 2 | `action`: str, `mode`: str \| None | Request Model |
-| `CapsUpdateRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L1999) | `L1999` | Request Model | 6 | `max_order_bdt`: Decimal \| float \| None, `max_symbol_bdt`: Decimal \| float \| None, `daily_budget_bdt`: Decimal \| float \| None... | Request Model |
+| `SetTradingModeRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L1549) | `L1549` | Request Model | 2 | `trading_mode`: Literal['TEST_OFFHOURS', 'LIVE_HOURS'], `confirm`: bool | Request Model |
+| `SetAutomationConfigRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L1613) | `L1613` | Request Model | 4 | `automation_enabled`: bool \| None, `paused`: bool \| None, `ingestion_mode`: str \| None... | Request Model |
+| `KernelHandoffRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L1717) | `L1717` | Request Model | 1 | `target_mode`: str | Request Model |
+| `SchedulerActionRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L1797) | `L1797` | Request Model | 1 | `action`: str | Request Model |
+| `RunCycleRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L1870) | `L1870` | Request Model | 2 | `dry_run`: bool, `idempotency_key`: str \| None | Request Model |
+| `StockNowSessionActionRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L1920) | `L1920` | Request Model | 2 | `action`: str, `mode`: str \| None | Request Model |
+| `CapsUpdateRequest` | [`backend/kernel_api.py`](/backend/kernel_api.py#L2004) | `L2004` | Request Model | 6 | `max_order_bdt`: Decimal \| float \| None, `max_symbol_bdt`: Decimal \| float \| None, `daily_budget_bdt`: Decimal \| float \| None... | Request Model |
 | `PauseRequest` | [`backend/main.py`](/backend/main.py#L69) | `L69` | Request Model | 1 | `paused`: StrictBool | Request Model |
 | `AutomationConfigRequest` | [`backend/main.py`](/backend/main.py#L74) | `L74` | Request Model | 5 | `automation_enabled`: bool \| None, `paused`: bool \| None, `ingestion_mode`: Literal['BACKGROUND_POLLING', 'ONSCREEN_LIVE', 'SIDE_BY_SIDE_LIVE', 'BACKGROUND_24_7', 'BACKGROUND 24/7'] \| None... | Request Model |
 | `HandoffRequest` | [`backend/main.py`](/backend/main.py#L83) | `L83` | Request Model | 2 | `target_mode`: Literal['BACKGROUND_POLLING', 'ONSCREEN_LIVE', 'BACKGROUND_24_7', 'BACKGROUND 24/7'], `reason`: str \| None | Request Model |
@@ -3382,62 +3394,62 @@ Complete index of all **202** JavaScript controller and rendering functions:
 | `submitOrderPreview()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L397) | `L397` | Hermes Copilot / Chat UI |
 | `openConfirmModal()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L439) | `L439` | UI Controller |
 | `executeConfirmedOrder()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L483) | `L483` | UI Controller |
-| `loadOrders()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L530) | `L530` | API Client / Ingestion |
-| `renderOrdersTable()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L542) | `L542` | DOM Renderer |
-| `cancelOrder()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L588) | `L588` | UI Controller |
-| `loadLearningSummary()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L607) | `L607` | API Client / Ingestion |
-| `renderLearningView()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L619) | `L619` | DOM Renderer |
-| `loadFeedStatus()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L657) | `L657` | API Client / Ingestion |
-| `controlBridge()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L669) | `L669` | UI Controller |
-| `renderFeedStatusCard()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L688) | `L688` | DOM Renderer |
-| `renderAccountDonut()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L788) | `L788` | DOM Renderer |
-| `renderDseMarketBanner()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L868) | `L868` | DOM Renderer |
-| `getCompanyPct()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L951) | `L951` | UI Controller |
-| `getCompanyChg()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L952) | `L952` | UI Controller |
-| `buildPass()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L973) | `L973` | UI Controller |
-| `updateBottomDockSummary()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1079) | `L1079` | DOM Updater / State Sync |
-| `updateFromSnapshot()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1089) | `L1089` | DOM Updater / State Sync |
-| `setText()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1218) | `L1218` | DOM Updater / State Sync |
-| `showToast()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1223) | `L1223` | UI Controller |
-| `saveDockLayout()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1240) | `L1240` | UI Controller |
-| `applyDockLayout()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1248) | `L1248` | UI Controller |
-| `initAccountDropdown()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1316) | `L1316` | UI Controller |
-| `initDockResizersAndMinimize()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1343) | `L1343` | UI Controller |
-| `onMove()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1450) | `L1450` | UI Controller |
-| `onUp()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1461) | `L1461` | UI Controller |
-| `onMove()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1481) | `L1481` | UI Controller |
-| `onUp()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1500) | `L1500` | UI Controller |
-| `readGridPrefs()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1555) | `L1555` | UI Controller |
-| `saveGridPrefs()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1571) | `L1571` | UI Controller |
-| `getWatchlistColumns()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1579) | `L1579` | UI Controller |
-| `reorderKeysInPrefs()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1595) | `L1595` | UI Controller |
-| `attachSpreadsheetHandlers()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1618) | `L1618` | Event Handler / State Transition |
-| `onMove()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1649) | `L1649` | UI Controller |
-| `onUp()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1657) | `L1657` | UI Controller |
-| `bindWatchlistHeaderSpreadsheet()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1724) | `L1724` | UI Controller |
-| `syncTableSpreadsheet()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1732) | `L1732` | Event Handler / State Transition |
-| `reorderRowCells()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1752) | `L1752` | UI Controller |
-| `renderColumnsMenu()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1770) | `L1770` | DOM Renderer |
-| `initWatchlistToolbar()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1818) | `L1818` | UI Controller |
-| `getWatchlistToolbarState()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1857) | `L1857` | UI Controller |
-| `init()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1868) | `L1868` | UI Controller |
-| `updateCurveButtonLabel()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2033) | `L2033` | Canvas / Chart Geometry |
-| `sync30dCurves()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2044) | `L2044` | Canvas / Chart Geometry |
-| `runDecisionRecalculation()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2087) | `L2087` | UI Controller |
-| `loadDecisions()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2130) | `L2130` | API Client / Ingestion |
-| `bindTopStocksAndChart()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2229) | `L2229` | Canvas / Chart Geometry |
-| `renderTopStocksView()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2292) | `L2292` | DOM Renderer |
-| `fmtNum()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2297) | `L2297` | UI Controller |
-| `fmtInt()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2298) | `L2298` | UI Controller |
-| `getChgPct()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2299) | `L2299` | UI Controller |
-| `getChgAbs()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2300) | `L2300` | UI Controller |
-| `renderBoardRows()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2302) | `L2302` | DOM Renderer |
-| `fullCols()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2366) | `L2366` | UI Controller |
-| `renderChartView()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2412) | `L2412` | DOM Renderer |
-| `extractCurvePts()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2424) | `L2424` | Canvas / Chart Geometry |
-| `q()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2488) | `L2488` | UI Controller |
-| `xOf()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2524) | `L2524` | UI Controller |
-| `yOf()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2525) | `L2525` | UI Controller |
+| `loadOrders()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L541) | `L541` | API Client / Ingestion |
+| `renderOrdersTable()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L553) | `L553` | DOM Renderer |
+| `cancelOrder()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L599) | `L599` | UI Controller |
+| `loadLearningSummary()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L618) | `L618` | API Client / Ingestion |
+| `renderLearningView()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L630) | `L630` | DOM Renderer |
+| `loadFeedStatus()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L668) | `L668` | API Client / Ingestion |
+| `controlBridge()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L680) | `L680` | UI Controller |
+| `renderFeedStatusCard()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L699) | `L699` | DOM Renderer |
+| `renderAccountDonut()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L803) | `L803` | DOM Renderer |
+| `renderDseMarketBanner()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L883) | `L883` | DOM Renderer |
+| `getCompanyPct()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L966) | `L966` | UI Controller |
+| `getCompanyChg()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L967) | `L967` | UI Controller |
+| `buildPass()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L988) | `L988` | UI Controller |
+| `updateBottomDockSummary()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1094) | `L1094` | DOM Updater / State Sync |
+| `updateFromSnapshot()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1104) | `L1104` | DOM Updater / State Sync |
+| `setText()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1260) | `L1260` | DOM Updater / State Sync |
+| `showToast()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1265) | `L1265` | UI Controller |
+| `saveDockLayout()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1282) | `L1282` | UI Controller |
+| `applyDockLayout()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1290) | `L1290` | UI Controller |
+| `initAccountDropdown()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1358) | `L1358` | UI Controller |
+| `initDockResizersAndMinimize()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1385) | `L1385` | UI Controller |
+| `onMove()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1492) | `L1492` | UI Controller |
+| `onUp()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1503) | `L1503` | UI Controller |
+| `onMove()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1523) | `L1523` | UI Controller |
+| `onUp()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1542) | `L1542` | UI Controller |
+| `readGridPrefs()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1597) | `L1597` | UI Controller |
+| `saveGridPrefs()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1613) | `L1613` | UI Controller |
+| `getWatchlistColumns()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1621) | `L1621` | UI Controller |
+| `reorderKeysInPrefs()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1637) | `L1637` | UI Controller |
+| `attachSpreadsheetHandlers()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1660) | `L1660` | Event Handler / State Transition |
+| `onMove()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1691) | `L1691` | UI Controller |
+| `onUp()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1699) | `L1699` | UI Controller |
+| `bindWatchlistHeaderSpreadsheet()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1766) | `L1766` | UI Controller |
+| `syncTableSpreadsheet()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1774) | `L1774` | Event Handler / State Transition |
+| `reorderRowCells()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1794) | `L1794` | UI Controller |
+| `renderColumnsMenu()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1812) | `L1812` | DOM Renderer |
+| `initWatchlistToolbar()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1860) | `L1860` | UI Controller |
+| `getWatchlistToolbarState()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1899) | `L1899` | UI Controller |
+| `init()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L1910) | `L1910` | UI Controller |
+| `updateCurveButtonLabel()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2075) | `L2075` | Canvas / Chart Geometry |
+| `sync30dCurves()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2086) | `L2086` | Canvas / Chart Geometry |
+| `runDecisionRecalculation()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2129) | `L2129` | UI Controller |
+| `loadDecisions()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2172) | `L2172` | API Client / Ingestion |
+| `bindTopStocksAndChart()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2271) | `L2271` | Canvas / Chart Geometry |
+| `renderTopStocksView()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2334) | `L2334` | DOM Renderer |
+| `fmtNum()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2339) | `L2339` | UI Controller |
+| `fmtInt()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2340) | `L2340` | UI Controller |
+| `getChgPct()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2341) | `L2341` | UI Controller |
+| `getChgAbs()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2342) | `L2342` | UI Controller |
+| `renderBoardRows()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2344) | `L2344` | DOM Renderer |
+| `fullCols()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2408) | `L2408` | UI Controller |
+| `renderChartView()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2454) | `L2454` | DOM Renderer |
+| `extractCurvePts()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2466) | `L2466` | Canvas / Chart Geometry |
+| `q()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2530) | `L2530` | UI Controller |
+| `xOf()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2566) | `L2566` | UI Controller |
+| `yOf()` | [`frontend/tradexpress_ui.js`](/frontend/tradexpress_ui.js#L2567) | `L2567` | UI Controller |
 
 
 ### 6.5 Hermes Agent Plugin Tool Registry (`plugins/humming_bird/tools.py`)
@@ -3629,12 +3641,13 @@ Functions requiring architectural attention (> 70 lines or nesting depth >= 4):
 | `backend/adapters/tradexpress/history_provider.py` | `sync_watchlist_real_history` | 128 | 7 | Decompose into sub-functions |
 | `backend/adapters/tradexpress/live_executor.py` | `validate_preflight` | 115 | 4 | Decompose into sub-functions |
 | `backend/adapters/tradexpress/live_executor.py` | `_check_with_session` | 71 | 4 | Acceptable; well-scoped logic |
-| `backend/adapters/tradexpress/live_executor.py` | `execute_live_order` | 271 | 5 | Decompose into sub-functions |
+| `backend/adapters/tradexpress/live_executor.py` | `execute_live_order` | 269 | 5 | Decompose into sub-functions |
 | `backend/adapters/tradexpress/passive_feed.py` | `parse_ember_market_watch_rows` | 125 | 4 | Decompose into sub-functions |
 | `backend/adapters/tradexpress/passive_feed.py` | `get_feed_health_and_guidance` | 62 | 8 | Acceptable; well-scoped logic |
 | `backend/adapters/tradexpress/passive_feed.py` | `ingest_passive_snapshot` | 306 | 8 | Decompose into sub-functions |
 | `backend/adapters/tradexpress/passive_feed.py` | `_load_mirror_cache` | 21 | 4 | Acceptable; well-scoped logic |
 | `backend/adapters/tradexpress/passive_feed.py` | `update_market_index` | 7 | 4 | Acceptable; well-scoped logic |
+| `backend/adapters/tradexpress/passive_feed.py` | `claim_pending_extension_order` | 9 | 4 | Acceptable; well-scoped logic |
 | `backend/adapters/tradexpress/passive_feed.py` | `record_net_tap_events` | 71 | 9 | Acceptable; well-scoped logic |
 | `backend/adapters/tradexpress/passive_feed.py` | `_try_extract_oms_telemetry` | 185 | 6 | Decompose into sub-functions |
 | `backend/adapters/tradexpress/passive_feed.py` | `update_quotes` | 29 | 8 | Acceptable; well-scoped logic |
@@ -3650,7 +3663,7 @@ Functions requiring architectural attention (> 70 lines or nesting depth >= 4):
 | `backend/engine/agent_actions.py` | `check_canary_theses` | 31 | 4 | Acceptable; well-scoped logic |
 | `backend/engine/agent_actions.py` | `execute_agentic_buy` | 93 | 3 | Acceptable; well-scoped logic |
 | `backend/engine/agent_actions.py` | `execute_agentic_sell` | 111 | 3 | Decompose into sub-functions |
-| `backend/engine/auto_trader.py` | `_dispatch_order` | 59 | 6 | Acceptable; well-scoped logic |
+| `backend/engine/auto_trader.py` | `_dispatch_order` | 94 | 6 | Acceptable; well-scoped logic |
 | `backend/engine/auto_trader.py` | `_run_cycle_internal` | 705 | 7 | Decompose into sub-functions |
 | `backend/engine/auto_trader.py` | `advance_demo` | 38 | 5 | Acceptable; well-scoped logic |
 | `backend/engine/checkpoint.py` | `rollback_last` | 110 | 3 | Decompose into sub-functions |
@@ -3678,7 +3691,7 @@ Functions requiring architectural attention (> 70 lines or nesting depth >= 4):
 | `backend/kernel_api.py` | `post_quarantine` | 52 | 4 | Acceptable; well-scoped logic |
 | `backend/kernel_api.py` | `post_sync` | 92 | 7 | Acceptable; well-scoped logic |
 | `backend/kernel_api.py` | `_compute_order_reconcile_and_drift` | 61 | 4 | Acceptable; well-scoped logic |
-| `backend/kernel_api.py` | `post_order` | 710 | 8 | Decompose into sub-functions |
+| `backend/kernel_api.py` | `post_order` | 715 | 8 | Decompose into sub-functions |
 | `backend/kernel_api.py` | `post_automation_config` | 81 | 4 | Acceptable; well-scoped logic |
 | `backend/kernel_api.py` | `post_automation_handoff` | 53 | 6 | Acceptable; well-scoped logic |
 | `backend/kernel_api.py` | `post_scheduler_control` | 51 | 5 | Acceptable; well-scoped logic |
@@ -3696,7 +3709,7 @@ Functions requiring architectural attention (> 70 lines or nesting depth >= 4):
 | `backend/main.py` | `event_stream` | 26 | 4 | Acceptable; well-scoped logic |
 | `backend/main.py` | `generator` | 13 | 4 | Acceptable; well-scoped logic |
 | `backend/market_map.py` | `build_market_map_payload` | 72 | 5 | Acceptable; well-scoped logic |
-| `backend/portfolio.py` | `snapshot_from_session` | 509 | 7 | Decompose into sub-functions |
+| `backend/portfolio.py` | `snapshot_from_session` | 554 | 7 | Decompose into sub-functions |
 | `backend/portfolio.py` | `normalized_watchlist` | 20 | 4 | Acceptable; well-scoped logic |
 | `backend/routes_auth_settings.py` | `build_auth_settings_router` | 146 | 3 | Decompose into sub-functions |
 | `backend/routes_hermes.py` | `_read_env_key_values` | 41 | 5 | Acceptable; well-scoped logic |
@@ -3708,7 +3721,7 @@ Functions requiring architectural attention (> 70 lines or nesting depth >= 4):
 | `backend/routes_stocknow.py` | `build_stocknow_router` | 223 | 6 | Decompose into sub-functions |
 | `backend/routes_stocknow.py` | `post_stocknow_session` | 57 | 6 | Acceptable; well-scoped logic |
 | `backend/routes_stocknow.py` | `post_stocknow_scheduler` | 9 | 4 | Acceptable; well-scoped logic |
-| `backend/routes_tradexpress.py` | `build_tradexpress_router` | 449 | 5 | Decompose into sub-functions |
+| `backend/routes_tradexpress.py` | `build_tradexpress_router` | 469 | 5 | Decompose into sub-functions |
 | `backend/routes_tradexpress.py` | `post_bridge_control` | 18 | 4 | Acceptable; well-scoped logic |
 | `backend/routes_tradexpress.py` | `post_shadow_reset` | 92 | 5 | Acceptable; well-scoped logic |
 | `backend/routes_tradexpress.py` | `get_learning_logs` | 46 | 5 | Acceptable; well-scoped logic |
@@ -3754,4 +3767,4 @@ Functions requiring architectural attention (> 70 lines or nesting depth >= 4):
 | `scripts/verify_chat_card.py` | `main` | 121 | 3 | Decompose into sub-functions |
 
 
-> **Knowledge Graph Summary:** 63 Python modules inspected, 68 FastAPI endpoints registered, 19 SQLAlchemy tables mapped, 32 Pydantic contracts indexed, 25 Hermes tools bound to skills, 202 JS functions mapped, 567 DOM IDs indexed, 414,039 total LOC indexed across 174 repository files.
+> **Knowledge Graph Summary:** 63 Python modules inspected, 68 FastAPI endpoints registered, 19 SQLAlchemy tables mapped, 32 Pydantic contracts indexed, 25 Hermes tools bound to skills, 202 JS functions mapped, 567 DOM IDs indexed, 413,141 total LOC indexed across 175 repository files.
